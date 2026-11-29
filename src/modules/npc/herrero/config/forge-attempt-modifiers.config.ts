@@ -9,20 +9,17 @@ import { IdItem } from 'netim2-shared';
 export const FORGE_ATTEMPT_MODIFIERS_CONFIG: Readonly<Partial<Record<IdItemList, ForgeAttemptModifierConfig>>> = {
     [IdItem.MANUAL_DEL_HERRERO]: {
         quantity: 1,
-        successChanceBonus: 40,
-        preventDestruction: false,
+        successChanceBonus: 50,
     },
     [IdItem.PERGAMINO_BENDICION]: {
         quantity: 1,
-        successChanceBonus: 0,
         preventDestruction: true,
         upgradeLvLossOnProtectedFailure: 1,
     },
-    [IdItem.PIEDRA_MAGICA]: {
+    [IdItem.MINERAL_DE_HIERRO_MAGICO]: {
         quantity: 1,
-        successChanceBonus: 20,
+        successChanceBonus: 25,
         preventDestruction: true,
-        upgradeLvLossOnProtectedFailure: 0,
         resourceMultiplier: {
             materials: 2,
             yang: 2

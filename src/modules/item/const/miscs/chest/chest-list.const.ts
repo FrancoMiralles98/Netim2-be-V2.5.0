@@ -23,19 +23,21 @@ export const CHEST_LIST: ChestType[] = [
             },
             {
                 type_reward: 'item',
-                idItem: IdItem.POCION_ROJA_M,
+                idItem: IdItem.MANUAL_DEL_HERRERO,
                 weight: 1,
-                rewardOptions: { cantidadChances: { min: 20, max: 20 } }
+                rewardOptions: { cantidadChances: { min: 5, max: 5 } }
             },
             {
                 type_reward: 'item',
-                idItem: IdItem.CASCO_TRADICIONAL,
-                weight: 1
+                idItem: IdItem.PERGAMINO_BENDICION,
+                weight: 1,
+                rewardOptions: { cantidadChances: { min: 5, max: 5 } }
             },
             {
                 type_reward: 'item',
-                idItem: IdItem.LIBRO_DE_GIRO_DE_ESPADA,
+                idItem: IdItem.MINERAL_DE_HIERRO_MAGICO,
                 weight: 1,
+                rewardOptions: { cantidadChances: { min: 5, max: 5 } }
             },
             {
                 type_reward: 'item',
