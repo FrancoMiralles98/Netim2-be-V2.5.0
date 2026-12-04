@@ -34,6 +34,7 @@ describe('Herrería: durabilidad y consulta de mejora', () => {
         actions = module.get(ForgeActionsService);
     });
     beforeEach(() => {
+        modifiers[IdItem.MANUAL_DEL_HERRERO] = { ...initialModifiers[IdItem.MANUAL_DEL_HERRERO]!, successChanceBonus: 40 };
         requirements.requirementsByUpgrade = { 1: [{ idItem: IdItem.GARRA_DE_LOBO, quantity: 2 }], 6: [], 8: [] };
     });
     afterEach(() => {
@@ -66,6 +67,7 @@ describe('Herrería: durabilidad y consulta de mejora', () => {
         const result = actions.previewUpgrade(character, { itemId: saved.id });
         expect(result.item).toMatchObject({ id: saved.id, upgradeLv: 1, forge: { durability: 2 }, position: saved.position });
         expect(result.item.implicitBonus).not.toEqual(saved.implicitBonus);
+        if (result.item.type !== 'equip') throw new Error('La vista previa no conservó el tipo de equipo');
         expect(result.item.explicitBonus).toEqual(saved.explicitBonus);
         expect(result.materials[0]).toMatchObject({ item: { idItem: IdItem.GARRA_DE_LOBO }, quantity: 2 });
         expect(character).toEqual(before);
@@ -114,6 +116,17 @@ describe('Herrería: durabilidad y consulta de mejora', () => {
         expect(calculation.getYangCost(20, 1)).toBeGreaterThan(calculation.getYangCost(1, 1));
         expect(calculation.getYangCost(20, 6)).toBeGreaterThan(calculation.getYangCost(20, 5));
         expect(Number.isInteger(calculation.getYangCost(20, 6))).toBe(true);
+    });
+
+    it.each([
+        [1, 32720], [30, 53600], [60, 75200],
+    ])('cobra el coste fijo de +9 y el escalado de lvReq %i', (lvReq, expected) => {
+        expect(calculation.getYangCost(lvReq, 9)).toBe(expected);
+    });
+
+    it('mantiene el coste fijo con nivel cero y aplica el consumible al precio completo', () => {
+        expect(calculation.getYangCost(0, 9)).toBe(32000);
+        expect(calculation.scaleResourceCost(calculation.getYangCost(1, 9), 2)).toBe(65440);
     });
 
     it('rechaza instancias ausentes y el tope de mejora', () => {

@@ -65,7 +65,8 @@ export class EquipItemDropService {
             EQUIP_RULES.MAX_EXPLICIT_BONUS,
             'random',
             baseItem.sub_type_equip,
-            quantityBonus
+            quantityBonus,
+            baseItem.especial
         )
 
         baseItem.explicitBonus = explicitBonus

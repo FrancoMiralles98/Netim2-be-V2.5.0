@@ -35,10 +35,10 @@ export function createBuffItem(data: RawBuffItem): BuffType {
 }
 
 export function createPiedraItem(data: RawPiedraItem): PiedraType {
-    return {
+    return withEquipmentForge({
         ...BASE_PIEDRA_ITEM,
         ...data,
-    };
+    });
 }
 
 export function createGenericUtilityItem(data: RawGenericUtilityItem): UtilityType {

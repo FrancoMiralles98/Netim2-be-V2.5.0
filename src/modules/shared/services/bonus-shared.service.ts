@@ -9,7 +9,9 @@ export class BonusSharedService {
     * Transforma una referencia de bonus y su valor en una estructura {@link BonusInItem},
     * completando automáticamente la información descriptiva del bonus a partir de {@link BONUS_LIST}.
     *
-    * Busca la definición del bonus mediante su `bonusRefKey`
+    * Con categoría explícita solo acepta coincidencias de esa categoría.
+    * Sin categoría prioriza la definición genérica; si no existe, exige una única
+    * coincidencia. Nunca resuelve definiciones ambiguas por el orden del catálogo.
     *
     * @param bonusRefKey - Identificador único del bonus a transformar.
     * @param bonusValue - Valor del bonus. Puede ser un número fijo o un rango `{ min, max }`.
@@ -25,7 +27,14 @@ export class BonusSharedService {
         category?: BonusCategory['type']
     ): BonusInItem {
         
-        const bonusInfo = BONUS_LIST.find(bonus => bonus.bonus_ref_name === bonusRefKey)
+        const matches = BONUS_LIST.filter(bonus => bonus.bonus_ref_name === bonusRefKey &&
+            (category === undefined || bonus.category.type === category))
+        const genericMatches = matches.filter(bonus => bonus.category.type === 'generic')
+        const candidates = category === undefined && genericMatches.length > 0 ? genericMatches : matches
+        if (candidates.length > 1) {
+            throw new Error(`Definición de bonus ambigua: ${bonusRefKey}; especifica una categoría única`)
+        }
+        const bonusInfo = candidates[0]
 
         if (!bonusInfo) {
             throw new Error(`No se encuentra la informacion del bonus ref: ${bonusRefKey}`)

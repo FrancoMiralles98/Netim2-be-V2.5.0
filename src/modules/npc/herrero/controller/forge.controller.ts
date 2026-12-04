@@ -1,9 +1,10 @@
+import type { PreviewForgeUpgradeWithFailureResponse, UpgradeForgeItemResponse } from 'netim2-shared';
 import { Body, Controller, HttpCode, HttpStatus, Param, Post, Req, UseGuards } from '@nestjs/common';
 import { AccessTokenGuard } from '../../../auth/guards/access-token.guard';
 import type { AuthRequest } from '../../../auth/types/request/auth-request.type';
 import { ForgeOrchestratorService } from '../servicios/forge-orchestrator.service';
 import { ForgeCharacterParamsDto, PreviewForgeUpgradeDto, UpgradeForgeItemDto } from '../types/forge.dto';
-import type { PreviewForgeUpgradeWithFailureResponse, UpgradeForgeItemResponse } from 'netim2-shared';
+
 
 /** Expone la consulta de mejora del herrero para el personaje autenticado. */
 @Controller('npc/herrero/characters/:characterId')

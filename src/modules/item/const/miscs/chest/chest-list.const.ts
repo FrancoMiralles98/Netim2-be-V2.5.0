@@ -15,7 +15,7 @@ export const CHEST_LIST: ChestType[] = [
         rewards: [
             {
                 type_reward: 'item',
-                idItem: IdItem.ESPADA,
+                idItem: IdItem.PIEDRA_DE_IRA,
                 rewardOptions: {
                     upgradeChances: { min: 3, max: 3 }
                 },
@@ -23,15 +23,13 @@ export const CHEST_LIST: ChestType[] = [
             },
             {
                 type_reward: 'item',
-                idItem: IdItem.MANUAL_DEL_HERRERO,
+                idItem: IdItem.PIEDRA_CONTRA_CHAMANES,
                 weight: 1,
-                rewardOptions: { cantidadChances: { min: 5, max: 5 } }
             },
             {
                 type_reward: 'item',
-                idItem: IdItem.PERGAMINO_BENDICION,
+                idItem: IdItem.PIEDRA_DEF_DAGA,
                 weight: 1,
-                rewardOptions: { cantidadChances: { min: 5, max: 5 } }
             },
             {
                 type_reward: 'item',

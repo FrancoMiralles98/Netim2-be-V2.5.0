@@ -1,25 +1,22 @@
 import { UpgradeLv } from "netim2-shared";
 
 /**
- * Multiplicadores aplicados a las estadísticas base de un equipamiento según su nivel de mejora.
- *
- * Cada valor representa cuánto se multiplica la estadística al valor base del ítem. 
- *
- * Fórmula:
- * `valorFinal = valorBase * UPGRADE_MULTIPLIER[upgradeLv]`
- *
+ * Multiplicadores por paso: cada mejora multiplica el valor entero de la anterior.
+ * Se comienza con Math.round(valorBase) en +0 y se redondea tras cada paso.
+ * Ejemplo: máximo 18 en +0 → 64 en +8 → Math.round(64 × 1.30) = 83 en +9.
+ * /// Balanceado 0.5
  */
 export const UPGRADE_MULTIPLIER: Record<UpgradeLv, number> = {
     0: 1,
-    1: 1.08,
-    2: 1.17,
-    3: 1.27,
-    4: 1.38,
-    5: 1.50,
-    6: 1.63,
-    7: 1.77,
-    8: 1.92,
-    9: 2.10,
-    10: 2.30,
-    11: 2.53,
+    1: 1.1,
+    2: 1.11,
+    3: 1.12,
+    4: 1.13,
+    5: 1.14,
+    6: 1.15,
+    7: 1.16,
+    8: 1.17,
+    9: 1.18,
+    10: 1.15,
+    11: 1.12,
 }

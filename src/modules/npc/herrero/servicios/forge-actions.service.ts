@@ -1,5 +1,6 @@
+import { isPiedraItem } from '../../../item/types/item-type-guard.type';
+import type { ForgeInventoryItem, PreviewForgeUpgradeRequest, PreviewForgeUpgradeWithFailureResponse, ForgeUpgradeActionResult, ForgeUpgradeOutcome, UpgradeForgeItemRequest, CharacterPersistence, IdItemList, ForgeTargetUpgradeLv, ForgeUpgradeLv, ForgeUpgradeConfig, ForgeAttemptModifierConfig, InventoryItem, InventoryChangeResult } from 'netim2-shared';
 import { BadRequestException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
-import type { CharacterPersistence, IdItemList, PreviewForgeUpgradeRequest, ForgeTargetUpgradeLv, ForgeUpgradeLv, ForgeUpgradeConfig, ForgeAttemptModifierConfig, InventoryItem, InventoryChangeResult, PreviewForgeUpgradeWithFailureResponse, ForgeUpgradeActionResult, ForgeUpgradeOutcome, UpgradeForgeItemRequest } from 'netim2-shared';
 import { ItemService } from '../../../item/item.service';
 import { withEquipmentForge } from '../../../item/utils/equipment-forge';
 import { MAX_EQUIPMENT_FORGE_DURABILITY } from '../../../item/config/equipment-forge.config';
@@ -10,19 +11,36 @@ import { FORGE_MATERIAL_REQUIREMENTS } from '../const/forge-material-requirement
 import { Inventory } from '../../../inventory/entities/inventory.entity';
 import { RngService } from '../../../shared/services/rng.service';
 
-type EquipmentInventoryItem = Extract<InventoryItem, { type: 'equip' }>;
-
 /** Consulta y ejecuta mejoras sobre copias; la persistencia pertenece al orquestador. */
 @Injectable()
 export class ForgeActionsService {
     constructor(private readonly items: ItemService, private readonly calculation: ForgeCalculationService,
         private readonly rng: RngService) {}
 
-    /** Previsualiza la siguiente mejora de una instancia conservando sus bonus y durabilidad. */
+    /** Localiza una sola instancia mejorable y completa su durabilidad si es antigua. */
+    private getForgeItem(character: CharacterPersistence, itemId: string): ForgeInventoryItem {
+        const item = character.inventario.find(entry => entry.id === itemId);
+        if (!item) throw new NotFoundException('El ítem no está en el inventario');
+        if (item.type !== 'equip' && !isPiedraItem(item)) {
+            throw new BadRequestException('Solo se puede mejorar equipo o piedras');
+        }
+        if (item.type === 'utility' && (item.acc || item.cantidad !== 1)) {
+            throw new BadRequestException('La mejora requiere una piedra individual, sin apilar');
+        }
+        return withEquipmentForge(structuredClone(item));
+    }
+
+    /** Recalcula bonus por mejora sin perder identidad, posición ni durabilidad. */
+    private updateForgeItem(item: ForgeInventoryItem): ForgeInventoryItem {
+        if (item.type === 'equip') return this.items.getUpdatedEquipmentItem(item);
+        const updated = this.items.getUpdatedInventoryItem(item);
+        if (!isPiedraItem(updated)) throw new InternalServerErrorException('El ítem actualizado no es una piedra');
+        return withEquipmentForge(updated);
+    }
+
+    /** Previsualiza equipo o piedras conservando sus bonus y durabilidad. */
     previewUpgrade(character: CharacterPersistence, request: PreviewForgeUpgradeRequest): PreviewForgeUpgradeWithFailureResponse {
-        const saved = character.inventario.find(item => item.id === request.itemId);
-        if (!saved) throw new NotFoundException('El ítem no está en el inventario');
-        if (saved.type !== 'equip') throw new BadRequestException('Solo se puede mejorar equipo');
+        const saved = this.getForgeItem(character, request.itemId);
         const selected = request.modifierItemId === undefined ? undefined
             : character.inventario.find(item => item.id === request.modifierItemId);
         if (request.modifierItemId !== undefined && !selected) throw new NotFoundException('No tienes el consumible de mejora');
@@ -38,10 +56,10 @@ export class ForgeActionsService {
     }
 
     /** Reutiliza las mismas reglas de costes y probabilidades para consultar y ejecutar. */
-    private buildPreview(saved: EquipmentInventoryItem, modifier?: ForgeAttemptModifierConfig,
+    private buildPreview(saved: ForgeInventoryItem, modifier?: ForgeAttemptModifierConfig,
         modifierItemId?: string): PreviewForgeUpgradeWithFailureResponse {
         if (!Number.isInteger(saved.upgradeLv) || saved.upgradeLv < 0 || saved.upgradeLv >= 9 || saved.upgradeLv >= saved.upgradeMax) {
-            throw new BadRequestException('El equipo no admite otra mejora normal');
+            throw new BadRequestException('El ítem no admite otra mejora normal');
         }
         const targetUpgradeLv = (saved.upgradeLv + 1) as ForgeTargetUpgradeLv;
         if (modifier) {
@@ -56,14 +74,18 @@ export class ForgeActionsService {
         }
         const config = this.getUpgradeConfig(saved.idItem, targetUpgradeLv);
         const current = withEquipmentForge(structuredClone(saved));
-        const item = this.items.getUpdatedEquipmentItem({ ...current, upgradeLv: targetUpgradeLv });
+        const item = this.updateForgeItem({ ...current, upgradeLv: targetUpgradeLv });
         return {
             item, targetUpgradeLv,
             materials: config.materials.map(material => ({
                 item: this.items.getItems({ items: [{ idItem: material.idItem }] })[0],
                 quantity: this.calculation.scaleResourceCost(material.quantity, modifier?.resourceMultiplier?.materials),
             })).filter(material => material.quantity > 0),
-            yangCost: this.calculation.scaleResourceCost(this.calculation.getYangCost(item.lvReq, targetUpgradeLv), modifier?.resourceMultiplier?.yang),
+            yangCost: this.calculation.scaleResourceCost(this.calculation.getYangCost(
+                item.type === 'equip' ? item.lvReq : item.lvUtility,
+                targetUpgradeLv,
+                item.type === 'equip' ? 'equip' : 'piedra',
+            ), modifier?.resourceMultiplier?.yang),
             baseSuccessChance: config.successChance,
             upgradeLvAfterProtectedFailure: this.calculation.getUpgradeLvAfterProtectedFailure(saved.upgradeLv as ForgeUpgradeLv, modifier),
             chances: this.calculation.getChances(config.successChance, current.forge.durability, modifier),
@@ -78,9 +100,7 @@ export class ForgeActionsService {
 
     /** Valida recursos completos antes de sortear y devuelve inventario y yang finales. */
     upgradeItem(character: CharacterPersistence, request: UpgradeForgeItemRequest): ForgeUpgradeActionResult {
-        const saved = character.inventario.find(item => item.id === request.itemId);
-        if (!saved) throw new NotFoundException('El ítem no está en el inventario');
-        if (saved.type !== 'equip') throw new BadRequestException('Solo se puede mejorar equipo');
+        const saved = this.getForgeItem(character, request.itemId);
         const modifier = request.modifierIdItem === undefined ? undefined : FORGE_ATTEMPT_MODIFIERS_CONFIG[request.modifierIdItem];
         if (request.modifierIdItem !== undefined && (!Number.isSafeInteger(request.modifierIdItem) || !modifier)) {
             throw new BadRequestException('El bonificador de herrería no es válido');
@@ -102,14 +122,14 @@ export class ForgeActionsService {
         for (const entry of plan) inventory.removeItemById(entry.id, entry.quantity);
         const current = withEquipmentForge(structuredClone(saved));
         const outcome = this.rollOutcome(preview);
-        let item: EquipmentInventoryItem | null = null;
+        let item: ForgeInventoryItem | null = null;
         if (outcome === 'destroyed') {
             inventory.removeItemById(saved.id);
         } else {
             if (outcome === 'success') current.upgradeLv = preview.targetUpgradeLv;
             else if (outcome === 'durability_loss') current.forge.durability--;
             else current.upgradeLv = preview.upgradeLvAfterProtectedFailure;
-            item = this.items.getUpdatedEquipmentItem(current);
+            item = this.updateForgeItem(current);
         }
         const inventario = inventory.getInventory().map(entry => entry.id === saved.id && item ? item : entry);
         const yang = character.yang - preview.yangCost;
@@ -150,7 +170,7 @@ export class ForgeActionsService {
         return plan;
     }
 
-    /** Devuelve cantidades finales y bajas; el equipo conservado viaja completo en item. */
+    /** Devuelve cantidades finales y bajas; el ítem conservado viaja completo en item. */
     private getInventoryChanges(before: InventoryItem[], after: InventoryItem[]): InventoryChangeResult[] {
         const remaining = new Map(after.map(item => [item.id, item]));
         return before.flatMap(item => {

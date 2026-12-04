@@ -34,7 +34,7 @@ export const DAGA_SCALING: CoreImplicitItem[] = [
             {
                 bonusRefKey: 'va',
                 type: 'plane',
-                patternScale: 'descending_scale_from_5',
+                patternScale: 'scale_to_12',
                 origin: 'configured',
             }
         ]

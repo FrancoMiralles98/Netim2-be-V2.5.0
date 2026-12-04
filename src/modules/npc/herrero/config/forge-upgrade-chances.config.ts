@@ -13,6 +13,6 @@ export const FORGE_UPGRADE_CHANCES_CONFIG: Readonly<Record<ForgeUpgradeLv, numbe
     5: 60,
     6: 50,
     7: 40,
-    8: 30,
-    9: 20,
+    8: 35,
+    9: 30,
 };

@@ -11,11 +11,18 @@ import { ForgeOrchestratorService } from './herrero/servicios/forge-orchestrator
 import { ForgeCalculationService } from './herrero/servicios/forge-calculation.service';
 import { ForgeController } from './herrero/controller/forge.controller';
 import { SharedModule } from '../shared/shared.module';
+import { OrfebreController } from './orfebre/controller/orfebre.controller';
+import { OrfebreActionsService } from './orfebre/servicios/orfebre-actions.service';
+import { OrfebreOrchestratorService } from './orfebre/servicios/orfebre-orchestrator.service';
+import { BonusModule } from '../bonus/bonus.module';
+import { EnchantController } from './encantador/controller/enchant.controller';
+import { EnchantActionsService } from './encantador/servicios/enchant-actions.service';
+import { EnchantOrchestratorService } from './encantador/servicios/enchant-orchestrator.service';
 
 @Module({
-    imports: [AuthModule, CharacterModule, ItemModule, SharedModule],
-    controllers: [ShopController, ForgeController],
-    providers: [ShopCatalogService, ShopActionsService, ShopOrchestratorService, ForgeActionsService, ForgeOrchestratorService, ForgeCalculationService],
-    exports: [ShopCatalogService, ShopActionsService, ShopOrchestratorService, ForgeActionsService, ForgeOrchestratorService],
+    imports: [AuthModule, CharacterModule, ItemModule, SharedModule, BonusModule],
+    controllers: [ShopController, ForgeController, OrfebreController, EnchantController],
+    providers: [ShopCatalogService, ShopActionsService, ShopOrchestratorService, ForgeActionsService, ForgeOrchestratorService, ForgeCalculationService, OrfebreActionsService, OrfebreOrchestratorService, EnchantActionsService, EnchantOrchestratorService],
+    exports: [ShopCatalogService, ShopActionsService, ShopOrchestratorService, ForgeActionsService, ForgeOrchestratorService, OrfebreActionsService, OrfebreOrchestratorService, EnchantActionsService, EnchantOrchestratorService],
 })
 export class NpcModule {}

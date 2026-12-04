@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { WEAPON_BASE_STAT_CONFIG } from "../../config/scaling/weapon-base-stats.config";
-import { UPGRADE_MULTIPLIER } from "../../config/scaling/upgrade-multiplayer.config";
+import { applyUpgradeMultiplier } from "../../utils/apply-upgrade-multiplier";
 import { ARMOR_BASE_STAT_CONFIG } from "../../config/scaling/armor-base-stats.config";
 import { StatScalingConfig } from "../../types/config/equip-base-stats.type";
 import { BonusRefKeys, subTypeEquip, TypeWeapon, UpgradeLv } from "netim2-shared";
@@ -52,8 +52,8 @@ export class DinamicStatsCalculatorService {
         )
 
         return {
-            min: Math.round(this.applyUpgradeMultiplier(baseMin, upgradeLv)),
-            max: Math.round(this.applyUpgradeMultiplier(baseMax, upgradeLv)),
+            min: applyUpgradeMultiplier(baseMin, upgradeLv),
+            max: applyUpgradeMultiplier(baseMax, upgradeLv),
         }
 
     }
@@ -94,7 +94,7 @@ export class DinamicStatsCalculatorService {
             baseConfig.power,
         )
 
-        return Math.round(this.applyUpgradeMultiplier(baseMin, upgradeLv))
+        return applyUpgradeMultiplier(baseMin, upgradeLv)
     }
 
     /**
@@ -116,16 +116,5 @@ export class DinamicStatsCalculatorService {
         return base + perLv * Math.pow(lvReq, power)
     }
 
-    private applyUpgradeMultiplier(
-        baseStat: number,
-        upgradeLv: number,
-    ): number {
-        const multiplier = UPGRADE_MULTIPLIER[upgradeLv]
 
-        if (multiplier === undefined) {
-            throw new Error(`No existe multiplicador para upgrade +${upgradeLv}`)
-        }
-
-        return baseStat * multiplier
-    }
 }

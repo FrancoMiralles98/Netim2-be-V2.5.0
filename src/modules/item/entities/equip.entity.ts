@@ -65,9 +65,38 @@ export class Equip extends ItemBase {
     return this.props.piedras.pop()!;
   }
 
+  /** Extrae la primera piedra del catálogo indicado sin alterar las demás. */
+  removeStoneByIdItem(idItem: number): PiedrasInItem {
+    const index = this.props.piedras.findIndex(stone => stone.idItem === idItem);
+    if (index < 0) throw new Error('El equipo no contiene esa piedra');
+    return this.props.piedras.splice(index, 1)[0];
+  }
+
+  /** Extrae exactamente la piedra engarzada identificada por UUID. */
+  removeStoneById(id: string): PiedrasInItem {
+    const index = this.props.piedras.findIndex(stone => stone.id === id);
+    if (index < 0) throw new Error('El equipo no contiene esa piedra');
+    return this.props.piedras.splice(index, 1)[0];
+  }
+
+  /** Sustituye una piedra conservando su UUID y la posición del slot. */
+  replaceStoneById(id: string, stone: PiedrasInItem): void {
+    const index = this.props.piedras.findIndex(entry => entry.id === id);
+    if (index < 0 || stone.id !== id) throw new Error('La piedra de reemplazo no coincide con el slot');
+    this.props.piedras[index] = stone;
+  }
+
+  /** Limpia una sola piedra rota identificada por UUID. */
+  cleanBrokenStoneById(id: string): PiedrasInItem {
+    const stone = this.props.piedras.find(entry => entry.id === id);
+    if (!stone || stone.idItem !== PiedraIdItem.PIEDRA_ROTA) throw new Error('La piedra seleccionada no está rota');
+    return this.removeStoneById(id);
+  }
+
+  /** Retira todas las piedras rotas y conserva el orden de las piedras válidas. */
   cleanBrokenStones(): void {
     this.props.piedras = this.props.piedras.filter(
-      (piedra) => piedra[0] !== PiedraIdItem.PIEDRA_ROTA,
+      (piedra) => piedra.idItem !== PiedraIdItem.PIEDRA_ROTA,
     );
   }
 

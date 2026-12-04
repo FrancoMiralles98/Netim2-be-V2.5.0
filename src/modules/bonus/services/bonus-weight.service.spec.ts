@@ -21,6 +21,7 @@ describe('BonusWeightService', () => {
       category: { type: 'generic', tier },
       bonusValue,
       effects: definition.effects,
+      displayFormat: definition.displayFormat,
       origin: 'random',
     };
   }

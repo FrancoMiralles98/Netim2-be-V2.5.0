@@ -34,7 +34,7 @@ export const ARCO_SCALING: CoreImplicitItem[] = [
             {
                 bonusRefKey: 'va',
                 type: 'plane',
-                patternScale: 'descending_scale_from_25',
+                patternScale: 'descending_scale_from_20',
                 origin: 'configured',
             }
         ]

@@ -19,8 +19,8 @@ export const STATS_PROGRESS_BY_RACE: Record<CharacterRace, CharacterStatsProgres
         base: {
             hp: 950,
             mana: 250,
-            ap: 2,
-            ad: 8,
+            ap: 0,
+            ad: 0,
             regen_hp: 12,
             regen_mana: 3,
         },
@@ -28,10 +28,8 @@ export const STATS_PROGRESS_BY_RACE: Record<CharacterRace, CharacterStatsProgres
         per_lv: {
             hp: 24,
             mana: 6,
-
             ap: 0.6,
             ad: 2.4,
-
             regen_hp: 0.16,
             regen_mana: 0.04,
         }
@@ -41,8 +39,8 @@ export const STATS_PROGRESS_BY_RACE: Record<CharacterRace, CharacterStatsProgres
         base: {
             hp: 650,
             mana: 550,
-            ap: 8,
-            ad: 2,
+            ap: 0,
+            ad: 0,
             regen_hp: 4,
             regen_mana: 11,
         },
@@ -61,8 +59,8 @@ export const STATS_PROGRESS_BY_RACE: Record<CharacterRace, CharacterStatsProgres
         base: {
             hp: 800,
             mana: 400,
-            ap: 4,
-            ad: 6,
+            ap: 0,
+            ad: 0,
             regen_hp: 8,
             regen_mana: 7,
         },
@@ -81,8 +79,8 @@ export const STATS_PROGRESS_BY_RACE: Record<CharacterRace, CharacterStatsProgres
         base: {
             hp: 850,
             mana: 350,
-            ap: 5,
-            ad: 5,
+            ap: 0,
+            ad: 0,
             regen_hp: 9,
             regen_mana: 6,
         },

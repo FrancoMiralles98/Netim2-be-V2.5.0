@@ -1,4 +1,6 @@
-import { BonusOrigin, BonusRefKeys, IdItemList } from "netim2-shared";
+import { IdItemList } from "netim2-shared";
+import type { BaseImplicitConfig, PiedraImplicitConfig } from '../../config/piedra-scale.types';
+export type { BaseImplicitConfig } from '../../config/piedra-scale.types';
 import { PatternScaleType } from "../../config/general-implicit.type"
 import { DinamicImplicitConfig, } from "./dinamic-implict.type";
 import { SpecificImplicitConfig } from "./specific-implict.types";
@@ -28,6 +30,7 @@ export interface CoreImplicitItem {
 export type ImplicitBonusConfig =
     DinamicImplicitConfig |
     PlaneImplicitConfig |
+    PiedraImplicitConfig |
     StaticImplicitConfig |
     SpecificImplicitConfig
 
@@ -58,23 +61,4 @@ export interface PlaneImplicitConfig extends BaseImplicitConfig {
     patternScale: PatternScaleType
 
     multiplicateValue?: number
-}
-
-
-/**
- * Configuración base de un bonus implícito.
- *
- * @property sign - Define si el valor del bonus se aplicará de forma positiva o negativa.
- *
- * @property bonusRefKey - Referencia única del bonus que será generado o aplicado.
- * Se utiliza para identificar el bonus dentro del sistema y obtener su información asociada.
- *
- * @property origin - Origen del bonus implícito.
- * En esta configuración siempre indica que el bonus proviene de la definición base
- * del equipamiento y no de una generación aleatoria.
- */
-export interface BaseImplicitConfig {
-    sign?: 'positive' | 'negative';
-    bonusRefKey: BonusRefKeys;
-    origin: Extract<BonusOrigin, 'configured'>
 }

@@ -31,7 +31,7 @@ export class CharacterItemUseOrchestratorService {
         private readonly characterBuffService: CharacterBuffService,
         private readonly characterChestService: CharacterChestService,
         private readonly missions: MissionProgressService,
-    ) {}
+    ) { }
 
     usePotion(characterId: string, accountId: string, request: UsePotionRequest): Promise<UsePotionResponse> {
         return this.execute(characterId, accountId, character => this.characterPotionService.usePotion(character, request));
@@ -54,8 +54,15 @@ export class CharacterItemUseOrchestratorService {
     }
 
     openChest(characterId: string, accountId: string, request: OpenChestRequest): Promise<OpenChestResponse> {
-        return this.executeChest(characterId, accountId, request.itemId, 1,
-            character => this.characterChestService.openChest(character, request));
+        try {
+            return this.executeChest(characterId, accountId, request.itemId, 1,
+                character => this.characterChestService.openChest(character, request));
+
+        } catch (error) {
+            console.log('error piedra', error);
+
+            throw new Error('Error')
+        }
     }
 
     openChestBulk(characterId: string, accountId: string, request: OpenChestBulkRequest): Promise<OpenChestBulkResponse> {
@@ -75,8 +82,10 @@ export class CharacterItemUseOrchestratorService {
                 const result = action(source);
                 const changes: Partial<CharacterPersistence> = { inventario: result.character.inventario, yang: result.character.yang };
                 if (result.response.progress) {
-                    Object.assign(changes, result.response.progress, { stats: result.character.stats,
-                        atributos: result.character.atributos, buffos: result.character.buffos });
+                    Object.assign(changes, result.response.progress, {
+                        stats: result.character.stats,
+                        atributos: result.character.atributos, buffos: result.character.buffos
+                    });
                 }
                 const events = getExperienceMissionEvents(source, result.character);
                 const chest = source.inventario.find(item => item.id === chestId);
@@ -110,7 +119,7 @@ export class CharacterItemUseOrchestratorService {
                 // La hidratación recupera el contrato del catálogo y conserva el saldo guardado.
                 prepared.inventario = prepared.inventario.map(item =>
                     item.type === 'utility' && item.type_utility === 'poción' &&
-                    item.potionType === 'reserve' && item.resource === undefined
+                        item.potionType === 'reserve' && item.resource === undefined
                         ? this.itemService.getUpdatedInventoryItem(item)
                         : item);
                 const result = action(prepared);

@@ -6,6 +6,8 @@ import { CharacterMapper } from '../character/mapper/character-mapper';
 import { CharacterRace, CharacterSelectionDataType, CharacterSpeciality, IdItemList } from 'netim2-shared';
 import { ItemService } from '../item/item.service';
 import { FORGE_ATTEMPT_MODIFIERS_CONFIG } from '../npc/herrero/config/forge-attempt-modifiers.config';
+import { STONE_CLEANING_REQUIRED_ITEM_ID } from '../npc/orfebre/config/stone-cleaning.config';
+import { STONE_EXTRACTION_REQUIRED_ITEM_ID } from '../npc/orfebre/config/stone-extraction.config';
 import { ReinosBuff } from './reinos/reinos-buff.config';
 import { MAX_CHARACTERS } from './const/max-characters.const';
 import { ATTRIBUTE_EFFECTS_CONFIG } from './const/attributes-config';
@@ -20,6 +22,7 @@ import { ALL_SKILLS } from '../skill/const/skills';
 import { STATUS_EFFECTS_CONFIG } from '../fight/config/status-effects.config';
 import { ZONES_CONFIG } from './const/zones-config.const';
 import type { GameConfigApiResponse } from './types/game-config-response.type';
+import { STONE_INSERTION_SUCCESS_CHANCE } from '../npc/orfebre/config/stone-insertion.config';
 
 @Injectable()
 export class GameDatasService {
@@ -73,13 +76,20 @@ export class GameDatasService {
                     config,
                 }] : []),
             },
+            orfebre: {
+                actions: [
+                    { event: 'broken_stones_cleaned', item: this.itemService.getItems({ items: [{ idItem: STONE_CLEANING_REQUIRED_ITEM_ID }] })[0] },
+                    { event: 'stone_extracted', item: this.itemService.getItems({ items: [{ idItem: STONE_EXTRACTION_REQUIRED_ITEM_ID }] })[0] },
+                ],
+                successChance: STONE_INSERTION_SUCCESS_CHANCE
+            },
         });
     }
 
     async getCharacterSelectionData(userId: string): Promise<CharacterSelectionDataType> {
         const characters = await this.characterService.getCharactersByUserId(userId)
         const summaryCharacters = characters.map(c => this.characterMapper.toSummary(c))
-        
+
         return {
             maxCharacters: MAX_CHARACTERS,
             reinoBuff: ReinosBuff,

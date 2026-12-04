@@ -14,10 +14,12 @@ import { AccessTokenGuard } from '../../../auth/guards/access-token.guard';
 import { RngService } from '../../../shared/services/rng.service';
 import { FORGE_MATERIAL_REQUIREMENTS } from '../const/forge-material-requirements.const';
 import { FORGE_ATTEMPT_MODIFIERS_CONFIG } from '../config/forge-attempt-modifiers.config';
+import { FORGE_PIEDRA_YANG_COST_CONFIG } from '../config/forge-piedra-yang-cost.config';
 import { ForgeController } from '../controller/forge.controller';
 import { ForgeActionsService } from './forge-actions.service';
 import { ForgeCalculationService } from './forge-calculation.service';
 import { ForgeOrchestratorService } from './forge-orchestrator.service';
+import { withEquipmentForge } from '../../../item/utils/equipment-forge';
 
 describe('Ejecución de mejoras del herrero', () => {
     let module: TestingModule;
@@ -57,6 +59,7 @@ describe('Ejecución de mejoras del herrero', () => {
     beforeEach(() => {
         jest.clearAllMocks();
         roll.mockReset().mockReturnValue(0);
+        modifiers[IdItem.MANUAL_DEL_HERRERO] = { ...originalModifiers[IdItem.MANUAL_DEL_HERRERO]!, successChanceBonus: 40 };
         group.requirementsByUpgrade = { 6: [{ idItem: IdItem.GARRA_DE_LOBO, quantity: 2 }],
             8: [{ idItem: IdItem.GARRA_DE_LOBO, quantity: 2 }], 9: [] };
         repository.updateCharacterById.mockResolvedValue({});
@@ -84,6 +87,129 @@ describe('Ejecución de mejoras del herrero', () => {
             utility(IdItem.PERGAMINO_BENDICION, 2, 'blessing'),
         ] };
     }
+
+    function stoneCharacter(upgradeLv: ForgeUpgradeLv = 3, durability = 3,
+        idItem: IdItemList = IdItem.PIEDRA_DE_IRA): CharacterPersistence {
+        const [base] = items.getItems({ items: [{ idItem, upgradeLv }] });
+        if (base.type !== 'utility' || base.type_utility !== 'piedra') throw new Error('Piedra de prueba inválida');
+        const input = character();
+        const stone = { ...withEquipmentForge(base), id: 'stone', position: { row: 0, col: 0 }, forge: { durability } };
+        input.inventario[0] = stone;
+        return input;
+    }
+
+    it('las piedras nuevas empiezan en 3 y la hidratación conserva 0, 1 y 2', () => {
+        const [base] = items.getItems({ items: [{ idItem: IdItem.PIEDRA_DE_IRA }] });
+        expect(base).toMatchObject({ forge: { durability: 3 } });
+        for (const durability of [0, 1, 2]) {
+            const saved = stoneCharacter(3, durability).inventario[0];
+            expect(items.getUpdatedInventoryItem(saved)).toMatchObject({ forge: { durability } });
+            expect(InventoryItemFactory.create(saved, { row: 1, col: 0 })).toMatchObject({ forge: { durability } });
+        }
+    });
+
+    it('previsualiza y mejora una piedra recalculando sus bonus y conservando identidad y durabilidad', () => {
+        const input = stoneCharacter(3, 2);
+        const before = structuredClone(input);
+        const preview = actions.previewUpgrade(input, { itemId: 'stone' });
+        expect(preview.item).toMatchObject({ type: 'utility', type_utility: 'piedra', upgradeLv: 4, forge: { durability: 2 } });
+        const { response, changes } = actions.upgradeItem(input, { itemId: 'stone' });
+        expect(response.outcome).toBe('success');
+        expect(response.item).toMatchObject({ id: 'stone', upgradeLv: 4, forge: { durability: 2 }, position: input.inventario[0].position });
+        expect(response.item?.implicitBonus).toEqual(preview.item.implicitBonus);
+        const saved = input.inventario[0];
+        if (saved.type !== 'utility' || saved.type_utility !== 'piedra') throw new Error('Piedra de prueba inválida');
+        expect(response.item?.implicitBonus).not.toEqual(saved.implicitBonus);
+        expect(changes.inventario.find(item => item.id === 'stone')).toEqual(response.item);
+        expect(response.nextPreview?.targetUpgradeLv).toBe(5);
+        expect(input).toEqual(before);
+    });
+
+    it('consulta y cobra la tabla de piedras sin cambiar el precio del equipo', () => {
+        const original = FORGE_PIEDRA_YANG_COST_CONFIG[4];
+        const calculation = module.get(ForgeCalculationService);
+        const equipmentCost = calculation.getYangCost(1, 4);
+        try {
+            Object.defineProperty(FORGE_PIEDRA_YANG_COST_CONFIG, 4, {
+                value: { fixedCost: 4321, perRequiredLevel: 100 }, configurable: true, enumerable: true, writable: true,
+            });
+            const input = stoneCharacter(3);
+            expect(actions.previewUpgrade(input, { itemId: 'stone' }).yangCost).toBe(4321);
+            const { response, changes } = actions.upgradeItem(input, { itemId: 'stone' });
+            expect(response.yang).toBe(input.yang - 4321);
+            expect(changes.yang).toBe(response.yang);
+            expect(calculation.getYangCost(2, 4, 'piedra')).toBe(4521);
+            expect(calculation.getYangCost(1, 4)).toBe(equipmentCost);
+        } finally {
+            Object.defineProperty(FORGE_PIEDRA_YANG_COST_CONFIG, 4, { value: original });
+        }
+    });
+
+    it('una piedra antigua sin forge recibe durabilidad 3 al mejorar', () => {
+        const input = stoneCharacter();
+        delete (input.inventario[0] as unknown as { forge?: unknown }).forge;
+        expect(actions.upgradeItem(input, { itemId: 'stone' }).response.item).toMatchObject({ forge: { durability: 3 } });
+    });
+
+    it('desgasta una piedra en 1 sin cambiar su upgrade', () => {
+        roll.mockReturnValueOnce(99).mockReturnValueOnce(0);
+        const result = actions.upgradeItem(stoneCharacter(3, 2), { itemId: 'stone' }).response;
+        expect(result.outcome).toBe('durability_loss');
+        expect(result.item).toMatchObject({ type_utility: 'piedra', upgradeLv: 3, forge: { durability: 1 } });
+        expect(result.nextPreview?.durability.current).toBe(1);
+    });
+
+    it('destruye una piedra sin durabilidad cuando falla', () => {
+        roll.mockReturnValueOnce(99).mockReturnValueOnce(0);
+        const result = actions.upgradeItem(stoneCharacter(3, 0), { itemId: 'stone' });
+        expect(result.response.outcome).toBe('destroyed');
+        expect(result.response.item).toBeNull();
+        expect(result.response.nextPreview).toBeNull();
+        expect(result.response.updatedItems).toContainEqual({ id: 'stone' });
+        expect(result.changes.inventario.some(item => item.id === 'stone')).toBe(false);
+    });
+
+    it('la bendición baja la piedra un nivel, recalcula sus bonus y conserva la durabilidad', () => {
+        roll.mockReturnValue(99);
+        const input = stoneCharacter(3, 1);
+        const result = actions.upgradeItem(input, { itemId: 'stone', modifierIdItem: IdItem.PERGAMINO_BENDICION }).response;
+        expect(result.outcome).toBe('downgraded');
+        expect(result.item).toMatchObject({ upgradeLv: 2, forge: { durability: 1 } });
+        const [expected] = items.getItems({ items: [{ idItem: IdItem.PIEDRA_DE_IRA, upgradeLv: 2 }] });
+        if (expected.type !== 'utility' || expected.type_utility !== 'piedra') throw new Error('Piedra de prueba inválida');
+        expect(result.item?.implicitBonus).toEqual(expected.implicitBonus);
+        expect(result.updatedItems).toContainEqual({ id: 'blessing', cantidad: 1 });
+        expect(roll).toHaveBeenCalledTimes(1);
+    });
+
+    it('respeta el máximo propio de las piedras normales y especiales', () => {
+        const normal = actions.upgradeItem(stoneCharacter(4, 3, IdItem.PIEDRA_CONTRA_CHAMANES), { itemId: 'stone' }).response;
+        expect(normal.item?.upgradeLv).toBe(5);
+        expect(normal.nextPreview).toBeNull();
+        expect(() => actions.upgradeItem(stoneCharacter(5, 3, IdItem.PIEDRA_CONTRA_CHAMANES), { itemId: 'stone' })).toThrow(BadRequestException);
+        expect(actions.upgradeItem(stoneCharacter(8), { itemId: 'stone' }).response.nextPreview).toBeNull();
+    });
+
+    it('rechaza utilidades ajenas a piedras y piedras apiladas sin consumir recursos', () => {
+        const input = stoneCharacter();
+        const before = structuredClone(input);
+        expect(() => actions.upgradeItem(input, { itemId: 'manual' })).toThrow(BadRequestException);
+        if (input.inventario[0].type === 'utility') input.inventario[0].cantidad = 2;
+        expect(() => actions.upgradeItem(input, { itemId: 'stone' })).toThrow(BadRequestException);
+        expect(input.yang).toBe(before.yang);
+        expect(roll).not.toHaveBeenCalled();
+    });
+
+    it('la ruta acepta y persiste una piedra y sus recursos finales', async () => {
+        repository.getCharacterById.mockResolvedValue({ ...stoneCharacter(), user_owner: 'owner' });
+        const response = await request(app.getHttpServer()).post(`/npc/herrero/characters/${characterId}/upgrade`)
+            .send({ itemId: 'stone' }).expect(200);
+        expect(response.body.data.item).toMatchObject({ id: 'stone', type_utility: 'piedra', upgradeLv: 4, forge: { durability: 3 } });
+        expect(repository.updateCharacterById).toHaveBeenCalledWith(characterId, {
+            inventario: expect.arrayContaining([expect.objectContaining({ id: 'stone', upgradeLv: 4 })]),
+            yang: response.body.data.yang,
+        }, session);
+    });
 
     it('mejora, recalcula stats, consume materiales y devuelve la próxima mejora sin mutar la entrada', () => {
         const input = character();
@@ -156,14 +282,14 @@ describe('Ejecución de mejoras del herrero', () => {
         expect(result.item).toMatchObject({ upgradeLv: 5, forge: { durability: 0 } });
     });
 
-    it('permite usar la Piedra Mágica del catálogo sin exigir escalados de bonus implícitos', () => {
+    it('permite usar el mineral protector del catálogo y consume su instancia', () => {
         const input = character(5, 1);
-        input.inventario.push(utility(IdItem.PIEDRA_MAGICA, 1, 'magic-stone'));
+        input.inventario.push(utility(IdItem.MINERAL_DE_HIERRO_MAGICO, 1, 'magic-mineral'));
         roll.mockReturnValue(99);
-        const result = actions.upgradeItem(input, { itemId: 'sword', modifierIdItem: IdItem.PIEDRA_MAGICA }).response;
+        const result = actions.upgradeItem(input, { itemId: 'sword', modifierIdItem: IdItem.MINERAL_DE_HIERRO_MAGICO }).response;
         expect(result.outcome).toBe('protected_failure');
         expect(result.item).toMatchObject({ upgradeLv: 5, forge: { durability: 1 } });
-        expect(result.updatedItems).toContainEqual({ id: 'magic-stone' });
+        expect(result.updatedItems).toContainEqual({ id: 'magic-mineral' });
     });
 
     it('redondea costes fraccionarios hacia arriba y rechaza multiplicadores inválidos antes de tirar', () => {

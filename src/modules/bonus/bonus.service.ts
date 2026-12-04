@@ -21,6 +21,7 @@ export class BonusService {
         action: 'add' | 'change' | 'random',
         sub_type_equip: subTypeEquip,
         quantity?:number,
+        especial: boolean = false,
     ): BonusInItem[] {
         return this.generateItemBonusService.buildItemBonus(
             bonusUsed,
@@ -30,7 +31,8 @@ export class BonusService {
             quality,
             maxQuantity,
             sub_type_equip,
-            quantity
+            quantity,
+            especial
         )
     }
 

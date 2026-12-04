@@ -23,6 +23,7 @@ import { GenerateBonusService } from './services/generateBonus/generate-bonus.se
     GenerateItemBonusService
   ],
   exports:[
+    GenerateBonusService,
     BonusService,
     LimitBonusService
   ]

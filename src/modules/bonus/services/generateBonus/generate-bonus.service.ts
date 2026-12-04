@@ -3,7 +3,7 @@ import { BonusCategory, BonusInItem, BonusTierLv, BonusType, ItemBonusQuality, s
 import { SpecialBonusService } from './special-bonus.service';
 import { ItemLevelScalingService } from './item-level-scaling.service';
 import { RngService } from 'src/modules/shared/services/rng.service';
-import { TIER_BONUS_PROBABILITIES_X_QUALITY } from '../../config/tier-bonus-probabilites.config';
+import { EQUIPMENT_TIER_BONUS_PROBABILITIES } from '../../config/tier-bonus-probabilites.config';
 import { BONUS_LIST } from '../../const/bonus-list.cons';
 
 
@@ -16,15 +16,20 @@ export class GenerateBonusService {
         private rngService: RngService,
     ) {}
 
-    /** Retorna un bonus, o el par positivo/negativo de media y habilidad. */
+    /** Retorna un bonus; media/habilidad solo participa si quedan al menos dos espacios. */
     generateBonus(
         category: BonusCategory,
         bonusUsed: BonusInItem[] = [],
         itemLv: number,
         quality: ItemBonusQuality = 'normal',
         sub_type_equip: subTypeEquip,
+        availableSlots: number = 2,
+        especial: boolean = false,
     ): BonusInItem[] {
-        const availableBonuses = this.getBonusListByCategory(category, bonusUsed, sub_type_equip);
+        if (!Number.isInteger(availableSlots) || availableSlots < 1) {
+            throw new Error('Los espacios disponibles deben ser un entero positivo');
+        }
+        const availableBonuses = this.getBonusListByCategory(category, bonusUsed, sub_type_equip, availableSlots);
 
         if (availableBonuses.length === 0) {
             throw new Error('No hay bonus disponibles para esta categoría y equipo');
@@ -33,7 +38,7 @@ export class GenerateBonusService {
         let bonuses: BonusInItem[];
         switch (category.type) {
             case 'generic':
-                bonuses = this.generateGenericBonus(availableBonuses, quality);
+                bonuses = this.generateGenericBonus(availableBonuses, quality, especial);
                 break;
             case 'corrupt':
                 bonuses = this.generateCorruptBonus(availableBonuses);
@@ -54,8 +59,8 @@ export class GenerateBonusService {
         });
     }
 
-    private generateGenericBonus(availableBonuses: BonusType[], quality: ItemBonusQuality): BonusInItem[] {
-        const selectedTier = this.pickBonusTier(quality);
+    private generateGenericBonus(availableBonuses: BonusType[], quality: ItemBonusQuality, especial: boolean): BonusInItem[] {
+        const selectedTier = this.pickBonusTier(quality, especial);
         const candidates = this.selectTierBonusList(selectedTier, availableBonuses);
         const bonus = this.selectRandomBonusOfList(candidates);
 
@@ -86,8 +91,10 @@ export class GenerateBonusService {
         };
     }
 
-    private pickBonusTier(quality: ItemBonusQuality): BonusTierLv {
-        const tiers = Object.entries(TIER_BONUS_PROBABILITIES_X_QUALITY[quality]).map(
+    /** El estado especial cambia la distribución de tiers, sin alterar los valores ni itemLv. */
+    private pickBonusTier(quality: ItemBonusQuality, especial: boolean): BonusTierLv {
+        const table = EQUIPMENT_TIER_BONUS_PROBABILITIES[especial ? 'special' : 'normal'];
+        const tiers = Object.entries(table[quality]).map(
             ([tier, probability]) => ({ tier: Number(tier) as BonusTierLv, probability }),
         );
         // Roll decimal: las tablas pueden contener probabilidades fraccionarias.
@@ -107,6 +114,7 @@ export class GenerateBonusService {
         category: BonusCategory,
         bonusUsed: BonusInItem[],
         sub_type_equip: subTypeEquip,
+        availableSlots: number,
     ): BonusType[] {
         const usedRefs = new Set(bonusUsed.map(bonus => bonus.bonusRef));
         const hasSpecialPair = usedRefs.has('media') || usedRefs.has('habilidad');
@@ -124,7 +132,8 @@ export class GenerateBonusService {
             if (!bonus.valid.includes(sub_type_equip) || usedRefs.has(bonus.bonus_ref_name)) {
                 return false;
             }
-            if (hasSpecialPair && this.specialBonusService.isSpecialBonus(bonus)) {
+            if (category.type === 'generic' && (hasSpecialPair || availableSlots < 2) &&
+                this.specialBonusService.isSpecialBonus(bonus)) {
                 return false;
             }
             return true;

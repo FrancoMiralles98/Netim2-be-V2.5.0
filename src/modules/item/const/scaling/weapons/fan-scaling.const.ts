@@ -40,7 +40,7 @@ export const FAN_SCALING: CoreImplicitItem[] = [
             {
                 bonusRefKey: 'va',
                 type: 'plane',
-                patternScale: 'descending_scale_from_10',
+                patternScale: 'descending_scale_from_12',
                 origin: 'configured'
             },
         ]

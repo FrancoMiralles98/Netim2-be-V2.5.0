@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { MAX_EQUIPMENT_FORGE_DURABILITY } from '../../../item/config/equipment-forge.config';
 import { FORGE_YANG_COST_CONFIG } from '../config/forge-yang-cost.config';
+import { FORGE_PIEDRA_YANG_COST_CONFIG } from '../config/forge-piedra-yang-cost.config';
 import type { ForgeOutcomeChances, ForgeAttemptModifierConfig, ForgeTargetUpgradeLv, ForgeUpgradeLv } from 'netim2-shared';
 
 /** Calcula costes y resultados posibles sin ejecutar una mejora. */
@@ -28,11 +29,22 @@ export class ForgeCalculationService {
         return Math.max(0, current - loss) as ForgeUpgradeLv;
     }
 
-    /** Aumenta el coste con el nivel requerido y el nivel de mejora de destino. */
-    getYangCost(lvReq: number, target: ForgeTargetUpgradeLv): number {
-        const config = FORGE_YANG_COST_CONFIG;
-        const cost = Math.ceil((config.base + lvReq * config.perRequiredLevel) * config.upgradeMultipliers[target]);
-        if (!Number.isSafeInteger(lvReq) || lvReq < 0 || !Number.isSafeInteger(cost) || cost < 0) {
+    /**
+     * Calcula el precio por intento: coste fijo del destino + lvReq × coste por nivel.
+     * El fijo mantiene el coste de mejoras altas en ítems de bajo nivel; el segundo
+     * término escala con lvReq (lvUtility en piedras), usando la tabla propia de cada tipo.
+     * El consumible se aplica después
+     * mediante scaleResourceCost, sobre el precio completo.
+     */
+    getYangCost(lvReq: number, target: ForgeTargetUpgradeLv, itemKind: 'equip' | 'piedra' = 'equip'): number {
+        const config = (itemKind === 'piedra' ? FORGE_PIEDRA_YANG_COST_CONFIG : FORGE_YANG_COST_CONFIG)[target];
+        if (!config || !Number.isSafeInteger(lvReq) || lvReq < 0
+            || !Number.isFinite(config.fixedCost) || config.fixedCost < 0
+            || !Number.isFinite(config.perRequiredLevel) || config.perRequiredLevel < 0) {
+            throw new InternalServerErrorException('Configuración de coste de herrería inválida');
+        }
+        const cost = Math.ceil(config.fixedCost + lvReq * config.perRequiredLevel);
+        if (!Number.isSafeInteger(cost) || cost < 0) {
             throw new InternalServerErrorException('Configuración de coste de herrería inválida');
         }
         return cost;

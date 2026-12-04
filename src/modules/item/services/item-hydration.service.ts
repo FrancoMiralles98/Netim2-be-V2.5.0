@@ -1,4 +1,5 @@
 import { withEquipmentForge } from '../utils/equipment-forge';
+import { withEmbeddedStoneIds } from '../utils/embedded-stone-ids';
 import { Injectable } from "@nestjs/common";
 import { isEquipItem, isPiedraItem, isUtilityItem } from "../types/item-type-guard.type";
 import { CañaType, EquipType, InventoryItem, ItemDTO, MonturaType, PiedraType, UtilityItemDTO } from "netim2-shared";
@@ -104,21 +105,22 @@ export class ItemHydrationService {
             weight: savedItem.weight
         }
 
-        return withEquipmentForge({ ...structuredClone(savedItem), ...structuredClone(mergedItem),
-            forge: withEquipmentForge(savedItem).forge })
+        return withEmbeddedStoneIds(withEquipmentForge({ ...structuredClone(savedItem), ...structuredClone(mergedItem),
+            forge: withEquipmentForge(savedItem).forge }))
     }
 
     private mergePiedraItem(baseItem: ItemDTO, savedItem: PiedraType): PiedraType {
         if (!isPiedraItem(baseItem)) {
             throw new Error(`el item ${baseItem.idItem} no es tipo piedra`)
         }
-        const mergedItem: PiedraType = {
+        const mergedItem = withEquipmentForge({
             ...baseItem,
             corruptExplicitBonus: savedItem.corruptExplicitBonus,
             corrupt: savedItem.corrupt,
             implicitBonus: savedItem.implicitBonus,
             upgradeLv: savedItem.upgradeLv,
-        }
+            forge: withEquipmentForge(savedItem).forge,
+        });
 
        return mergedItem
     }

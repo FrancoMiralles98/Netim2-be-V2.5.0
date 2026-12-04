@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { SPECIFIC_BASE_STATS } from "../../config/scaling/specific-base-stats.config";
 import { DamageScalingConfig, StatScalingConfig } from "../../types/config/equip-base-stats.type";
-import { UPGRADE_MULTIPLIER } from "../../config/scaling/upgrade-multiplayer.config";
+import { applyUpgradeMultiplier } from "../../utils/apply-upgrade-multiplier";
 import { BonusRefKeys, IdItemList, UpgradeLv } from "netim2-shared";
 
 @Injectable()
@@ -61,7 +61,7 @@ export class SpecificImplicitBonusService {
             config.power,
         )
 
-        return Math.round(this.applyUpgradeMultiplier(baseMin, upgradeLv))
+        return applyUpgradeMultiplier(baseMin, upgradeLv)
     }
 
     private calculateRangeValue(
@@ -84,8 +84,8 @@ export class SpecificImplicitBonusService {
         )
 
         return {
-            min: Math.round(this.applyUpgradeMultiplier(baseMin, upgradeLv)),
-            max: Math.round(this.applyUpgradeMultiplier(baseMax, upgradeLv)),
+            min: applyUpgradeMultiplier(baseMin, upgradeLv),
+            max: applyUpgradeMultiplier(baseMax, upgradeLv),
         }
     }
 
@@ -109,18 +109,7 @@ export class SpecificImplicitBonusService {
         return base + perLv * Math.pow(lvReq, power)
     }
 
-    private applyUpgradeMultiplier(
-        baseStat: number,
-        upgradeLv: number,
-    ): number {
-        const multiplier = UPGRADE_MULTIPLIER[upgradeLv]
 
-        if (multiplier === undefined) {
-            throw new Error(`No existe multiplicador para upgrade +${upgradeLv}`)
-        }
-
-        return baseStat * multiplier
-    }
 
     private isRangeScaling(scaling: DamageScalingConfig | StatScalingConfig): scaling is DamageScalingConfig {
         return 'min' in scaling && 'max' in scaling

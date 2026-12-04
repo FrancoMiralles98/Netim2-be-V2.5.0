@@ -41,7 +41,7 @@ export const ESPADA_SCALING: CoreImplicitItem[] = [
             {
                 bonusRefKey: 'va',
                 type: 'plane',
-                patternScale: 'descending_scale_from_15',
+                patternScale: 'descending_scale_from_10',
                 origin: 'configured'
             },
         ]

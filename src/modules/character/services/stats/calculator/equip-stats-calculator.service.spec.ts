@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { allFullNameBonusList, Atributos, BonusCategory, BonusInItem, EquipType, RoutStatKey, ValueBonusType } from 'netim2-shared';
 import { GENERAL_CHARACTER_STATS } from '../../../const/characterProps/base-character-stats.const';
 import { EquipStatsCalculatorService } from './equip-stats-calculator.service';
@@ -38,6 +39,7 @@ describe('EquipStatsCalculatorService', () => {
       category,
       effects: { type: 'stat_modifiers', target: [target], operation },
       bonusValue: value,
+      displayFormat: operation,
       origin: 'configured',
     };
   }
@@ -220,7 +222,7 @@ describe('EquipStatsCalculatorService', () => {
     const equipped = [item({
       explicitBonus: [bonus('ad', 'general.ad', 5)],
       piedras: [{
-        idItem: 1, name: 'Piedra', upgradeLv: 0,
+        id: randomUUID(), idItem: 1, name: 'Piedra', upgradeLv: 0,
         implicitBonus: [bonus('ad', 'general.ad', 10), attributeBonus(3)],
         corruptExplicitBonus: [bonus('ad', 'general.ad', 2), bonus('ad', 'general.ad', 50, 'porcentage')],
       }],
@@ -237,13 +239,13 @@ describe('EquipStatsCalculatorService', () => {
       item({
         explicitBonus: [bonus('ad', 'general.ad', 10, 'porcentage')],
         piedras: [{
-          idItem: 1, name: 'Piedra 1', upgradeLv: 0,
+          id: randomUUID(), idItem: 1, name: 'Piedra 1', upgradeLv: 0,
           implicitBonus: [bonus('ad', 'general.ad', 20, 'porcentage'), attributeBonus(10, 'porcentage')],
           corruptExplicitBonus: [bonus('ad', 'general.ad', 999)],
         }],
       }),
       item({ piedras: [{
-        idItem: 2, name: 'Piedra 2', upgradeLv: 0,
+        id: randomUUID(), idItem: 2, name: 'Piedra 2', upgradeLv: 0,
         implicitBonus: [],
         corruptExplicitBonus: [bonus('ad', 'general.ad', 30, 'porcentage'), attributeBonus(20, 'porcentage')],
       }] }),
@@ -258,7 +260,7 @@ describe('EquipStatsCalculatorService', () => {
   it('applies corrupt_item_acc on stones using the count of corrupt equipped items', () => {
     const equipped = [
       item({ corrupt: true, piedras: [{
-        idItem: 1, name: 'Piedra', upgradeLv: 0,
+        id: randomUUID(), idItem: 1, name: 'Piedra', upgradeLv: 0,
         implicitBonus: [],
         corruptExplicitBonus: [
           bonus('def', 'general.def', 2, 'flat', accumulating),

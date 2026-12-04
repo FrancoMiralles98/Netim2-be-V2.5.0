@@ -1,9 +1,9 @@
+import type { PreviewForgeUpgradeRequest, PreviewForgeUpgradeWithFailureResponse, UpgradeForgeItemRequest, UpgradeForgeItemResponse, IdItemList, ForgeTargetUpgradeLv, ForgeUpgradeConfig } from 'netim2-shared';
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/mongoose';
 import { Connection } from 'mongoose';
 import { CharacterRepository } from '../../../character/repository/character-repository';
 import { CharacterMapper } from '../../../character/mapper/character-mapper';
-import type { PreviewForgeUpgradeRequest, IdItemList, ForgeTargetUpgradeLv, ForgeUpgradeConfig, PreviewForgeUpgradeWithFailureResponse, UpgradeForgeItemRequest, UpgradeForgeItemResponse } from 'netim2-shared';
 import { ForgeActionsService } from './forge-actions.service';
 
 /** Autoriza las acciones del herrero y guarda costes y equipo en una sola transacción. */

@@ -5,6 +5,8 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { ItemModule } from '../item/item.module';
 import { ItemService } from '../item/item.service';
 import { FORGE_ATTEMPT_MODIFIERS_CONFIG } from '../npc/herrero/config/forge-attempt-modifiers.config';
+import { STONE_CLEANING_REQUIRED_ITEM_ID } from '../npc/orfebre/config/stone-cleaning.config';
+import { STONE_EXTRACTION_REQUIRED_ITEM_ID } from '../npc/orfebre/config/stone-extraction.config';
 import { CharacterService } from '../character/character.service';
 import { CharacterMapper } from '../character/mapper/character-mapper';
 import { CHARACTER_SPECIALITYS, MIN_LV_TO_SELECT_SPECIALITY } from '../character/const/character-specialitys.const';
@@ -26,6 +28,18 @@ describe('GameDatasService game config', () => {
         service = new GameDatasService({} as CharacterService, new CharacterMapper(), items);
     });
     afterAll(async () => { await module.close(); });
+
+    it('incluye los consumibles completos de limpieza y extracción con sus eventos', () => {
+        const result = service.getGameConfig('guerrero');
+        const cleaning = items.getItems({ items: [{ idItem: STONE_CLEANING_REQUIRED_ITEM_ID }] })[0];
+        const extraction = items.getItems({ items: [{ idItem: STONE_EXTRACTION_REQUIRED_ITEM_ID }] })[0];
+        expect(result.orfebre.actions).toEqual([
+            { event: 'broken_stones_cleaned', item: cleaning },
+            { event: 'stone_extracted', item: extraction },
+        ]);
+        result.orfebre.actions[0].item.name = 'Modificado';
+        expect(service.getGameConfig('guerrero').orfebre.actions[0].item).toEqual(cleaning);
+    });
 
     it('devuelve cada consumible de herrería completo con la configuración usada por el servidor', () => {
         const result = service.getGameConfig('guerrero');
