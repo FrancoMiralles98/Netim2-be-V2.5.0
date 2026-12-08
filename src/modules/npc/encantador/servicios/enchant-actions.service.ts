@@ -8,7 +8,7 @@ import { Equip } from '../../../item/entities/equip.entity';
 import { ENCHANT_CONFIG } from '../config/enchant.config';
 import { RngService } from '../../../shared/services/rng.service';
 import type { EnchantActionResult } from '../types/enchant-action-result.type';
-import type { EnchantItemRequest, EnchantOperation } from '../types/shared.types';
+import type { EnchantItemRequest, EnchantOperation } from 'netim2-shared';
 
 type EnchantEquipment = Extract<InventoryItem, { type: 'equip' }>;
 
@@ -88,7 +88,7 @@ export class EnchantActionsService {
             const entity = new Equip(item);
             if (specialBonuses) entity.insert6_7Bonus(generated);
             else entity.insertExplicitBonus(generated);
-            item.weight = this.bonuses.getTotalBonusWeight(item.explicitBonus);
+            this.bonuses.updateItemWeightAndRarity(item);
         }
         const inventory = new Inventory(structuredClone(character.inventario));
         const updatedItems = inventory.consumeItems([{ id: consumable.id, idItem: consumable.idItem, cantidad: 1 }]);

@@ -23,6 +23,7 @@ describe('BuffStatsCalculatorService', () => {
     return {
       bonusFullName: allFullNameBonusList.MAX_HP, bonusRef: 'hp',
       category: { type: 'generic', tier: 1 }, origin: 'configured', bonusValue: value,
+      displayFormat: operation,
       effects: { type: 'stat_modifiers', operation, target: [target] },
     };
   }

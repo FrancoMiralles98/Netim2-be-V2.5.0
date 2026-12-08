@@ -1,5 +1,5 @@
 import { IsMongoId, IsNotEmpty, IsString, Matches } from 'class-validator';
-import type { EnchantItemRequest } from './shared.types';
+import type { EnchantItemRequest } from 'netim2-shared';
 
 export class EnchantCharacterParamsDto {
     @IsMongoId()

@@ -23,6 +23,10 @@ import { STATUS_EFFECTS_CONFIG } from '../fight/config/status-effects.config';
 import { ZONES_CONFIG } from './const/zones-config.const';
 import type { GameConfigApiResponse } from './types/game-config-response.type';
 import { STONE_INSERTION_SUCCESS_CHANCE } from '../npc/orfebre/config/stone-insertion.config';
+import { ENCHANT_CONFIG } from '../npc/encantador/config/enchant.config';
+import { ITEM_WEIGHT_RARITY_CONFIG } from '../bonus/config/item-weight-rarity.config';
+import { EQUIPMENT_TIER_BONUS_PROBABILITIES } from '../bonus/config/tier-bonus-probabilites.config';
+import { MIN_MULTIPLIER, SCALING_PER_ITEM_LV } from '../bonus/config/item-lv-bonus-scaling.config';
 
 @Injectable()
 export class GameDatasService {
@@ -53,6 +57,9 @@ export class GameDatasService {
                     idSkills: [...new Set(ALL_SKILLS[specialidad].map(skill => skill.id))],
                 })),
             },
+            bonus: {
+                itemWeightRarity: ITEM_WEIGHT_RARITY_CONFIG,
+            },
             attributes: {
                 effects: ATTRIBUTE_EFFECTS_CONFIG,
             },
@@ -82,6 +89,32 @@ export class GameDatasService {
                     { event: 'stone_extracted', item: this.itemService.getItems({ items: [{ idItem: STONE_EXTRACTION_REQUIRED_ITEM_ID }] })[0] },
                 ],
                 successChance: STONE_INSERTION_SUCCESS_CHANCE
+            },
+            encantador: {
+                actions: {
+                    lowLevelMax: ENCHANT_CONFIG.lowLevelMax,
+                    regularBonusLimit: ENCHANT_CONFIG.regularBonusLimit,
+                    additionSuccessChance: ENCHANT_CONFIG.additionSuccessChance,
+                    add: {
+                        low: this.itemService.getItems({ items: [{ idItem: ENCHANT_CONFIG.add.low }] })[0],
+                        high: this.itemService.getItems({ items: [{ idItem: ENCHANT_CONFIG.add.high }] })[0],
+                    },
+                    change: {
+                        low: this.itemService.getItems({ items: [{ idItem: ENCHANT_CONFIG.change.low }] })[0],
+                        high: this.itemService.getItems({ items: [{ idItem: ENCHANT_CONFIG.change.high }] })[0],
+                    },
+                    fifth: this.itemService.getItems({ items: [{ idItem: ENCHANT_CONFIG.fifth }] })[0],
+                    add6_7: this.itemService.getItems({ items: [{ idItem: ENCHANT_CONFIG.add6_7 }] })[0],
+                    change6_7: this.itemService.getItems({ items: [{ idItem: ENCHANT_CONFIG.change6_7 }] })[0],
+                },
+                equipment_tier_bonus_probabilities: {
+                    normal: EQUIPMENT_TIER_BONUS_PROBABILITIES.normal.normal,
+                    special: EQUIPMENT_TIER_BONUS_PROBABILITIES.special.normal,
+                },
+                item_level_config: {
+                    scaling_per_item_lv: SCALING_PER_ITEM_LV,
+                    min_multiplier: MIN_MULTIPLIER,
+                },
             },
         });
     }

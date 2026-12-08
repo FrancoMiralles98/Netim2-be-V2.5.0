@@ -1,5 +1,11 @@
 import { IdItem } from 'netim2-shared';
+import type { subTypeEquip } from 'netim2-shared';
 import { EQUIP_RULES } from '../../../item/config/items-rule.const';
+
+/** Tipos admitidos por las consultas del catálogo del encantador. */
+export const ENCHANT_EQUIPMENT_TYPES = [
+    'arma', 'armadura', 'casco', 'brazalete', 'collar', 'pendiente', 'botas', 'escudo',
+] as const satisfies readonly subTypeEquip[];
 
 /** Reglas y consumibles del encantador; cada acción consume una unidad. */
 export const ENCHANT_CONFIG = {

@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { BonusCategory, BonusInItem, BonusTierLv, BonusType, ItemBonusQuality, subTypeEquip } from 'netim2-shared';
+import { BonusCategory, BonusInItem, BonusTierLv, BonusType, subTypeEquip } from 'netim2-shared';
+import type { ItemBonusQuality } from 'netim2-shared/dist/bonus/item-bonus-quaility.type';
 import { SpecialBonusService } from './special-bonus.service';
 import { ItemLevelScalingService } from './item-level-scaling.service';
 import { RngService } from 'src/modules/shared/services/rng.service';

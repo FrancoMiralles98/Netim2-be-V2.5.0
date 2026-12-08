@@ -28,34 +28,53 @@
 
 ## Project setup
 
+Usar pnpm 12.26.0, la versión fijada en `package.json`. Si todavía no está instalado:
+
 ```bash
-$ npm install
+$ npm install --global pnpm@12.26.0
 ```
+
+Instalar las dependencias con el lockfile del repositorio:
+
+```bash
+$ pnpm install --frozen-lockfile
+```
+
+Mantener únicamente `pnpm-lock.yaml`; no generar `package-lock.json`. Para agregar dependencias, usar `pnpm add paquete` o `pnpm add -D paquete`.
+
+La dependencia `netim2-shared` se descarga desde GitHub y requiere Git. Su checkout vecino no se vincula automáticamente. Los permisos de scripts de dependencias se configuran en `pnpm-workspace.yaml`; revisar nuevos scripts antes de autorizarlos con `pnpm approve-builds`.
+
+El arranque requiere las variables de `src/config/env-validation.ts`, MongoDB con soporte de transacciones y Redis. El Dockerfile de desarrollo utiliza Node 22.
 
 ## Compile and run the project
 
 ```bash
 # development
-$ npm run start
+$ pnpm run start
 
 # watch mode
-$ npm run start:dev
+$ pnpm run start:dev
 
 # production mode
-$ npm run start:prod
+$ pnpm run build
+$ pnpm run start:prod
 ```
+
+## API
+
+Documentación de la API del [catálogo de bonus del encantador](src/modules/npc/encantador/README.md).
 
 ## Run tests
 
 ```bash
 # unit tests
-$ npm run test
+$ pnpm test --runInBand
 
 # e2e tests
-$ npm run test:e2e
+$ pnpm run test:e2e
 
 # test coverage
-$ npm run test:cov
+$ pnpm run test:cov
 ```
 
 ## Deployment
@@ -65,7 +84,7 @@ When you're ready to deploy your NestJS application to production, there are som
 If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
 
 ```bash
-$ npm install -g mau
+$ pnpm add -g mau
 $ mau deploy
 ```
 

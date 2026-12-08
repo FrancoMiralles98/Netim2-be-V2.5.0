@@ -3,7 +3,7 @@ import { AccessTokenGuard } from '../../../auth/guards/access-token.guard';
 import type { AuthRequest } from '../../../auth/types/request/auth-request.type';
 import { EnchantOrchestratorService } from '../servicios/enchant-orchestrator.service';
 import { EnchantCharacterParamsDto, EnchantItemDto } from '../types/enchant.dto';
-import type { EnchantItemResponse } from '../types/shared.types';
+import type { EnchantItemResponse } from 'netim2-shared';
 
 /** Acciones del encantador sobre equipo del personaje autenticado. */
 @Controller('npc/encantador/characters/:characterId')

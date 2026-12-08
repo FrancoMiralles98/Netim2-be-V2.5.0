@@ -1,4 +1,5 @@
-import { BonusTierLv, ItemBonusQuality } from "netim2-shared";
+import { BonusTierLv } from "netim2-shared";
+import type { ItemBonusQuality } from 'netim2-shared/dist/bonus/item-bonus-quaility.type';
 
 /**
  * Probabilidades de aparición de cada tier de bonus genérico segun la calidad.

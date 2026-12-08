@@ -30,6 +30,7 @@ describe('CharacterAttributesService', () => {
       bonusRef: target,
       category,
       bonusValue: value,
+      displayFormat: operation,
       effects: { type: 'attribute_cap_modifier', target, operation },
       origin: 'random',
     };

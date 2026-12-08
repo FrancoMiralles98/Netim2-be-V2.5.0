@@ -8,6 +8,8 @@ export const GENERAL_SHOP_ITEMS: ShopItemConfig[] = [
     { idItem: IdItem.POCION_ROJA_P, price: 100, },
     { idItem: IdItem.POCION_ROJA_M, price: 200, },
     { idItem: IdItem.POCION_ROJA_G, price: 300, },
+    { idItem: IdItem.FUERZA_VERDE, price: 500, },
+    { idItem: IdItem.MAGIA_VERDE, price: 200, },
     { idItem: IdItem.MANUAL_DE_LA_PIEDRA, price: 30000,  },
     { idItem: IdItem.PERGAMINO_DE_CORRECCION, price: 20000},
 

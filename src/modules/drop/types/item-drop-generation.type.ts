@@ -1,4 +1,4 @@
-import { ItemBonusQuality } from "netim2-shared";
+import type { ItemBonusQuality } from 'netim2-shared/dist/bonus/item-bonus-quaility.type';
 
 /**
  * Configuración utilizada para generar las propiedades aleatorias

@@ -6,6 +6,8 @@ import { IdItem } from 'netim2-shared';
 import type { CharacterPersistence, IdItemList } from 'netim2-shared';
 import { AccessTokenGuard } from '../../../auth/guards/access-token.guard';
 import { BonusModule } from '../../../bonus/bonus.module';
+import { BONUS_LIST } from '../../../bonus/const/bonus-list.cons';
+import type { BonusInItem } from 'netim2-shared';
 import { GenerateBonusService } from '../../../bonus/services/generateBonus/generate-bonus.service';
 import { GENERAL_CHARACTER } from '../../../character/const/general-character.const';
 import { CharacterMapper } from '../../../character/mapper/character-mapper';
@@ -80,10 +82,14 @@ describe('Encantador', () => {
     it.each([[14, IdItem.FUERZA_VERDE], [15, IdItem.FUERZA_VERDE], [16, IdItem.OBJETO_DE_COACCION]])(
         'añade con el material correspondiente al lvReq %i', (lv, material) => {
             const input = character(material as IdItemList, lv);
+            equipment(input).weight = 999;
+            equipment(input).rarity = 'Ancestral';
             const before = structuredClone(input);
             const result = actions.addExplicitBonus(input, { itemId: 'equipment' });
             expect(result.response.item.explicitBonus).toHaveLength(1);
-            expect(result.response.item.weight).toBeGreaterThan(0);
+            expect(result.response.item.weight).toBeCloseTo(0.4);
+            expect(result.response.item.rarity).toBe('Magico');
+            expect(result.changes.inventario.find(item => item.id === 'equipment')).toEqual(result.response.item);
             expect(result.response.outcome).toBe('success');
             expect(module.get(RngService).rollChance).toHaveBeenCalledWith(80);
             expect(result.response.updatedItems).toEqual([{ id: 'material', cantidad: 1 }]);
@@ -133,6 +139,26 @@ describe('Encantador', () => {
         expect(pair.response.item.explicitBonus.map(b => b.bonusRef)).toEqual(['media', 'habilidad']);
         equipment(input).explicitBonus = ['orcos', 'animales', 'misticos'].map(ref => bonuses.transformToBonusInItem(ref as 'orcos', 10, 'random'));
         expect(actions.addExplicitBonus(input, { itemId: 'equipment' }).response.item.explicitBonus).toHaveLength(4);
+    });
+
+    it('actualiza la rareza a Ancestral al añadir un quinto bonus que alcanza el máximo del arma', () => {
+        const input = character(IdItem.BOLA_BENDICION);
+        const rolled: BonusInItem[] = (['STR', 'INT', 'DEX', 'VIT', 'veneno'] as const).map(ref => {
+            const definition = BONUS_LIST.find(bonus => bonus.bonus_ref_name === ref &&
+                bonus.category.type === 'generic' && bonus.category.tier === 3)!;
+            return { bonusFullName: definition.full_name, bonusRef: ref, category: definition.category,
+                bonusValue: definition.values.max, effects: definition.effects,
+                displayFormat: definition.displayFormat, origin: 'random' };
+        });
+        equipment(input).explicitBonus = rolled.slice(0, 4);
+        equipment(input).weight = 12;
+        equipment(input).rarity = 'Unico';
+        const before = structuredClone(input);
+        jest.spyOn(module.get(GenerateBonusService), 'generateBonus').mockReturnValue([rolled[4]]);
+        const result = actions.addFifthBonus(input, { itemId: 'equipment' });
+        expect(result.response.item).toMatchObject({ weight: 15, rarity: 'Ancestral' });
+        expect(result.changes.inventario.find(item => item.id === 'equipment')).toEqual(result.response.item);
+        expect(input).toEqual(before);
     });
 
     it.each([[15, IdItem.MAGIA_VERDE], [16, IdItem.OBJETO_ENCANTADO]])(
@@ -218,6 +244,9 @@ describe('Encantador', () => {
         const response = await request(app.getHttpServer()).post(`/npc/encantador/characters/${characterId}/explicit/add`)
             .send({ itemId: 'equipment' }).expect(200);
         expect(response.body.data.item.explicitBonus).toHaveLength(1);
+        expect(response.body.data.item).toMatchObject({ weight: 0.4, rarity: 'Magico' });
+        const persisted = repository.updateCharacterById.mock.calls[0][1].inventario;
+        expect(persisted.find(item => item.id === 'equipment')).toEqual(response.body.data.item);
         expect(repository.getCharacterById).toHaveBeenCalledWith(characterId, session);
         expect(repository.updateCharacterById).toHaveBeenCalledWith(characterId, expect.objectContaining({ inventario: expect.any(Array) }), session);
         expect(session.endSession).toHaveBeenCalledTimes(1);

@@ -1,4 +1,5 @@
-import { BonusCategory, BonusInItem, BonusType, ItemBonusQuality } from 'netim2-shared';
+import { BonusCategory, BonusInItem, BonusType } from 'netim2-shared';
+import type { ItemBonusQuality } from 'netim2-shared/dist/bonus/item-bonus-quaility.type';
 import { BONUS_LIST } from '../../const/bonus-list.cons';
 import { RngService } from '../../../shared/services/rng.service';
 import { GenerateBonusService } from './generate-bonus.service';

@@ -5,7 +5,7 @@ import type { CharacterPersistence } from 'netim2-shared';
 import { CharacterMapper } from '../../../character/mapper/character-mapper';
 import { CharacterRepository } from '../../../character/repository/character-repository';
 import type { EnchantActionResult } from '../types/enchant-action-result.type';
-import type { EnchantItemRequest, EnchantItemResponse } from '../types/shared.types';
+import type { EnchantItemRequest, EnchantItemResponse } from 'netim2-shared';
 import { EnchantActionsService } from './enchant-actions.service';
 
 /** Autoriza y persiste el equipo y los materiales consumidos dentro de la misma transacción. */

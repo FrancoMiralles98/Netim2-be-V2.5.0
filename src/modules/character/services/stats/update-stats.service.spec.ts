@@ -370,6 +370,7 @@ describe('UpdateStatsService', () => {
     };
     gear.piedras = [
       {
+        id: 'stone',
         idItem: 1,
         name: '',
         upgradeLv: 0,

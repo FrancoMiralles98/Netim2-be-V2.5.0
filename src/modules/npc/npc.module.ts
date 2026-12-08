@@ -18,11 +18,13 @@ import { BonusModule } from '../bonus/bonus.module';
 import { EnchantController } from './encantador/controller/enchant.controller';
 import { EnchantActionsService } from './encantador/servicios/enchant-actions.service';
 import { EnchantOrchestratorService } from './encantador/servicios/enchant-orchestrator.service';
+import { EnchantCatalogController } from './encantador/controller/enchant-catalog.controller';
+import { EnchantCatalogService } from './encantador/servicios/enchant-catalog.service';
 
 @Module({
     imports: [AuthModule, CharacterModule, ItemModule, SharedModule, BonusModule],
-    controllers: [ShopController, ForgeController, OrfebreController, EnchantController],
-    providers: [ShopCatalogService, ShopActionsService, ShopOrchestratorService, ForgeActionsService, ForgeOrchestratorService, ForgeCalculationService, OrfebreActionsService, OrfebreOrchestratorService, EnchantActionsService, EnchantOrchestratorService],
+    controllers: [ShopController, ForgeController, OrfebreController, EnchantController, EnchantCatalogController],
+    providers: [ShopCatalogService, ShopActionsService, ShopOrchestratorService, ForgeActionsService, ForgeOrchestratorService, ForgeCalculationService, OrfebreActionsService, OrfebreOrchestratorService, EnchantActionsService, EnchantOrchestratorService, EnchantCatalogService],
     exports: [ShopCatalogService, ShopActionsService, ShopOrchestratorService, ForgeActionsService, ForgeOrchestratorService, OrfebreActionsService, OrfebreOrchestratorService, EnchantActionsService, EnchantOrchestratorService],
 })
 export class NpcModule {}

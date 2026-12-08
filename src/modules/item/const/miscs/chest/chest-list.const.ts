@@ -28,8 +28,10 @@ export const CHEST_LIST: ChestType[] = [
             },
             {
                 type_reward: 'item',
-                idItem: IdItem.PIEDRA_DEF_DAGA,
+                idItem: IdItem.BOLA_BENDICION,
                 weight: 1,
+                rewardOptions: { cantidadChances: { min: 2, max: 2 } }
+
             },
             {
                 type_reward: 'item',
