@@ -32,7 +32,8 @@ export class ItemWeightRarityService {
             const threshold = config[name];
             if (threshold.minPercentageExclusive
                 ? percentage > threshold.minPercentage
-                : percentage >= threshold.minPercentage) rarity = name;
+                // El porcentaje está entre 0 y 100; tolera únicamente el error de coma flotante del cociente.
+                : percentage + Number.EPSILON * 100 >= threshold.minPercentage) rarity = name;
         }
         return { rarity, weight, maxWeight, percentage };
     }
@@ -53,7 +54,7 @@ export class ItemWeightRarityService {
         const slots = EQUIP_RULES.MAX_EXPLICIT_BONUS;
         let maximum = sumBest(slots);
 
-        // Media/habilidad se genera como un par de dos espacios, con una penalización.
+        // El par ocupa dos espacios; su peso es el positivo duplicado y el negativo no cuenta.
         if (!excluded.has('media') && !excluded.has('habilidad')) {
             for (const main of candidates) {
                 if (!this.isPairRef(main.bonus_ref_name) || main.category.type !== 'generic') continue;
@@ -67,8 +68,7 @@ export class ItemWeightRarityService {
                     if (roll.probability <= 0) continue;
                     const counterRoll = MEDIA_HABILIDAD_ROLL_CONFIG[counterRef].find(entry => entry.tier === roll.tier);
                     if (!counterRoll) throw new Error('No existe el rango de la contrapartida media/habilidad');
-                    const pairWeight = this.scaledWeight(main, roll.maxValue, item.itemLv) +
-                        this.scaledWeight(counter, -counterRoll.minValue, item.itemLv);
+                    const pairWeight = this.scaledWeight(main, roll.maxValue, item.itemLv);
                     maximum = Math.max(maximum, sumBest(slots - 2) + pairWeight);
                 }
             }

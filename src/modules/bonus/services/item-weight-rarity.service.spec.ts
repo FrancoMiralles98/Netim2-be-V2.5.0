@@ -22,8 +22,8 @@ describe('ItemWeightRarityService', () => {
     function equipment(sub_type_equip: subTypeEquip, explicitBonus: BonusInItem[] = [], itemLv = 100) {
         return { sub_type_equip, itemLv, explicitBonus, implicitBonus: [] as BonusInItem[], randomImplicitBonus: [] as BonusInItem[] };
     }
-    const maxima: [subTypeEquip, number, [BonusRefKeys, BonusTierLv][]][] = [
-        ['arma', 15, [['veneno', 3], ['STR', 3], ['INT', 3], ['DEX', 3], ['VIT', 3]]],
+    const maxima: [subTypeEquip, number, [BonusRefKeys, BonusTierLv, number?][]][] = [
+        ['arma', 21, [['media', 4, 60], ['habilidad', 4, -26], ['veneno', 3], ['STR', 3], ['INT', 3]]],
         ['armadura', 18, [['robo_vida', 4], ['hp', 3], ['ad', 3], ['daño_critico', 3], ['corta_curacion', 3]]],
         ['casco', 16.2, [['def_hab', 4], ['va', 3], ['veneno', 3], ['daño_critico', 3], ['def_espada', 2]]],
         ['brazalete', 16.2, [['penetracion_habilidad', 4], ['hp', 3], ['medio_humanos', 3], ['sangrado', 3], ['def_espada', 2]]],
@@ -34,7 +34,7 @@ describe('ItemWeightRarityService', () => {
     ];
 
     it.each(maxima)('permite alcanzar Ancestral en %s con su máximo propio', (slot, max, refs) => {
-        const item = equipment(slot, refs.map(([ref, tier]) => bonus(ref, tier)));
+        const item = equipment(slot, refs.map(([ref, tier, value]) => bonus(ref, tier, 100, value)));
         const before = structuredClone(item);
         const rating = service.evaluate(item);
         expect(rating.maxWeight).toBeCloseTo(max);
@@ -78,28 +78,43 @@ describe('ItemWeightRarityService', () => {
         expect(rating.rarity).toBe('Ancestral');
     });
 
-    it('cuenta la penalización de media/habilidad y no supone cinco tier 4 en un arma', () => {
+    it('duplica la media positiva e ignora su penalización, manteniendo dos espacios para el par', () => {
         const rating = service.evaluate(equipment('arma', [bonus('media', 4, 100, 25), bonus('habilidad', 4, 100, -1)]));
-        expect(rating.maxWeight).toBe(15);
-        expect(rating.weight).toBeCloseTo(2.3);
+        expect(rating.maxWeight).toBe(21);
+        expect(rating.weight).toBeCloseTo(5);
         expect(rating.rarity).toBe('Magico');
     });
 
     it('un arma con tres atributos implícitos aleatorios también puede ser Ancestral', () => {
         const item = equipment('arma', [bonus('veneno', 3), bonus('VIT', 3),
-            bonus('critico', 2), bonus('retardo', 2), bonus('desmayo', 2)]);
+            bonus('critico', 2), bonus('media', 4), bonus('habilidad', 4, 100, -26)]);
         item.randomImplicitBonus = [bonus('STR', 3), bonus('INT', 3), bonus('DEX', 3)];
         const rating = service.evaluate(item);
-        expect(rating.maxWeight).toBeCloseTo(9.6);
+        expect(rating.maxWeight).toBeCloseTo(19.2);
         expect(rating.percentage).toBeCloseTo(100);
         expect(rating.rarity).toBe('Ancestral');
     });
 
-    it('ignora bonus 6/7 y corruptos y conserva pesos negativos como Comun', () => {
+    it('ignora bonus 6/7, corruptos y valores negativos al calcular peso y rareza', () => {
         const item = equipment('arma', [bonus('media', 4, 100, -10)]);
         item.explicitBonus.push({ ...bonus('hp', 3), category: { type: 'bonus6_7' } });
         item.explicitBonus.push({ ...bonus('hp', 3), category: { type: 'corrupt', sub_type: 'none' } });
-        expect(service.evaluate(item)).toMatchObject({ rarity: 'Comun', weight: -1, percentage: 0 });
+        expect(service.evaluate(item)).toMatchObject({ rarity: 'Comun', weight: 0, percentage: 0 });
+    });
+
+    it.each([1, 100, 110, 200])('el máximo del par usa la misma regla con itemLv %s', itemLv => {
+        const item = equipment('arma', [bonus('media', 4, itemLv), bonus('habilidad', 4, itemLv, -26),
+            bonus('STR', 3, itemLv), bonus('INT', 3, itemLv), bonus('DEX', 3, itemLv)], itemLv);
+        const rating = service.evaluate(item);
+        expect(rating.weight).toBeCloseTo(rating.maxWeight);
+        expect(rating.percentage).toBeCloseTo(100);
+        expect(rating.rarity).toBe('Ancestral');
+    });
+
+    it('la magnitud de la penalización no altera la rareza del mismo bonus positivo', () => {
+        const first = equipment('arma', [bonus('media', 4, 100, 40), bonus('habilidad', 4, 100, -13)]);
+        const second = equipment('arma', [bonus('media', 4, 100, 40), bonus('habilidad', 4, 100, -20)]);
+        expect(service.evaluate(first)).toEqual(service.evaluate(second));
     });
 
     it.each([NaN, Infinity, -1, 1.5])('rechaza itemLv inválido %s', itemLv => {
@@ -128,15 +143,15 @@ describe('ItemWeightRarityService', () => {
         });
 
         it.each([
-            [-1, 'Comun'], [0, 'Comun'], [0.001, 'Magico'], [3.75, 'Raro'],
-            [7.5, 'Epico'], [11.25, 'Unico'], [13.49, 'Unico'], [13.5, 'Ancestral'], [15, 'Ancestral'],
+            [-1, 'Comun'], [0, 'Comun'], [0.001, 'Magico'], [5.25, 'Raro'],
+            [10.5, 'Epico'], [15.75, 'Unico'], [18.89, 'Unico'], [18.9, 'Ancestral'], [21, 'Ancestral'],
         ])('valora el weight %s de un arma como %s', (weight, rarity) => {
             const item = { ...equipment('arma'), weight } as EquipType;
             expect(bonuses.getItemRarity(item)).toBe(rarity);
         });
 
         it('usa el weight recibido sin modificar ni confiar en la rareza anterior', () => {
-            const item = { ...equipment('arma'), weight: 13.5, rarity: 'Comun' } as EquipType;
+            const item = { ...equipment('arma'), weight: 18.9, rarity: 'Comun' } as EquipType;
             const original = structuredClone(item);
             expect(bonuses.getItemRarity(item)).toBe('Ancestral');
             expect(item).toEqual(original);
@@ -145,8 +160,8 @@ describe('ItemWeightRarityService', () => {
         });
 
         it('el mismo weight se compara contra el potencial de cada tipo de equipo', () => {
-            expect(bonuses.getItemRarity({ ...equipment('arma'), weight: 13.5 } as EquipType)).toBe('Ancestral');
-            expect(bonuses.getItemRarity({ ...equipment('escudo'), weight: 13.5 } as EquipType)).toBe('Epico');
+            expect(bonuses.getItemRarity({ ...equipment('arma'), weight: 17 } as EquipType)).toBe('Unico');
+            expect(bonuses.getItemRarity({ ...equipment('armadura'), weight: 17 } as EquipType)).toBe('Ancestral');
         });
 
         it.each([NaN, Infinity, -Infinity])('rechaza el weight no finito %s', weight => {
@@ -155,14 +170,14 @@ describe('ItemWeightRarityService', () => {
 
         it('actualiza weight y rarity desde los bonus y conserva la instancia y sus demás datos', () => {
             const refs = maxima[0][2];
-            const item = { ...equipment('arma', refs.map(([ref, tier]) => bonus(ref, tier))),
+            const item = { ...equipment('arma', refs.map(([ref, tier, value]) => bonus(ref, tier, 100, value))),
                 weight: 999, rarity: 'Comun', id: 'equipment-instance', position: { row: 1, col: 2 },
             } as EquipType & { id: string; position: { row: number; col: number } };
             const before = structuredClone(item);
             const updated = bonuses.updateItemWeightAndRarity(item);
             expect(updated).toBe(item);
             expect(updated.id).toBe('equipment-instance');
-            expect(item).toEqual({ ...before, weight: 15, rarity: 'Ancestral' });
+            expect(item).toEqual({ ...before, weight: 21, rarity: 'Ancestral' });
         });
 
         it('recalcula ambos campos al cambiar o quitar los bonus', () => {

@@ -13,6 +13,8 @@ import { BonusInItem, BonusTierLv, BonusType } from "netim2-shared";
  * 
  * Solo se consideran bonus genéricos. El valor puede superar el máximo base
  * por el escalado de nivel del ítem, sin limitar su peso al 100 %.
+ * Los valores negativos no aportan peso. Media/habilidad duplica su aporte
+ * positivo para representar los dos espacios ocupados por el par.
  */
 @Injectable()
 export class BonusWeightService {
@@ -27,6 +29,9 @@ export class BonusWeightService {
         let totalWeight = 0
         for (const bonus of explicitBonus) {
             if (bonus.category.type !== 'generic') {
+                continue
+            }
+            if (typeof bonus.bonusValue === 'number' && bonus.bonusValue < 0) {
                 continue
             }
 
@@ -78,6 +83,7 @@ export class BonusWeightService {
         }
         const multiplierTierLv = WEIGHT_RARITY_MODIFIERS_CONFIG[tier]
 
-        return (actualBonus.bonusValue / baseBonusInfo.values.max) * multiplierTierLv
+        const pairMultiplier = actualBonus.bonusRef === 'media' || actualBonus.bonusRef === 'habilidad' ? 2 : 1
+        return (actualBonus.bonusValue / baseBonusInfo.values.max) * multiplierTierLv * pairMultiplier
     }
 }

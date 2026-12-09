@@ -12,6 +12,10 @@ export const GENERAL_SHOP_ITEMS: ShopItemConfig[] = [
     { idItem: IdItem.MAGIA_VERDE, price: 200, },
     { idItem: IdItem.MANUAL_DE_LA_PIEDRA, price: 30000,  },
     { idItem: IdItem.PERGAMINO_DE_CORRECCION, price: 20000},
+    { idItem: IdItem.OBJETO_DE_COACCION, price: 2000},
+    { idItem: IdItem.OBJETO_ENCANTADO, price: 2000},
+    { idItem: IdItem.OBJETO_DE_ASCENDENCIA, price: 2000},
+    { idItem: IdItem.OBJETO_MISTICO, price: 2000},
 
 ];
 export const WEAPONS_SHOP_ITEMS: ShopItemConfig[] = [
@@ -41,6 +45,7 @@ export const WEAPONS_SHOP_ITEMS: ShopItemConfig[] = [
     { idItem: IdItem.FAN_DE_HIERRO, price: 100, },
     { idItem: IdItem.FAN_ALA_GRULLA, price: 100, },
     { idItem: IdItem.FAN_ACUATICO, price: 100, },
+    { idItem: IdItem.ESPADA_LUNA_LLENA, price: 100, },
 ];
 export const ARMORS_SHOP_ITEMS: ShopItemConfig[] = [
     { idItem: IdItem.ARMADURA_DE_MONJE, price: 100, },
