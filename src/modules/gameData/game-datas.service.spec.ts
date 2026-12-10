@@ -1,6 +1,12 @@
 import { BadRequestException } from '@nestjs/common';
-import type { CharacterRace, CharacterSpeciality } from 'netim2-shared';
-import { UNIQUE_ID_SKILLS } from 'netim2-shared';
+import type { CharacterRace, CharacterSpeciality, IdItemList } from 'netim2-shared';
+import { IdItem, UNIQUE_ID_SKILLS } from 'netim2-shared';
+import { Test, TestingModule } from '@nestjs/testing';
+import { ItemModule } from '../item/item.module';
+import { ItemService } from '../item/item.service';
+import { FORGE_ATTEMPT_MODIFIERS_CONFIG } from '../npc/herrero/config/forge-attempt-modifiers.config';
+import { STONE_CLEANING_REQUIRED_ITEM_ID } from '../npc/orfebre/config/stone-cleaning.config';
+import { STONE_EXTRACTION_REQUIRED_ITEM_ID } from '../npc/orfebre/config/stone-extraction.config';
 import { CharacterService } from '../character/character.service';
 import { CharacterMapper } from '../character/mapper/character-mapper';
 import { CHARACTER_SPECIALITYS, MIN_LV_TO_SELECT_SPECIALITY } from '../character/const/character-specialitys.const';
@@ -10,9 +16,92 @@ import { EQUIPMENT_SLOTS_CONFIG } from '../character/config/equip-slot.config';
 import { ALL_SKILLS } from '../skill/const/skills';
 import { ATTRIBUTE_EFFECTS_CONFIG } from './const/attributes-config';
 import { GameDatasService } from './game-datas.service';
+import { ENCHANT_CONFIG } from '../npc/encantador/config/enchant.config';
+import { ITEM_WEIGHT_RARITY_CONFIG } from '../bonus/config/item-weight-rarity.config';
+import { EQUIPMENT_TIER_BONUS_PROBABILITIES } from '../bonus/config/tier-bonus-probabilites.config';
+import { MIN_MULTIPLIER, SCALING_PER_ITEM_LV } from '../bonus/config/item-lv-bonus-scaling.config';
 
 describe('GameDatasService game config', () => {
-    const service = new GameDatasService({} as CharacterService, new CharacterMapper());
+    let service: GameDatasService;
+    let items: ItemService;
+    let module: TestingModule;
+
+    beforeAll(async () => {
+        module = await Test.createTestingModule({ imports: [ItemModule] }).compile();
+        items = module.get(ItemService);
+        service = new GameDatasService({} as CharacterService, new CharacterMapper(), items);
+    });
+    afterAll(async () => { await module.close(); });
+
+    it('incluye los consumibles completos de limpieza y extracción con sus eventos', () => {
+        const result = service.getGameConfig('guerrero');
+        const cleaning = items.getItems({ items: [{ idItem: STONE_CLEANING_REQUIRED_ITEM_ID }] })[0];
+        const extraction = items.getItems({ items: [{ idItem: STONE_EXTRACTION_REQUIRED_ITEM_ID }] })[0];
+        expect(result.orfebre.actions).toEqual([
+            { event: 'broken_stones_cleaned', item: cleaning },
+            { event: 'stone_extracted', item: extraction },
+        ]);
+        result.orfebre.actions[0].item.name = 'Modificado';
+        expect(service.getGameConfig('guerrero').orfebre.actions[0].item).toEqual(cleaning);
+    });
+
+    it('devuelve cada consumible de herrería completo con la configuración usada por el servidor', () => {
+        const result = service.getGameConfig('guerrero');
+        expect(result.herrero.modifiers).toHaveLength(Object.keys(FORGE_ATTEMPT_MODIFIERS_CONFIG).length);
+        for (const idItem of [IdItem.MANUAL_DEL_HERRERO, IdItem.PERGAMINO_BENDICION]) {
+            const modifier = result.herrero.modifiers.find(entry => entry.item.idItem === idItem);
+            expect(modifier).toEqual({ item: items.getCoreItemInfoByIdItem(idItem), config: FORGE_ATTEMPT_MODIFIERS_CONFIG[idItem] });
+        }
+        result.herrero.modifiers[0].item.name = 'Modificado';
+        result.herrero.modifiers[0].config.quantity = 999;
+        expect(service.getGameConfig('guerrero').herrero.modifiers[0].config.quantity).toBe(1);
+        expect(service.getGameConfig('guerrero').herrero.modifiers[0].item.name).not.toBe('Modificado');
+    });
+
+    it('publica las reglas y materiales completos del encantador con la estructura de 0.5.10', () => {
+        const result = service.getGameConfig('guerrero');
+        const resolve = (idItem: IdItemList) => items.getItems({ items: [{ idItem }] })[0];
+        const expected = {
+            lowLevelMax: ENCHANT_CONFIG.lowLevelMax,
+            regularBonusLimit: ENCHANT_CONFIG.regularBonusLimit,
+            additionSuccessChance: ENCHANT_CONFIG.additionSuccessChance,
+            add: { low: resolve(IdItem.FUERZA_VERDE), high: resolve(IdItem.OBJETO_DE_COACCION) },
+            change: { low: resolve(IdItem.MAGIA_VERDE), high: resolve(IdItem.OBJETO_ENCANTADO) },
+            fifth: resolve(IdItem.BOLA_BENDICION),
+            add6_7: resolve(IdItem.OBJETO_DE_ASCENDENCIA),
+            change6_7: resolve(IdItem.OBJETO_MISTICO),
+        };
+        expect(result.encantador.actions).toEqual(expected);
+        expect(result.encantador).not.toHaveProperty('additionSuccessChance');
+        result.encantador.actions.add.low.name = 'Modificado';
+        result.encantador.actions.change.high.name = 'Modificado';
+        result.encantador.actions.fifth.name = 'Modificado';
+        result.encantador.actions.additionSuccessChance = -1;
+        result.encantador.actions.lowLevelMax = -1;
+        expect(service.getGameConfig('guerrero').encantador.actions).toEqual(expected);
+    });
+
+    it('publica rarezas, probabilidades base del encantador y escalado según el contrato 0.5.7', () => {
+        const result = service.getGameConfig('guerrero');
+        expect(result.bonus.itemWeightRarity).toEqual(ITEM_WEIGHT_RARITY_CONFIG);
+        expect(result.encantador.equipment_tier_bonus_probabilities).toEqual({
+            normal: EQUIPMENT_TIER_BONUS_PROBABILITIES.normal.normal,
+            special: EQUIPMENT_TIER_BONUS_PROBABILITIES.special.normal,
+        });
+        expect(result.encantador.item_level_config).toEqual({
+            scaling_per_item_lv: SCALING_PER_ITEM_LV,
+            min_multiplier: MIN_MULTIPLIER,
+        });
+        result.bonus.itemWeightRarity.Ancestral.minPercentage = -1;
+        result.encantador.equipment_tier_bonus_probabilities.normal[1] = -1;
+        result.encantador.equipment_tier_bonus_probabilities.special[4] = -1;
+        result.encantador.item_level_config.min_multiplier = -1;
+        const fresh = service.getGameConfig('guerrero');
+        expect(fresh.bonus.itemWeightRarity.Ancestral.minPercentage).toBe(90);
+        expect(fresh.encantador.equipment_tier_bonus_probabilities.normal[1]).toBe(55);
+        expect(fresh.encantador.equipment_tier_bonus_probabilities.special[4]).toBe(30);
+        expect(fresh.encantador.item_level_config.min_multiplier).toBe(0.5);
+    });
 
     it.each(['guerrero', 'chaman', 'ninja', 'sura'] as const)('returns the %s race caps and all enabled specialities and skill IDs', race => {
         const result = service.getGameConfig(race);

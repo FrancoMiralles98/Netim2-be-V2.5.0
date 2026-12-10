@@ -1,0 +1,5 @@
+# Autorizar solo los scripts necesarios para dependencias nativas.
+allowBuilds:
+  '@nestjs/core': false
+  '@swc/core': true
+  bcrypt: true

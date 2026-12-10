@@ -15,7 +15,7 @@ export const CHEST_LIST: ChestType[] = [
         rewards: [
             {
                 type_reward: 'item',
-                idItem: IdItem.ESPADA,
+                idItem: IdItem.PIEDRA_DE_IRA,
                 rewardOptions: {
                     upgradeChances: { min: 3, max: 3 }
                 },
@@ -23,19 +23,21 @@ export const CHEST_LIST: ChestType[] = [
             },
             {
                 type_reward: 'item',
-                idItem: IdItem.POCION_ROJA_M,
+                idItem: IdItem.PIEDRA_CONTRA_CHAMANES,
                 weight: 1,
-                rewardOptions: { cantidadChances: { min: 20, max: 20 } }
             },
             {
                 type_reward: 'item',
-                idItem: IdItem.CASCO_TRADICIONAL,
-                weight: 1
+                idItem: IdItem.BOLA_BENDICION,
+                weight: 1,
+                rewardOptions: { cantidadChances: { min: 2, max: 2 } }
+
             },
             {
                 type_reward: 'item',
-                idItem: IdItem.LIBRO_DE_GIRO_DE_ESPADA,
+                idItem: IdItem.MINERAL_DE_HIERRO_MAGICO,
                 weight: 1,
+                rewardOptions: { cantidadChances: { min: 5, max: 5 } }
             },
             {
                 type_reward: 'item',

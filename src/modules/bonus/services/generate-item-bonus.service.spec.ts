@@ -21,6 +21,7 @@ describe('GenerateItemBonusService', () => {
       bonusRef: ref,
       category: definition.category,
       effects: definition.effects,
+      displayFormat: definition.displayFormat,
       bonusValue: definition.values.max,
       origin: 'random',
     };
@@ -47,12 +48,19 @@ describe('GenerateItemBonusService', () => {
     expect(generate).toHaveBeenCalledTimes(3);
   });
 
+  it.each(['add', 'change', 'random'] as const)('propaga especial al generar bonus en %s', action => {
+    generate.mockReturnValue([bonus('animales')]);
+    const result = service.buildItemBonus([bonus('orcos')], category, action, 100, 'normal', 5, 'arma', 1, true);
+    expect(result.some(entry => entry.bonusRef === 'animales')).toBe(true);
+    expect(generate.mock.calls.every(call => call[6] === true)).toBe(true);
+  });
+
   it('passes both external exclusions and the bonus already generated on every random roll', () => {
     const excluded = [bonus('hp')];
     Object.freeze(excluded);
     generate.mockReturnValueOnce([bonus('orcos')]).mockReturnValueOnce([bonus('animales')]);
     const result = service.buildItemBonus(excluded, category, 'random', 110, 'unique', 5, 'arma', 2);
-    expect(generate).toHaveBeenNthCalledWith(1, category, excluded, 110, 'unique', 'arma');
+    expect(generate).toHaveBeenNthCalledWith(1, category, excluded, 110, 'unique', 'arma', 2, false);
     expect(generate.mock.calls[1][1]!.map(entry => entry.bonusRef)).toEqual(['hp', 'orcos']);
     expect(result.map(entry => entry.bonusRef)).toEqual(['orcos', 'animales']);
     expect(excluded).toHaveLength(1);
@@ -78,13 +86,14 @@ describe('GenerateItemBonusService', () => {
     expect(result).toHaveLength(2);
   });
 
-  it('trims to the requested quantity if the last roll is a pair, even below maxQuantity', () => {
+  it('pasa los espacios restantes de la cantidad solicitada en cada tirada', () => {
     generate.mockReturnValueOnce([bonus('orcos')])
       .mockReturnValueOnce([bonus('animales')])
-      .mockReturnValueOnce([bonus('media'), bonus('habilidad')]);
+      .mockReturnValueOnce([bonus('misticos')]);
     const result = service.buildItemBonus([], category, 'random', 100, 'normal', 5, 'arma', 3);
-    expect(result.map(entry => entry.bonusRef)).toEqual(['animales', 'media', 'habilidad']);
+    expect(result.map(entry => entry.bonusRef)).toEqual(['orcos', 'animales', 'misticos']);
     expect(generate).toHaveBeenCalledTimes(3);
+    expect(generate.mock.calls.map(call => call[5])).toEqual([3, 2, 1]);
   });
 
   it('caps the requested quantity at maxQuantity', () => {
@@ -93,14 +102,17 @@ describe('GenerateItemBonusService', () => {
     expect(generate).toHaveBeenCalledTimes(2);
   });
 
-  it('adds and trims without modifying the input array', () => {
+  it('añade con un espacio libre sin borrar bonus existentes para acomodar el par', () => {
     const original = [bonus('orcos'), bonus('animales')];
     Object.freeze(original);
-    generate.mockReturnValue([bonus('media'), bonus('habilidad')]);
-    const result = service.buildItemBonus(original, category, 'add', 100, 'normal', 3, 'arma');
-    expect(result.map(entry => entry.bonusRef)).toEqual(['animales', 'media', 'habilidad']);
+    jest.spyOn(rng, 'randomNumberInRange').mockImplementation((min, _max, decimal) => decimal ? 99.9 : min ?? 1);
+    const generator = new GenerateBonusService(new SpecialBonusService(rng), new ItemLevelScalingService(), rng);
+    const integratedService = new GenerateItemBonusService(generator, rng);
+    const result = integratedService.buildItemBonus(original, category, 'add', 100, 'normal', 3, 'arma');
+    expect(result).toHaveLength(3);
+    expect(result.slice(0, 2)).toEqual(original);
+    expect(result.some(entry => ['media', 'habilidad'].includes(entry.bonusRef))).toBe(false);
     expect(original.map(entry => entry.bonusRef)).toEqual(['orcos', 'animales']);
-    expect(generate.mock.calls[0][1]).toEqual(original);
   });
 
   it('returns a copy without generating when add is already at the cap', () => {
@@ -111,6 +123,16 @@ describe('GenerateItemBonusService', () => {
     expect(generate).not.toHaveBeenCalled();
   });
 
+  it('añade el par completo cuando quedan dos espacios, conservando los bonus existentes', () => {
+    jest.spyOn(rng, 'randomNumberInRange').mockImplementation((min, _max, decimal) => decimal ? 99.9 : min ?? 1);
+    const generator = new GenerateBonusService(new SpecialBonusService(rng), new ItemLevelScalingService(), rng);
+    const integratedService = new GenerateItemBonusService(generator, rng);
+    const original = [bonus('orcos'), bonus('animales'), bonus('misticos')];
+    const result = integratedService.buildItemBonus(original, category, 'add', 100, 'normal', 5, 'arma');
+    expect(result.slice(0, 3)).toEqual(original);
+    expect(result.slice(3).map(entry => entry.bonusRef)).toEqual(['media', 'habilidad']);
+  });
+
   it('can remove multiple ordinary bonus from an existing oversized array without separating the pair', () => {
     const original = [bonus('orcos'), bonus('animales'), bonus('misticos'), bonus('media'), bonus('habilidad')];
     const result = service.buildItemBonus(original, category, 'add', 100, 'normal', 2, 'arma');
@@ -119,10 +141,13 @@ describe('GenerateItemBonusService', () => {
     expect(generate).not.toHaveBeenCalled();
   });
 
-  it('keeps the documented error if the requested quantity cannot contain the inseparable pair', () => {
-    generate.mockReturnValue([bonus('media'), bonus('habilidad')]);
-    expect(() => service.buildItemBonus([], category, 'random', 100, 'normal', 5, 'arma', 1))
-      .toThrow('No se puede ajustar el cap de bonus sin separar media/habilidad');
+  it.each(['random', 'change'] as const)('genera un único bonus en %s sin sortear el par', action => {
+    jest.spyOn(rng, 'randomNumberInRange').mockImplementation((min, _max, decimal) => decimal ? 99.9 : min ?? 1);
+    const generator = new GenerateBonusService(new SpecialBonusService(rng), new ItemLevelScalingService(), rng);
+    const integratedService = new GenerateItemBonusService(generator, rng);
+    const result = integratedService.buildItemBonus([bonus('orcos')], category, action, 100, 'normal', 5, 'arma', 1);
+    expect(result).toHaveLength(1);
+    expect(['media', 'habilidad']).not.toContain(result[0].bonusRef);
   });
 
   it.each(['add', 'change', 'random'] as const)('returns an empty list without generating for %s at a zero cap', action => {

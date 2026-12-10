@@ -1,9 +1,11 @@
-import { BonusCategory, BonusInItem, BonusType, ItemBonusQuality } from 'netim2-shared';
-import { BONUS_LIST } from '../const/bonus-list.cons';
-import { RngService } from '../../shared/services/rng.service';
+import { BonusCategory, BonusInItem, BonusType } from 'netim2-shared';
+import type { ItemBonusQuality } from 'netim2-shared/dist/bonus/item-bonus-quaility.type';
+import { BONUS_LIST } from '../../const/bonus-list.cons';
+import { RngService } from '../../../shared/services/rng.service';
 import { GenerateBonusService } from './generate-bonus.service';
 import { SpecialBonusService } from './special-bonus.service';
 import { ItemLevelScalingService } from './item-level-scaling.service';
+import { EQUIPMENT_TIER_BONUS_PROBABILITIES } from '../../config/tier-bonus-probabilites.config';
 
 describe('GenerateBonusService', () => {
   let service: GenerateBonusService;
@@ -16,6 +18,7 @@ describe('GenerateBonusService', () => {
       bonusRef: definition.bonus_ref_name,
       category: definition.category,
       effects: definition.effects,
+      displayFormat: definition.displayFormat,
       bonusValue: definition.values.max,
       origin: 'random',
     };
@@ -73,15 +76,15 @@ describe('GenerateBonusService', () => {
     [{ type: 'corrupt', sub_type: 'corrupt_item_acc' }],
     [{ type: 'bonus6_7' }],
   ])('generates one non-generic bonus without rolling a tier: %o', category => {
-    const result = service.generateBonus(category, usedExcept(['hp']), 1, 'unique', 'armadura');
     const definition = BONUS_LIST.find(bonus =>
-      bonus.bonus_ref_name === 'hp' && bonus.category.type === category.type,
+      bonus.category.type === category.type && bonus.valid.includes('armadura'),
     )!;
+    const result = service.generateBonus(category, usedExcept([definition.bonus_ref_name]), 1, 'unique', 'armadura');
     expect(result).toHaveLength(1);
     expect(result[0]).toMatchObject({
-      bonusRef: 'hp',
+      bonusRef: definition.bonus_ref_name,
       category,
-      bonusValue: Math.floor(definition.values.min * 0.5),
+      bonusValue: Math.max(1, Math.floor(definition.values.min * 0.5)),
     });
     expect(random.mock.calls.every(call => call[2] !== true)).toBe(true);
   });
@@ -146,6 +149,48 @@ describe('GenerateBonusService', () => {
     expect(() => service.generateBonus(
       generic, BONUS_LIST.map(itemBonus), 100, 'normal', 'arma',
     )).toThrow('No hay bonus disponibles');
+    expect(random).not.toHaveBeenCalled();
+  });
+
+  it('excluye el par antes del sorteo cuando solo queda un espacio', () => {
+    random.mockImplementation((min, _max, decimal) => decimal ? 99.9 : min);
+    const result = service.generateBonus(generic, [], 100, 'normal', 'arma', 1);
+    expect(result).toHaveLength(1);
+    expect(['media', 'habilidad']).not.toContain(result[0].bonusRef);
+  });
+
+  it('usa la tabla especial: 30 % de tier 4 con calidad normal', () => {
+    const counts = [0, 0, 0, 0];
+    let roll = 0;
+    random.mockImplementation((min, _max, decimal) => decimal ? roll : min);
+    for (let step = 0; step < 1000; step++) {
+      roll = (step + 0.5) / 10;
+      const result = service.generateBonus(generic, [], 100, 'normal', 'armadura', 2, true);
+      const category = result[0].category;
+      if (category.type !== 'generic') throw new Error('Categoría inesperada');
+      counts[category.tier - 1]++;
+    }
+    expect(counts).toEqual([350, 250, 100, 300]);
+  });
+
+  it.each([false, true])('con especial=%s respeta también la calidad elegida', especial => {
+    random.mockImplementation((min, _max, decimal) => decimal ? 75 : min);
+    const result = service.generateBonus(generic, [], 100, 'unique', 'armadura', 2, especial);
+    expect(result[0].category).toEqual({ type: 'generic', tier: especial ? 4 : 3 });
+  });
+
+  it('todas las tablas suman 100 y contienen probabilidades no negativas', () => {
+    for (const table of Object.values(EQUIPMENT_TIER_BONUS_PROBABILITIES)) {
+      for (const probabilities of Object.values(table)) {
+        expect(Object.values(probabilities).reduce((sum, value) => sum + value, 0)).toBe(100);
+        expect(Object.values(probabilities).every(value => Number.isFinite(value) && value >= 0)).toBe(true);
+      }
+    }
+  });
+
+  it('no sortea si los únicos bonus disponibles son el par y queda un espacio', () => {
+    expect(() => service.generateBonus(generic, usedExcept(['media', 'habilidad']), 100, 'normal', 'arma', 1))
+      .toThrow('No hay bonus disponibles');
     expect(random).not.toHaveBeenCalled();
   });
 });

@@ -21,6 +21,7 @@ describe('BonusWeightService', () => {
       category: { type: 'generic', tier },
       bonusValue,
       effects: definition.effects,
+      displayFormat: definition.displayFormat,
       origin: 'random',
     };
   }
@@ -33,7 +34,8 @@ describe('BonusWeightService', () => {
     ['orcos', 1, 20, 0.8],
     ['def_espada', 2, 10, 1.2],
     ['va', 3, 10, 3],
-    ['media', 4, 60, 6],
+    ['media', 4, 60, 12],
+    ['habilidad', 4, 30, 12],
   ])('returns the maximum weight for %s at tier %i', (ref, tier, value, weight) => {
     expect(service.getBonusWeight([genericBonus(ref, tier, value)])).toBeCloseTo(weight);
   });
@@ -47,6 +49,19 @@ describe('BonusWeightService', () => {
 
   it('allows a tier 3 bonus at 110 percent to weigh 3.3', () => {
     expect(service.getBonusWeight([genericBonus('va', 3, 11)])).toBeCloseTo(3.3);
+  });
+
+  it('ignora explícitos negativos sin reducir el peso de los positivos', () => {
+    expect(service.getBonusWeight([
+      genericBonus('orcos', 1, -20), genericBonus('va', 3, -10), genericBonus('hp', 3, 2000),
+    ])).toBeCloseTo(3);
+  });
+
+  it.each([
+    [40, -15, 8], [60, -26, 12], [-51, 30, 12], [-10, -5, 0], [66, -28, 13.2],
+  ])('valora media %s y habilidad %s con peso %s', (media, habilidad, expected) => {
+    expect(service.getBonusWeight([genericBonus('media', 4, media), genericBonus('habilidad', 4, habilidad)]))
+      .toBeCloseTo(expected);
   });
 
   it('ignores corrupt and bonus6_7 bonuses before inspecting their values', () => {

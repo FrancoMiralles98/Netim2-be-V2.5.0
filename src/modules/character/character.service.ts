@@ -15,6 +15,7 @@ import { ItemService } from '../item/item.service';
 import { Pocion } from '../item/entities/pocion.entity';
 import type { CharacterEntity } from './entity/character-entity';
 import type { IdItemList } from 'netim2-shared';
+import { BonusService } from '../bonus/bonus.service';
 
 @Injectable()
 export class CharacterService {
@@ -25,6 +26,7 @@ export class CharacterService {
         private characterBuffService: CharacterBuffService,
         private itemService: ItemService,
         private updateStatsService: UpdateStatsService,
+        private bonusService: BonusService,
         @InjectConnection()
         private readonly connection: Connection,
     ) { }
@@ -50,10 +52,24 @@ export class CharacterService {
     async getCharacterById(characterId: string, userId: string): Promise<CharacterPersistenceWithId> {
         try {
 
-            const character = await this.characterRepository.getCharacterById(characterId)
+            const document = await this.characterRepository.getCharacterById(characterId)
 
-            if (character.user_owner !== userId) {
+            if (document.user_owner !== userId) {
                 throw new ConflictException('No puedes conectarte con este personaje.')
+            }
+
+            const character = this.characterMapper.fromDb(document)
+            // Trabaja sobre ítems hidratados en copias; no modifica el documento leído.
+            character.inventario = character.inventario.map(item => {
+                const hydrated = this.itemService.getUpdatedInventoryItem(item)
+                return hydrated.type === 'equip'
+                    ? this.bonusService.updateItemWeightAndRarity(hydrated)
+                    : hydrated
+            })
+            for (const key of ['equipo_1', 'equipo_2', 'equipo_3'] as const) {
+                character[key] = character[key].map(item => this.bonusService.updateItemWeightAndRarity(
+                    this.itemService.getUpdatedEquipmentItem(item)
+                ))
             }
 
             const equipSelected = this.selecteEquip(character.equipo_1,
@@ -72,13 +88,10 @@ export class CharacterService {
                 character.reino
             )
 
-            character.inventario = character.inventario.map(i => this.itemService.getUpdatedInventoryItem(i))
-
-
             character.stats = stats
             character.atributos = attributes
 
-            return { ...this.characterMapper.fromDb(character), id: character._id.toString() }
+            return { ...character, id: document._id.toString() }
         } catch (error) {
             console.log('error al seleccionar', error);
             throw new Error('error')

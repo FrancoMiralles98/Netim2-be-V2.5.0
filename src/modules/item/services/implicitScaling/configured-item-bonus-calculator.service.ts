@@ -5,6 +5,7 @@ import { PlaneBonusCalculator } from "./plane-bonus-calculator.service";
 import { BonusSharedService } from "src/modules/shared/services/bonus-shared.service";
 import { ITEM_SCALING_CONST } from "../../const/scaling/item-scaling.const";
 import { SpecificImplicitBonusService } from "./specific-implicit-bonus.service";
+import { PiedraBonusCalculatorService } from './piedra-bonus-calculator.service';
 import { BonusInItem, BonusRefKeys, IdItemList, UpgradeLv } from "netim2-shared";
 
 @Injectable()
@@ -14,6 +15,7 @@ export class ConfiguredItemBonusCalculatorService {
         private planeBonusCalculator: PlaneBonusCalculator,
         private bonusSharedService: BonusSharedService,
         private specifiImplicitBonus: SpecificImplicitBonusService,
+        private piedraBonusCalculator: PiedraBonusCalculatorService,
 
     ) { }
 
@@ -127,6 +129,15 @@ export class ConfiguredItemBonusCalculatorService {
             case 'plane':
                 bonusValue = this.planeBonusCalculator.calculatePlaneBonus(upgradeLv, config.patternScale)
                 if (config.multiplicateValue) {
+                    bonusValue = this.multiplyBonusValue(bonusValue, config.multiplicateValue)
+                }
+                break;
+            case 'piedra':
+                bonusValue = this.piedraBonusCalculator.calculatePiedraBonus(upgradeLv, config.patternScale)
+                if (config.multiplicateValue !== undefined) {
+                    if (!Number.isFinite(config.multiplicateValue)) {
+                        throw new Error('Multiplicador de implícito de piedra inválido')
+                    }
                     bonusValue = this.multiplyBonusValue(bonusValue, config.multiplicateValue)
                 }
                 break;

@@ -36,7 +36,7 @@ export const CAMPANA_SCALING: CoreImplicitItem[] = [
             {
                 bonusRefKey: 'va',
                 type: 'plane',
-                patternScale: 'descending_scale_from_7',
+                patternScale: 'descending_scale_from_5',
                 origin: 'configured',
             }
         ]

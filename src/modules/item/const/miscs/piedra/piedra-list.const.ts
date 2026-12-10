@@ -317,4 +317,13 @@ export const PIEDRA_LIST: PiedraType[] = [
         upgradeMax: EQUIP_RULES.MAX_SPECIAL_PIEDRAS_UPGRADE_LV,
         description: '',
     }),
+
+    createPiedraItem({
+        idItem: IdItem.PIEDRA_ROTA,
+        name: 'Piedra rota',
+        img: '/itemsUtility/piedras/piedra_def_sangrado.png',
+        price: 1,
+        upgradeMax: EQUIP_RULES.MAX_NORMAL_UPGRADE_LV,
+        description: '',
+    }),
 ]

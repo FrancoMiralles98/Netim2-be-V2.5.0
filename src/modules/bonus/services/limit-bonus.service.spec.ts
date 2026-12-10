@@ -20,6 +20,7 @@ describe('LimitBonusService contribution caps', () => {
       bonusFullName: allFullNameBonusList.MAX_HP,
       bonusRef: 'vh',
       bonusValue: value,
+      displayFormat: operation,
       category: { type: 'generic', tier: 1 },
       origin: 'random',
       effects: { type: 'stats_cap_modifier', target: 'vh', operation },

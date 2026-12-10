@@ -1,3 +1,5 @@
+import { withEquipmentForge } from '../../item/utils/equipment-forge';
+import { withEmbeddedStoneIds } from '../../item/utils/embedded-stone-ids';
 
 import { randomUUID } from "crypto"
 import { InventoryItem, ItemDTO, Position } from "netim2-shared"
@@ -16,10 +18,11 @@ import { InventoryItem, ItemDTO, Position } from "netim2-shared"
  */
 export class InventoryItemFactory {
     static create(item: ItemDTO, position: Position): InventoryItem {
-        return structuredClone({
-            ...item,
+        const created = structuredClone({
+            ...(item.type === 'equip' || item.type_utility === 'piedra' ? withEquipmentForge(item) : item),
             id: randomUUID(),
             position
         })
+        return created.type === 'equip' ? withEmbeddedStoneIds(created) : created;
     }
 }

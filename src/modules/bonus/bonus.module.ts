@@ -7,6 +7,7 @@ import { BonusWeightService } from './services/bonus-weight.service';
 import { SharedModule } from '../shared/shared.module';
 import { GenerateItemBonusService } from './services/generate-item-bonus.service';
 import { GenerateBonusService } from './services/generateBonus/generate-bonus.service';
+import { ItemWeightRarityService } from './services/item-weight-rarity.service';
 
 @Module({
   imports: [
@@ -20,9 +21,11 @@ import { GenerateBonusService } from './services/generateBonus/generate-bonus.se
     SpecialBonusService,
     ItemLevelScalingService,
     BonusWeightService,
+    ItemWeightRarityService,
     GenerateItemBonusService
   ],
   exports:[
+    GenerateBonusService,
     BonusService,
     LimitBonusService
   ]

@@ -14,6 +14,7 @@ describe('applyBonusModifiers signed percentages', () => {
   function bonus(value: number, operation: 'flat' | 'porcentage'): BonusInItem {
     return {
       bonusValue: value,
+      displayFormat: operation,
       bonusFullName: allFullNameBonusList.MAX_HP,
       bonusRef: 'def',
       category: { type: 'generic', tier: 1 },

@@ -1,4 +1,5 @@
-import { BonusTierLv, ItemBonusQuality } from "netim2-shared";
+import { BonusTierLv } from "netim2-shared";
+import type { ItemBonusQuality } from 'netim2-shared/dist/bonus/item-bonus-quaility.type';
 
 /**
  * Probabilidades de aparición de cada tier de bonus genérico segun la calidad.
@@ -46,3 +47,23 @@ export const TIER_BONUS_PROBABILITIES_X_QUALITY: Record<ItemBonusQuality, Record
         4: 20
     }
 }
+
+/**
+ * Probabilidades de equipos con especial=true, independientes de la tabla normal.
+ * La calidad normal tiene 30 % de tier 4; las calidades superiores conservan
+ * una ventaja adicional. Cada fila suma 100; las restricciones de candidatos
+ * y el fallback de tiers vacíos siguen aplicándose durante la generación.
+ */
+export const SPECIAL_TIER_BONUS_PROBABILITIES_X_QUALITY: Record<ItemBonusQuality, Record<BonusTierLv, number>> = {
+    normal: { 1: 35, 2: 25, 3: 10, 4: 30 },
+    magic: { 1: 25, 2: 25, 3: 15, 4: 35 },
+    rare: { 1: 20, 2: 20, 3: 20, 4: 40 },
+    epic: { 1: 10, 2: 20, 3: 25, 4: 45 },
+    unique: { 1: 5, 2: 15, 3: 30, 4: 50 },
+};
+
+/** Tablas base para generación y futura exposición al frontend; no son chances efectivas tras exclusiones. */
+export const EQUIPMENT_TIER_BONUS_PROBABILITIES = {
+    normal: TIER_BONUS_PROBABILITIES_X_QUALITY,
+    special: SPECIAL_TIER_BONUS_PROBABILITIES_X_QUALITY,
+};

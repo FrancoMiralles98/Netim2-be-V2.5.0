@@ -35,7 +35,7 @@ export const DOS_MANOS_SCALING: CoreImplicitItem[] = [
             {
                 bonusRefKey: 'va',
                 type: 'plane',
-                patternScale: 'descending_scale_from_20',
+                patternScale: 'descending_scale_from_15',
                 origin: 'configured',
             }
         ]

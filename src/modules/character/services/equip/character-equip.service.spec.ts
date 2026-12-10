@@ -33,6 +33,7 @@ describe('CharacterEquipService', () => {
             legendary: false, restricted: ['guerrero'], slot: 0, weight: 0, especial: false,
             implicitBonus: [], randomImplicitBonus: [], explicitBonus: [], piedras: [],
             bonus6_7: [], corruptExplicitBonus: [], corruptImplicitBonus: [],
+            forge: { durability: 3 },
             ...props,
         };
     }
@@ -277,7 +278,7 @@ describe('CharacterEquipService', () => {
         source.inventario = [stored('new', { explicitBonus: [bonus] })];
         source.equipo_options.equipo2_on = true;
         const expected = (equipment: EquipType[]) => calculator.updateStats(
-            source.stats, source.raza, equipment, source.atributos, source.buffos, source.lv, source.especialidad,
+            source.stats, source.raza, equipment, source.atributos, source.buffos, source.lv, source.especialidad, source.reino,
         ).stats;
         const { character: equipped } = service.equipItem(source, 'new');
         expect(equipped.stats).toEqual(expected(equipped.equipo_1));

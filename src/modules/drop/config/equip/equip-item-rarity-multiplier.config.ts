@@ -19,7 +19,7 @@
  * → Se aplica el multiplicador completo.
  */
 
-import { ItemBonusQuality } from "netim2-shared"
+import type { ItemBonusQuality } from 'netim2-shared/dist/bonus/item-bonus-quaility.type';
 
 export const RARE_QUALITY_MULTIPLIER: Partial<Record<ItemBonusQuality, number>> = {
     rare: 1.3,

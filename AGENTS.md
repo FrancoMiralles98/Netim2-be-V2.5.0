@@ -13,7 +13,7 @@ Backend del juego Netim2. Es un monolito modular NestJS con API HTTP, sesiones d
 - `class-validator` / `class-transformer` para DTO; Joi y `@nestjs/config` para entorno.
 - Throttler, RxJS y Morgan; Jest / ts-jest / Supertest para pruebas; ESLint y Prettier.
 
-Consultar `package.json` y `package-lock.json` para las versiones efectivamente declaradas y resueltas.
+Consultar `package.json` y `pnpm-lock.yaml` para las versiones efectivamente declaradas y resueltas.
 
 ## Organización y flujo
 
@@ -65,7 +65,7 @@ MongoDB registra modelos para usuarios, personajes, mobs e historiales. Inventar
 
 ## Contratos compartidos
 
-`netim2-shared` se consume como dependencia Git; actualmente `package.json` apunta a `github:FrancoMiralles98/netim2-shared#v0.2.19`. Proporciona tipos de personajes, inventario, ítems, habilidades, estadísticas y combate, además de constantes utilizadas en ejecución.
+`netim2-shared` se consume como dependencia Git; actualmente `package.json` apunta a `github:FrancoMiralles98/netim2-shared#v0.5.10`. Proporciona tipos de personajes, inventario, ítems, habilidades, estadísticas y combate, además de constantes utilizadas en ejecución.
 
 - Reutilizar los contratos existentes y comprobar sus exportaciones y consumidores antes de cambiarlos.
 - Una carpeta vecina `netim2-shared` no está vinculada automáticamente: verificar la versión instalada y el lockfile, sin asumir que coincide con otro checkout.
@@ -79,7 +79,6 @@ MongoDB registra modelos para usuarios, personajes, mobs e historiales. Inventar
 - No asumir persistencia, transacciones o recalculado implícitos. Identificar quién guarda el resultado y cómo coordina escrituras relacionadas; actualmente crear un personaje y asignar reino a la cuenta son escrituras separadas.
 - Preservar los contratos y nombres existentes: conviven español/inglés e imports relativos y `src/...`. Evitar renombrados o reformateos ajenos a la tarea.
 - Los calculadores de estadísticas trabajan sobre copias; mantener sus garantías de no mutación. Las entidades sí pueden mutar estado en memoria: comprobar las referencias y efectos antes de reutilizar objetos.
-- Verificar los puntos de integración: varios controladores están vacíos; los calculadores de personaje no están conectados a creación/consulta/combate. `fightVsMobs()` ejecuta el motor pero no devuelve ni persiste su resultado ni coordina drops, misiones e historial. La ruta HTTP actual de combate es `/fight/lab`.
 - Los eventos de reproducción de combate son datos del resultado; no implican integración por eventos entre módulos ni transmisión de acciones por WebSocket.
 - Revisar y ejecutar pruebas relevantes al comportamiento modificado. Hay pruebas específicas de cálculos, pero también plantillas que solo comprueban existencia; no asumir cobertura completa ni que toda la suite pasa.
 
@@ -89,15 +88,17 @@ La validación está en `src/config/env-validation.ts`: requiere `JWT_ACCESS_SEC
 
 | Comando | Uso |
 | --- | --- |
-| `npm ci` | Instalar dependencias según lockfile; incluye acceso a la dependencia Git compartida. |
-| `npm run start:dev` | Desarrollo con watch. |
-| `npm start` / `npm run start:debug` | Arranque normal / depuración con watch. |
-| `npm run build` | Compilar con Nest a `dist`. |
-| `npm run start:prod` | Ejecutar el resultado compilado. |
-| `npm test -- --runInBand` | Suite Jest de `src/**/*.spec.ts`. |
-| `npm test -- --runInBand src/modules/character/services/statsCalculator` | Ejemplo de pruebas focalizadas. |
-| `npm run test:watch` / `npm run test:cov` | Watch / cobertura. |
-| `npm run test:e2e` | Pruebas de integración en `test/`. |
-| `npm run lint` / `npm run format` | ESLint con `--fix` / Prettier con `--write`: ambos modifican archivos. |
+| `pnpm install --frozen-lockfile` | Instalar dependencias según lockfile; incluye acceso a la dependencia Git compartida. |
+| `pnpm run start:dev` | Desarrollo con watch. |
+| `pnpm start` / `pnpm run start:debug` | Arranque normal / depuración con watch. |
+| `pnpm run build` | Compilar con Nest a `dist`. |
+| `pnpm run start:prod` | Ejecutar el resultado compilado. |
+| `pnpm test --runInBand` | Suite Jest de `src/**/*.spec.ts`. |
+| `pnpm test --runInBand src/modules/character/services/stats` | Ejemplo de pruebas focalizadas. |
+| `pnpm run test:watch` / `pnpm run test:cov` | Watch / cobertura. |
+| `pnpm run test:e2e` | Pruebas de integración en `test/`. |
+| `pnpm run lint` / `pnpm run format` | ESLint con `--fix` / Prettier con `--write`: ambos modifican archivos. |
+
+Usar pnpm 12.26.0, fijado en `package.json`, y mantener únicamente `pnpm-lock.yaml`. Agregar dependencias con `pnpm add` (o `pnpm add -D` para desarrollo). Los scripts de dependencias se autorizan individualmente en `pnpm-workspace.yaml`; revisar cualquier permiso nuevo antes de usar `pnpm approve-builds`.
 
 Para cambios acotados, evitar ejecutar formateos globales que alteren archivos fuera del alcance.

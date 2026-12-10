@@ -10,6 +10,7 @@ import { ItemImplicitBonusService } from './services/implicitScaling/item-implic
 import { DinamicStatsCalculatorService } from './services/implicitScaling/dinamic-stats-calculator.service';
 import { ConfiguredItemBonusCalculatorService } from './services/implicitScaling/configured-item-bonus-calculator.service';
 import { SpecificImplicitBonusService } from './services/implicitScaling/specific-implicit-bonus.service';
+import { PiedraBonusCalculatorService } from './services/implicitScaling/piedra-bonus-calculator.service';
 
 @Module({
   imports: [
@@ -25,7 +26,8 @@ import { SpecificImplicitBonusService } from './services/implicitScaling/specifi
     ItemImplicitBonusService,
     DinamicStatsCalculatorService,
     ConfiguredItemBonusCalculatorService,
-    SpecificImplicitBonusService
+    SpecificImplicitBonusService,
+    PiedraBonusCalculatorService
   ],
   exports: [
     ItemFactory,

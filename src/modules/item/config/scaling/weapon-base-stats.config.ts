@@ -2,57 +2,57 @@ import { TypeWeapon } from "netim2-shared";
 import { WeaponDamageScalingConfig } from "../../types/config/equip-base-stats.type";
 
 export const WEAPON_BASE_STAT_CONFIG: Record<TypeWeapon, WeaponDamageScalingConfig> = {
-    flecha: { //Ya balanceado
+    flecha: {
         ad: {
-            min: { base: 7, perLv: 1.55, power: 1.05 },
-            max: { base: 29, perLv: 2.05, power: 1.04 },
+            min: { base: 12, perLv: 1.8, power: 1 },
+            max: { base: 29, perLv: 1.9, power: 1.02 },
         },
     },
 
     campana: {
         ad: {
-            min: { base: 7, perLv: 2.05, power: 1.05 },
-            max: { base: 29, perLv: 2.75, power: 1.04 },
+            min: { base: 11, perLv: 1.4, power: 1 },
+            max: { base: 15, perLv: 1.4, power: 1 },
         },
         ap: {
-            min: { base: 7, perLv: 2.05, power: 1.05 },
-            max: { base: 29, perLv: 2.75, power: 1.04 },
+            min: { base: 10, perLv: 1.3, power: 1 },
+            max: { base: 16, perLv: 1.3, power: 1 },
         },
     },
 
     daga: {
         ad: {
-            min: { base: 7, perLv: 2.05, power: 1.05 },
-            max: { base: 29, perLv: 2.75, power: 1.04 },
+            min: { base: 8, perLv: 1.25, power: 1 },
+            max: { base: 11, perLv: 1.25, power: 1.01 },
         },
     },
 
     dos_manos: {
         ad: {
-            min: { base: 7, perLv: 2.05, power: 1.05 },
-            max: { base: 29, perLv: 2.75, power: 1.04 },
+            min: { base: 14, perLv: 1.65, power: 1 },
+            max: { base: 22, perLv: 1.65, power: 1.015 },
         },
     },
 
     espada: {
         ad: {
-            min: { base: 7, perLv: 2.05, power: 1.05 },
-            max: { base: 29, perLv: 2.75, power: 1.04 },
+            min: { base: 13, perLv: 1.5, power: 1 },
+            max: { base: 15, perLv: 1.5, power: 1 },
         },
         ap: {
-            min: { base: 7, perLv: 2.05, power: 1.05 },
-            max: { base: 29, perLv: 2.75, power: 1.04 },
+            min: { base: 15, perLv: 1.2, power: 1 },
+            max: { base: 19, perLv: 1.4, power: 1 },
         },
     },
 
     fan: {
         ad: {
-            min: { base: 7, perLv: 2.05, power: 1.05 },
-            max: { base: 29, perLv: 2.75, power: 1.04 },
+            min: { base: 7, perLv: 1.25, power: 1 },
+            max: { base: 13, perLv: 1.25, power: 1 },
         },
         ap: {
-            min: { base: 7, perLv: 2.05, power: 1.05 },
-            max: { base: 29, perLv: 2.75, power: 1.04 },
+            min: { base: 15, perLv: 1.6, power: 1 },
+            max: { base: 19, perLv: 1.75, power: 1.01 },
         },
     },
 

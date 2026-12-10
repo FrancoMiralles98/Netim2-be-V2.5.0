@@ -45,7 +45,7 @@ export const SPECIAL_MISCS: UtilityType[] = [
     }),
     createGenericUtilityItem({
         name: 'Manual de la Piedra',
-        description: 'Elimina una las piedras rotas de un objeto. Con eso tendrás otra oportunidad de mejorar tu arma o armadura.',
+        description: 'Elimina una de las piedras rotas de un objeto. Con eso tendrás otra oportunidad de mejorar tu arma o armadura.',
         img: '/itemsUtility/Manual_de_la_Piedra.png',
         maxCantidad: 10,
         price: 3500,
@@ -69,7 +69,7 @@ export const SPECIAL_MISCS: UtilityType[] = [
     }),
     createGenericUtilityItem({
         name: 'Pergamino de Corrección',
-        description: 'Este pergamino puede extraer de un objeto la última piedra añadida.',
+        description: 'Este pergamino puede extraer la piedra añadida de un objeto.',
         img: '/itemsUtility/Pergamino_de_Corrección.png',
         maxCantidad: 10,
         price: 5000,
