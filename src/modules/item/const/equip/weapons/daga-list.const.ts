@@ -14,7 +14,7 @@ export const DAGA_LIST: EquipType[] = [
         type_weapon: 'daga',
         especial: false,
         price: 300,
-        slot: 1,
+        slot: 0,
         itemDropConfig: {
             drop_tag: ['equipment'],
             source: ['mob_drop', 'shop'],
@@ -33,7 +33,7 @@ export const DAGA_LIST: EquipType[] = [
         type_weapon: 'daga',
         especial: false,
         price: 300,
-        slot: 1
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.DAGA_COBRA,
@@ -46,7 +46,7 @@ export const DAGA_LIST: EquipType[] = [
         type_weapon: 'daga',
         especial: false,
         price: 300,
-        slot: 1
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.NUEVE_HOJAS,
@@ -59,7 +59,7 @@ export const DAGA_LIST: EquipType[] = [
         type_weapon: 'daga',
         especial: false,
         price: 300,
-        slot: 1
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.DAGA_TIJERA,
@@ -72,7 +72,7 @@ export const DAGA_LIST: EquipType[] = [
         type_weapon: 'daga',
         especial: false,
         price: 300,
-        slot: 2
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.CUCHILLO_CORTO,
@@ -85,7 +85,7 @@ export const DAGA_LIST: EquipType[] = [
         type_weapon: 'daga',
         especial: false,
         price: 300,
-        slot: 2
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.DIRK_HOJA_NEGRA,
@@ -98,7 +98,7 @@ export const DAGA_LIST: EquipType[] = [
         type_weapon: 'daga',
         especial: true,
         price: 300,
-        slot: 2
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.DAGA_AFORTUNADA,
@@ -111,7 +111,7 @@ export const DAGA_LIST: EquipType[] = [
         type_weapon: 'daga',
         especial: false,
         price: 300,
-        slot: 2
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.DAGA_MORDISCO_DE_GATO,
@@ -124,7 +124,7 @@ export const DAGA_LIST: EquipType[] = [
         type_weapon: 'daga',
         especial: false,
         price: 300,
-        slot: 2
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.DAGA_MASCARA_DIABLO,
@@ -137,7 +137,7 @@ export const DAGA_LIST: EquipType[] = [
         type_weapon: 'daga',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.DAGA_PUNO_DIABLO,
@@ -150,7 +150,7 @@ export const DAGA_LIST: EquipType[] = [
         type_weapon: 'daga',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.DAGA_SANGRIENTA,
@@ -163,7 +163,7 @@ export const DAGA_LIST: EquipType[] = [
         type_weapon: 'daga',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.DAGA_COSTILLA,
@@ -176,7 +176,7 @@ export const DAGA_LIST: EquipType[] = [
         type_weapon: 'daga',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.CHAKRAM,
@@ -189,7 +189,7 @@ export const DAGA_LIST: EquipType[] = [
         type_weapon: 'daga',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.DAGA_RELAMPAGO,
@@ -202,7 +202,7 @@ export const DAGA_LIST: EquipType[] = [
         type_weapon: 'daga',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.DAGA_DRAGON,
@@ -215,7 +215,7 @@ export const DAGA_LIST: EquipType[] = [
         type_weapon: 'daga',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.DAGA_SIAMESA,
@@ -228,7 +228,7 @@ export const DAGA_LIST: EquipType[] = [
         type_weapon: 'daga',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.CHAKRAM_ALA_DEMONIO,
@@ -241,6 +241,6 @@ export const DAGA_LIST: EquipType[] = [
         type_weapon: 'daga',
         especial: true,
         price: 300,
-        slot: 3
+        slot: 0
     }),
 ]

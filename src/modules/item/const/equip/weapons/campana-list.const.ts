@@ -14,7 +14,7 @@ export const CAMPANA_LIST: EquipType[] = [
         type_weapon: 'campana',
         especial: false,
         price: 300,
-        slot: 1
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.CAMPANA_DE_PLATA,
@@ -27,7 +27,7 @@ export const CAMPANA_LIST: EquipType[] = [
         type_weapon: 'campana',
         especial: false,
         price: 300,
-        slot: 1
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.CAMPANA_DORADA,
@@ -40,7 +40,7 @@ export const CAMPANA_LIST: EquipType[] = [
         type_weapon: 'campana',
         especial: false,
         price: 300,
-        slot: 2
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.CAMPANA_ANTIGUA,
@@ -53,7 +53,7 @@ export const CAMPANA_LIST: EquipType[] = [
         type_weapon: 'campana',
         especial: true,
         price: 300,
-        slot: 2
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.CAMPANA_DE_JADE,
@@ -66,7 +66,7 @@ export const CAMPANA_LIST: EquipType[] = [
         type_weapon: 'campana',
         especial: false,
         price: 300,
-        slot: 2
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.CAMPANA_FUENTE,
@@ -79,7 +79,7 @@ export const CAMPANA_LIST: EquipType[] = [
         type_weapon: 'campana',
         especial: false,
         price: 300,
-        slot: 2
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.CAMPANA_ALBARICOQUE,
@@ -92,7 +92,7 @@ export const CAMPANA_LIST: EquipType[] = [
         type_weapon: 'campana',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.CAMPANA_MAGICA,
@@ -105,7 +105,7 @@ export const CAMPANA_LIST: EquipType[] = [
         type_weapon: 'campana',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.CAMPANA_INSECTO_DORADO,
@@ -118,7 +118,7 @@ export const CAMPANA_LIST: EquipType[] = [
         type_weapon: 'campana',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.CAMPANA_INSECTO_ACERO,
@@ -131,7 +131,7 @@ export const CAMPANA_LIST: EquipType[] = [
         type_weapon: 'campana',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.CAMPANA_PAJARO_TRUENO,
@@ -144,7 +144,7 @@ export const CAMPANA_LIST: EquipType[] = [
         type_weapon: 'campana',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.CAMPANA_CIELO_Y_TIERRA,
@@ -157,7 +157,7 @@ export const CAMPANA_LIST: EquipType[] = [
         type_weapon: 'campana',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.CAMPANA_BAMBU,
@@ -170,6 +170,6 @@ export const CAMPANA_LIST: EquipType[] = [
         type_weapon: 'campana',
         especial: true,
         price: 300,
-        slot: 3
+        slot: 0
     }),
 ]

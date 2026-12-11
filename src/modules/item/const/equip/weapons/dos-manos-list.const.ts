@@ -14,7 +14,7 @@ export const DOS_MANOS_LIST: EquipType[] = [
         type_weapon: 'dos_manos',
         especial: false,
         price: 300,
-        slot: 1,
+        slot: 0,
         itemDropConfig: {
             drop_tag: ['equipment'],
             source: ['mob_drop', 'shop'],
@@ -33,7 +33,7 @@ export const DOS_MANOS_LIST: EquipType[] = [
         type_weapon: 'dos_manos',
         especial: false,
         price: 300,
-        slot: 1
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.GUILLOTINA,
@@ -46,7 +46,7 @@ export const DOS_MANOS_LIST: EquipType[] = [
         type_weapon: 'dos_manos',
         especial: false,
         price: 300,
-        slot: 1
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.LANZA_ARANA,
@@ -59,7 +59,7 @@ export const DOS_MANOS_LIST: EquipType[] = [
         type_weapon: 'dos_manos',
         especial: false,
         price: 300,
-        slot: 1
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.GISAME,
@@ -72,7 +72,7 @@ export const DOS_MANOS_LIST: EquipType[] = [
         type_weapon: 'dos_manos',
         especial: false,
         price: 300,
-        slot: 2
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.GISAME,
@@ -85,7 +85,7 @@ export const DOS_MANOS_LIST: EquipType[] = [
         type_weapon: 'dos_manos',
         especial: false,
         price: 300,
-        slot: 2
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.GUADANA_DE_GUERRA,
@@ -98,7 +98,7 @@ export const DOS_MANOS_LIST: EquipType[] = [
         type_weapon: 'dos_manos',
         especial: false,
         price: 300,
-        slot: 2
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.HIERRO_ROJO,
@@ -111,7 +111,7 @@ export const DOS_MANOS_LIST: EquipType[] = [
         type_weapon: 'dos_manos',
         especial: true,
         price: 300,
-        slot: 2
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.HORCA_DE_BATALLA,
@@ -124,7 +124,7 @@ export const DOS_MANOS_LIST: EquipType[] = [
         type_weapon: 'dos_manos',
         especial: false,
         price: 300,
-        slot: 2
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.HALBERD,
@@ -137,7 +137,7 @@ export const DOS_MANOS_LIST: EquipType[] = [
         type_weapon: 'dos_manos',
         especial: false,
         price: 300,
-        slot: 2
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.HACHA_GIGANTE,
@@ -150,7 +150,7 @@ export const DOS_MANOS_LIST: EquipType[] = [
         type_weapon: 'dos_manos',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.PICO_GLACIAR,
@@ -163,7 +163,7 @@ export const DOS_MANOS_LIST: EquipType[] = [
         type_weapon: 'dos_manos',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.ESPADA_DOCE_ESPIRITUS,
@@ -176,7 +176,7 @@ export const DOS_MANOS_LIST: EquipType[] = [
         type_weapon: 'dos_manos',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.HOJA_SALVACION,
@@ -189,7 +189,7 @@ export const DOS_MANOS_LIST: EquipType[] = [
         type_weapon: 'dos_manos',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.LEON_ASESINO,
@@ -202,7 +202,7 @@ export const DOS_MANOS_LIST: EquipType[] = [
         type_weapon: 'dos_manos',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.ESPADA_ELECTROMAGNETICA,
@@ -215,7 +215,7 @@ export const DOS_MANOS_LIST: EquipType[] = [
         type_weapon: 'dos_manos',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.PARTIDARIO,
@@ -228,7 +228,7 @@ export const DOS_MANOS_LIST: EquipType[] = [
         type_weapon: 'dos_manos',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.HOJA_ROBA_ALMAS,
@@ -241,7 +241,7 @@ export const DOS_MANOS_LIST: EquipType[] = [
         type_weapon: 'dos_manos',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.ESPADA_RESENTIMIENTO,
@@ -254,6 +254,6 @@ export const DOS_MANOS_LIST: EquipType[] = [
         type_weapon: 'dos_manos',
         especial: true,
         price: 300,
-        slot: 3
+        slot: 0
     }),
 ]

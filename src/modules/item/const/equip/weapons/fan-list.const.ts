@@ -14,7 +14,7 @@ export const FAN_LIST: EquipType[] = [
         type_weapon: 'fan',
         especial: false,
         price: 300,
-        slot: 1
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.FAN_DE_HIERRO,
@@ -27,7 +27,7 @@ export const FAN_LIST: EquipType[] = [
         type_weapon: 'fan',
         especial: false,
         price: 300,
-        slot: 1
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.FAN_TIGRE_NEGRO,
@@ -40,7 +40,7 @@ export const FAN_LIST: EquipType[] = [
         type_weapon: 'fan',
         especial: false,
         price: 300,
-        slot: 1
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.FAN_ALA_GRULLA,
@@ -53,7 +53,7 @@ export const FAN_LIST: EquipType[] = [
         type_weapon: 'fan',
         especial: false,
         price: 300,
-        slot: 1
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.FAN_PAVO_REAL,
@@ -66,7 +66,7 @@ export const FAN_LIST: EquipType[] = [
         type_weapon: 'fan',
         especial: false,
         price: 300,
-        slot: 2
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.FAN_ACUATICO,
@@ -79,7 +79,7 @@ export const FAN_LIST: EquipType[] = [
         type_weapon: 'fan',
         especial: false,
         price: 300,
-        slot: 2
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.FAN_OTONO,
@@ -92,7 +92,7 @@ export const FAN_LIST: EquipType[] = [
         type_weapon: 'fan',
         especial: false,
         price: 300,
-        slot: 2
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.FAN_DE_PIEDRA,
@@ -105,7 +105,7 @@ export const FAN_LIST: EquipType[] = [
         type_weapon: 'fan',
         especial: false,
         price: 300,
-        slot: 2
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.FAN_OCEANO,
@@ -118,7 +118,7 @@ export const FAN_LIST: EquipType[] = [
         type_weapon: 'fan',
         especial: false,
         price: 300,
-        slot: 2
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.FAN_PICADURA,
@@ -131,7 +131,7 @@ export const FAN_LIST: EquipType[] = [
         type_weapon: 'fan',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.FAN_FENIX,
@@ -144,7 +144,7 @@ export const FAN_LIST: EquipType[] = [
         type_weapon: 'fan',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.TRIPLE_FAN,
@@ -157,7 +157,7 @@ export const FAN_LIST: EquipType[] = [
         type_weapon: 'fan',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.FAN_CEJA,
@@ -170,7 +170,7 @@ export const FAN_LIST: EquipType[] = [
         type_weapon: 'fan',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.FAN_SOL,
@@ -183,7 +183,7 @@ export const FAN_LIST: EquipType[] = [
         type_weapon: 'fan',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.FAN_SALVACION,
@@ -196,7 +196,7 @@ export const FAN_LIST: EquipType[] = [
         type_weapon: 'fan',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.FAN_PAJARO_DIVINO,
@@ -209,7 +209,7 @@ export const FAN_LIST: EquipType[] = [
         type_weapon: 'fan',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.FAN_EXTASIS,
@@ -222,6 +222,6 @@ export const FAN_LIST: EquipType[] = [
         type_weapon: 'fan',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
 ]

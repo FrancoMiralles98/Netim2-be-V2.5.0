@@ -41,7 +41,7 @@ export const NINJA_SKILLS_SCALING: StructureSkillScaling = {
                 type: 'instant',
                 amount: {
                     progression: {
-                        type: 'per_level', base: 80,
+                        type: 'per_level', base: 5,
                         perLevel: { N: 2, M: 4, G: 5 }, perfectBonus: 200,
                     },
                 },
@@ -83,7 +83,7 @@ export const NINJA_SKILLS_SCALING: StructureSkillScaling = {
                 type: 'instant',
                 amount: {
                     progression: {
-                        type: 'per_level', base: 80,
+                        type: 'per_level', base: 5,
                         perLevel: { N: 2, M: 4, G: 5 }, perfectBonus: 200,
                     },
                 },
@@ -125,7 +125,7 @@ export const NINJA_SKILLS_SCALING: StructureSkillScaling = {
                 type: 'instant',
                 amount: {
                     progression: {
-                        type: 'per_level', base: 80,
+                        type: 'per_level', base: 5,
                         perLevel: { N: 2, M: 4, G: 5 }, perfectBonus: 200,
                     },
                 },
@@ -167,7 +167,7 @@ export const NINJA_SKILLS_SCALING: StructureSkillScaling = {
                 type: 'instant',
                 amount: {
                     progression: {
-                        type: 'per_level', base: 80,
+                        type: 'per_level', base: 5,
                         perLevel: { N: 2, M: 4, G: 5 }, perfectBonus: 200,
                     },
                 },
@@ -257,7 +257,7 @@ export const NINJA_SKILLS_SCALING: StructureSkillScaling = {
                 type: 'instant',
                 amount: {
                     progression: {
-                        type: 'per_level', base: 80,
+                        type: 'per_level', base: 5,
                         perLevel: { N: 2, M: 4, G: 5 }, perfectBonus: 200,
                     },
                 },
@@ -299,7 +299,7 @@ export const NINJA_SKILLS_SCALING: StructureSkillScaling = {
                 type: 'instant',
                 amount: {
                     progression: {
-                        type: 'per_level', base: 80,
+                        type: 'per_level', base: 5,
                         perLevel: { N: 2, M: 4, G: 5 }, perfectBonus: 200,
                     },
                 },
@@ -341,7 +341,7 @@ export const NINJA_SKILLS_SCALING: StructureSkillScaling = {
                 type: 'instant',
                 amount: {
                     progression: {
-                        type: 'per_level', base: 80,
+                        type: 'per_level', base: 5,
                         perLevel: { N: 2, M: 4, G: 5 }, perfectBonus: 200,
                     },
                 },
@@ -383,7 +383,7 @@ export const NINJA_SKILLS_SCALING: StructureSkillScaling = {
                 type: 'instant',
                 amount: {
                     progression: {
-                        type: 'per_level', base: 80,
+                        type: 'per_level', base: 5,
                         perLevel: { N: 2, M: 4, G: 5 }, perfectBonus: 200,
                     },
                 },

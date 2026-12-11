@@ -13,7 +13,7 @@ export const ARMADURA_LIST: EquipType[] = [
         sub_type_equip: 'armadura',
         especial: false,
         price: 1000,
-        slot: 1
+        slot: 0
     }),
 
     createEquipItem({
@@ -26,7 +26,7 @@ export const ARMADURA_LIST: EquipType[] = [
         sub_type_equip: 'armadura',
         especial: false,
         price: 1500,
-        slot: 1
+        slot: 0
     }),
 
     createEquipItem({
@@ -39,7 +39,7 @@ export const ARMADURA_LIST: EquipType[] = [
         sub_type_equip: 'armadura',
         especial: false,
         price: 2000,
-        slot: 1
+        slot: 0
     }),
 
     createEquipItem({
@@ -52,7 +52,7 @@ export const ARMADURA_LIST: EquipType[] = [
         sub_type_equip: 'armadura',
         especial: false,
         price: 3000,
-        slot: 2
+        slot: 0
     }),
 
     createEquipItem({
@@ -65,7 +65,7 @@ export const ARMADURA_LIST: EquipType[] = [
         sub_type_equip: 'armadura',
         especial: false,
         price: 4500,
-        slot: 2
+        slot: 0
     }),
 
     createEquipItem({
@@ -78,7 +78,7 @@ export const ARMADURA_LIST: EquipType[] = [
         sub_type_equip: 'armadura',
         especial: false,
         price: 5500,
-        slot: 3
+        slot: 0
     }),
 
     createEquipItem({
@@ -91,7 +91,7 @@ export const ARMADURA_LIST: EquipType[] = [
         sub_type_equip: 'armadura',
         especial: false,
         price: 6500,
-        slot: 3
+        slot: 0
     }),
 
     createEquipItem({
@@ -104,7 +104,7 @@ export const ARMADURA_LIST: EquipType[] = [
         sub_type_equip: 'armadura',
         especial: false,
         price: 7500,
-        slot: 3
+        slot: 0
     }),
 
     createEquipItem({
@@ -117,7 +117,7 @@ export const ARMADURA_LIST: EquipType[] = [
         sub_type_equip: 'armadura',
         especial: false,
         price: 8000,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.ARMADURA_PLACAS_MAGICA,
@@ -129,6 +129,6 @@ export const ARMADURA_LIST: EquipType[] = [
         sub_type_equip: 'armadura',
         especial: false,
         price: 8500,
-        slot: 3
+        slot: 0
     }),
 ]

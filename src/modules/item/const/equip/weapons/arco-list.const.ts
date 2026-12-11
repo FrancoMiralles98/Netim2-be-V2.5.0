@@ -14,7 +14,7 @@ export const ARCO_LIST: EquipType[] = [
         type_weapon: 'flecha',
         especial: false,
         price: 300,
-        slot: 1
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.ARCO_LARGO,
@@ -27,7 +27,7 @@ export const ARCO_LIST: EquipType[] = [
         type_weapon: 'flecha',
         especial: false,
         price: 300,
-        slot: 1
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.ARCO_COMPUESTO,
@@ -40,7 +40,7 @@ export const ARCO_LIST: EquipType[] = [
         type_weapon: 'flecha',
         especial: false,
         price: 300,
-        slot: 1
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.ARCO_DE_BATALLA,
@@ -53,7 +53,7 @@ export const ARCO_LIST: EquipType[] = [
         type_weapon: 'flecha',
         especial: false,
         price: 300,
-        slot: 1
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.ARCO_LARGO_DE_MONTAR,
@@ -66,7 +66,7 @@ export const ARCO_LIST: EquipType[] = [
         type_weapon: 'flecha',
         especial: false,
         price: 300,
-        slot: 2
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.ARCO_DE_BAT_DE_MONTA,
@@ -79,7 +79,7 @@ export const ARCO_LIST: EquipType[] = [
         type_weapon: 'flecha',
         especial: false,
         price: 300,
-        slot: 2
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.ARCO_CUERNO,
@@ -92,7 +92,7 @@ export const ARCO_LIST: EquipType[] = [
         type_weapon: 'flecha',
         especial: true,
         price: 300,
-        slot: 2
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.ARCO_COBRE_ARTESANAL,
@@ -105,7 +105,7 @@ export const ARCO_LIST: EquipType[] = [
         type_weapon: 'flecha',
         especial: false,
         price: 300,
-        slot: 2
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.ARCO_RUINA_NEGRA,
@@ -118,7 +118,7 @@ export const ARCO_LIST: EquipType[] = [
         type_weapon: 'flecha',
         especial: false,
         price: 300,
-        slot: 2
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.ARCO_OJO_ROJO,
@@ -131,7 +131,7 @@ export const ARCO_LIST: EquipType[] = [
         type_weapon: 'flecha',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.ARCO_HOJA_ESPINOSA,
@@ -144,7 +144,7 @@ export const ARCO_LIST: EquipType[] = [
         type_weapon: 'flecha',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.ARCO_CUERNO_DE_TORO,
@@ -157,7 +157,7 @@ export const ARCO_LIST: EquipType[] = [
         type_weapon: 'flecha',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.ARCO_UNICORNIO,
@@ -170,7 +170,7 @@ export const ARCO_LIST: EquipType[] = [
         type_weapon: 'flecha',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.ARCO_ALA_GIGANTE,
@@ -183,7 +183,7 @@ export const ARCO_LIST: EquipType[] = [
         type_weapon: 'flecha',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.ARCO_ALBARICOQUE_DIV,
@@ -196,7 +196,7 @@ export const ARCO_LIST: EquipType[] = [
         type_weapon: 'flecha',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.ARCO_DRAGON_AMARILLO,
@@ -209,7 +209,7 @@ export const ARCO_LIST: EquipType[] = [
         type_weapon: 'flecha',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.ARCO_DRAGON_AZUL,
@@ -222,7 +222,7 @@ export const ARCO_LIST: EquipType[] = [
         type_weapon: 'flecha',
         especial: false,
         price: 300,
-        slot: 3
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.ARCO_CUERVO_DE_ACERO,
@@ -235,6 +235,6 @@ export const ARCO_LIST: EquipType[] = [
         type_weapon: 'flecha',
         especial: true,
         price: 300,
-        slot: 3
+        slot: 0
     }),
 ]

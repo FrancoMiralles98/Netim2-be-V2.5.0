@@ -14,7 +14,7 @@ export const ESPADA_LIST: EquipType[] = [
         type_weapon: 'espada',
         especial: false,
         price: 300,
-        slot: 1,
+        slot: 0,
         itemDropConfig: {
             drop_tag: ['equipment'],
             source: ['mob_drop', 'shop'],
@@ -33,7 +33,7 @@ export const ESPADA_LIST: EquipType[] = [
         type_weapon: 'espada',
         especial: false,
         price: 300,
-        slot: 1
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.ESPADA_CRECIENTE,
@@ -46,7 +46,7 @@ export const ESPADA_LIST: EquipType[] = [
         type_weapon: 'espada',
         especial: false,
         price: 300,
-        slot: 1
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.ESPADA_DE_BAMBU,
@@ -59,7 +59,7 @@ export const ESPADA_LIST: EquipType[] = [
         type_weapon: 'espada',
         especial: false,
         price: 300,
-        slot: 1
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.ESPADA_ANCHA,
@@ -72,7 +72,7 @@ export const ESPADA_LIST: EquipType[] = [
         type_weapon: 'espada',
         especial: false,
         price: 300,
-        slot: 2
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.ESPADA_DE_PLATA,
@@ -85,7 +85,7 @@ export const ESPADA_LIST: EquipType[] = [
         type_weapon: 'espada',
         especial: false,
         price: 300,
-        slot: 2
+        slot: 0
     }),
     createEquipItem({
         idItem: IdItem.ESPADA_LUNA_LLENA,
@@ -98,7 +98,7 @@ export const ESPADA_LIST: EquipType[] = [
         type_weapon: 'espada',
         especial: true,
         price: 300,
-        slot: 2,
+        slot: 0,
     }),
     createEquipItem({
         idItem: IdItem.ESPADA_ORQUIDEA,
@@ -111,7 +111,7 @@ export const ESPADA_LIST: EquipType[] = [
         type_weapon: 'espada',
         especial: false,
         price: 300,
-        slot: 2,
+        slot: 0,
     }),
     createEquipItem({
         idItem: IdItem.ESPADA_BASTARDA,
@@ -124,7 +124,7 @@ export const ESPADA_LIST: EquipType[] = [
         type_weapon: 'espada',
         especial: false,
         price: 300,
-        slot: 2,
+        slot: 0,
     }),
     createEquipItem({
         idItem: IdItem.ESPADA_BARBARA,
@@ -137,7 +137,7 @@ export const ESPADA_LIST: EquipType[] = [
         type_weapon: 'espada',
         especial: false,
         price: 300,
-        slot: 3,
+        slot: 0,
     }),
     createEquipItem({
         idItem: IdItem.ESPADA_SANGRIENTA,
@@ -150,7 +150,7 @@ export const ESPADA_LIST: EquipType[] = [
         type_weapon: 'espada',
         especial: false,
         price: 300,
-        slot: 3,
+        slot: 0,
     }),
     createEquipItem({
         idItem: IdItem.GRAN_ESPADA,
@@ -163,7 +163,7 @@ export const ESPADA_LIST: EquipType[] = [
         type_weapon: 'espada',
         especial: false,
         price: 300,
-        slot: 3,
+        slot: 0,
     }),
     createEquipItem({
         idItem: IdItem.ESPADA_BRUJO_VOLADOR,
@@ -176,7 +176,7 @@ export const ESPADA_LIST: EquipType[] = [
         type_weapon: 'espada',
         especial: false,
         price: 300,
-        slot: 3,
+        slot: 0,
     }),
     createEquipItem({
         idItem: IdItem.ESPADA_MEDIA_LUNA,
@@ -189,7 +189,7 @@ export const ESPADA_LIST: EquipType[] = [
         type_weapon: 'espada',
         especial: false,
         price: 300,
-        slot: 3,
+        slot: 0,
     }),
     createEquipItem({
         idItem: IdItem.ESPADA_NINFA,
@@ -202,7 +202,7 @@ export const ESPADA_LIST: EquipType[] = [
         type_weapon: 'espada',
         especial: false,
         price: 300,
-        slot: 3,
+        slot: 0,
     }),
     createEquipItem({
         idItem: IdItem.ESPADA_DE_BATALLA,
@@ -215,7 +215,7 @@ export const ESPADA_LIST: EquipType[] = [
         type_weapon: 'espada',
         especial: false,
         price: 300,
-        slot: 3,
+        slot: 0,
     }),
     createEquipItem({
         idItem: IdItem.ESPADA_PICADURA,
@@ -228,7 +228,7 @@ export const ESPADA_LIST: EquipType[] = [
         type_weapon: 'espada',
         especial: false,
         price: 300,
-        slot: 3,
+        slot: 0,
     }),
     createEquipItem({
         idItem: IdItem.ESPADA_ENVENENADA,
@@ -241,7 +241,7 @@ export const ESPADA_LIST: EquipType[] = [
         type_weapon: 'espada',
         especial: true,
         price: 300,
-        slot: 3,
+        slot: 0,
     }),
     createEquipItem({
         idItem: IdItem.ESPADA_EXORCISMO,
@@ -254,7 +254,7 @@ export const ESPADA_LIST: EquipType[] = [
         type_weapon: 'espada',
         especial: false,
         price: 300,
-        slot: 3,
+        slot: 0,
     }),
     createEquipItem({
         idItem: IdItem.HOJA_COLMILLO_FANTASMA,
@@ -267,7 +267,7 @@ export const ESPADA_LIST: EquipType[] = [
         type_weapon: 'espada',
         especial: false,
         price: 300,
-        slot: 3,
+        slot: 0,
     }),
     createEquipItem({
         idItem: IdItem.ESPADA_DEMONIO,
@@ -280,7 +280,7 @@ export const ESPADA_LIST: EquipType[] = [
         type_weapon: 'espada',
         especial: false,
         price: 300,
-        slot: 3,
+        slot: 0,
     }),
     createEquipItem({
         idItem: IdItem.ESPADA_LEON,
@@ -293,7 +293,7 @@ export const ESPADA_LIST: EquipType[] = [
         type_weapon: 'espada',
         especial: true,
         price: 300,
-        slot: 3,
+        slot: 0,
     }),
 
 ] 
