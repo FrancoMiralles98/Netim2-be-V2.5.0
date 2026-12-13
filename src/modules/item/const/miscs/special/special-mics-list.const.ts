@@ -174,5 +174,5 @@ export const SPECIAL_MISCS: UtilityType[] = [
         maxCantidad: 20,
         price: 2000,
         idItem: IdItem.CABEZA_REDUCIDA
-    })
+    }),
 ]

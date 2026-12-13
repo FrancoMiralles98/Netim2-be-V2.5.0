@@ -11,6 +11,7 @@ export const CHAMAN_ARMORS: EquipType[] = [
         img: '/items/Ropaje_Azul.png',
         size: { rows: 2, cols: 1 },
         sub_type_equip: 'armadura',
+        maxSlots: 3,
         especial: false,
         price: 1000,
         slot: 0
@@ -24,6 +25,7 @@ export const CHAMAN_ARMORS: EquipType[] = [
         img: '/items/Ropaje_Turquesa.png',
         size: { rows: 2, cols: 1 },
         sub_type_equip: 'armadura',
+        maxSlots: 3,
         especial: false,
         price: 1500,
         slot: 0
@@ -37,6 +39,7 @@ export const CHAMAN_ARMORS: EquipType[] = [
         img: '/items/Ropaje_Rosa.png',
         size: { rows: 2, cols: 1 },
         sub_type_equip: 'armadura',
+        maxSlots: 3,
         especial: false,
         price: 2000,
         slot: 0
@@ -50,6 +53,7 @@ export const CHAMAN_ARMORS: EquipType[] = [
         img: '/items/Ropaje_Amoroso.png',
         size: { rows: 2, cols: 1 },
         sub_type_equip: 'armadura',
+        maxSlots: 3,
         especial: false,
         price: 3000,
         slot: 0
@@ -63,6 +67,7 @@ export const CHAMAN_ARMORS: EquipType[] = [
         img: '/items/Vestido_Divino.png',
         size: { rows: 2, cols: 1 },
         sub_type_equip: 'armadura',
+        maxSlots: 3,
         especial: false,
         price: 4500,
         slot: 0
@@ -76,6 +81,7 @@ export const CHAMAN_ARMORS: EquipType[] = [
         img: '/items/Ropaje_Solar.png',
         size: { rows: 2, cols: 1 },
         sub_type_equip: 'armadura',
+        maxSlots: 3,
         especial: false,
         price: 5500,
         slot: 0
@@ -89,6 +95,7 @@ export const CHAMAN_ARMORS: EquipType[] = [
         img: '/items/Vestido_Moral.png',
         size: { rows: 2, cols: 1 },
         sub_type_equip: 'armadura',
+        maxSlots: 3,
         especial: false,
         price: 6500,
         slot: 0
@@ -102,6 +109,7 @@ export const CHAMAN_ARMORS: EquipType[] = [
         img: '/items/Vestido_Gato_Naranja.png',
         size: { rows: 2, cols: 1 },
         sub_type_equip: 'armadura',
+        maxSlots: 3,
         especial: false,
         price: 7500,
         slot: 0
@@ -115,6 +123,7 @@ export const CHAMAN_ARMORS: EquipType[] = [
         img: '/items/Vestido_de_Baronesa.png',
         size: { rows: 2, cols: 1 },
         sub_type_equip: 'armadura',
+        maxSlots: 3,
         especial: false,
         price: 8000,
         slot: 0
@@ -128,6 +137,7 @@ export const CHAMAN_ARMORS: EquipType[] = [
         img: '/items/Ropaje_Negro.png',
         size: { rows: 2, cols: 1 },
         sub_type_equip: 'armadura',
+        maxSlots: 3,
         especial: false,
         price: 8500,
         slot: 0

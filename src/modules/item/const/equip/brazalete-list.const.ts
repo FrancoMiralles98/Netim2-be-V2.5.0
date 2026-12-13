@@ -11,6 +11,7 @@ export const BRAZALETE_LIST: EquipType[] = [
         img: '/items/Brazalete_de_Madera.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'brazalete',
+        maxSlots: 0,
         especial: false,
         price: 300,
         slot: 0,
@@ -30,6 +31,7 @@ export const BRAZALETE_LIST: EquipType[] = [
         img: '/items/Brazalete_de_Cobre.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'brazalete',
+        maxSlots: 0,
         especial: false,
         price: 800,
         slot: 0
@@ -43,6 +45,7 @@ export const BRAZALETE_LIST: EquipType[] = [
         img: '/items/Brazalete_de_Plata.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'brazalete',
+        maxSlots: 0,
         especial: false,
         price: 1300,
         slot: 0
@@ -56,6 +59,7 @@ export const BRAZALETE_LIST: EquipType[] = [
         img: '/items/Brazalete_de_Oro.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'brazalete',
+        maxSlots: 0,
         especial: false,
         price: 1800,
         slot: 0
@@ -69,6 +73,7 @@ export const BRAZALETE_LIST: EquipType[] = [
         img: '/items/Brazalete_de_Jade.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'brazalete',
+        maxSlots: 0,
         especial: false,
         price: 2300,
         slot: 0
@@ -82,6 +87,7 @@ export const BRAZALETE_LIST: EquipType[] = [
         img: '/items/Brazalete_de_Ebano.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'brazalete',
+        maxSlots: 0,
         especial: false,
         price: 2800,
         slot: 0
@@ -95,6 +101,7 @@ export const BRAZALETE_LIST: EquipType[] = [
         img: '/items/Brazalete_de_Perlas.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'brazalete',
+        maxSlots: 0,
         especial: false,
         price: 3300,
         slot: 0
@@ -108,6 +115,7 @@ export const BRAZALETE_LIST: EquipType[] = [
         img: '/items/Brazalete_de_Oro_Blanco.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'brazalete',
+        maxSlots: 0,
         especial: false,
         price: 3800,
         slot: 0
@@ -121,6 +129,7 @@ export const BRAZALETE_LIST: EquipType[] = [
         img: '/items/Brazalete_de_Cristal.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'brazalete',
+        maxSlots: 0,
         especial: false,
         price: 4300,
         slot: 0
@@ -134,6 +143,7 @@ export const BRAZALETE_LIST: EquipType[] = [
         img: '/items/Brazalete_de_Amatista.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'brazalete',
+        maxSlots: 0,
         especial: false,
         price: 4800,
         slot: 0
@@ -147,6 +157,7 @@ export const BRAZALETE_LIST: EquipType[] = [
         img: '/items/Brazalete_Lágr._Cielo.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'brazalete',
+        maxSlots: 0,
         especial: false,
         price: 5300,
         slot: 0

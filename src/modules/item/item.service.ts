@@ -123,8 +123,10 @@ export class ItemService {
         return hydrated
     }
 
+    /** Sortea itemLv hasta 100; desde lvReq 100 conserva el nivel requerido. La bonificación se suma después. */
     rollItemLv(lvReq: number, bonification?: number): number {
         const distanceToMax = EQUIP_RULES.MAX__NORMAL_ITEM_LV - lvReq;
+        if (distanceToMax <= 0) return lvReq + (bonification || 0);
 
         const config = ITEM_LV_REROLL_CONFIG.find(c =>
             distanceToMax >= c.minDistance &&
@@ -138,9 +140,11 @@ export class ItemService {
         const tier = this.getWeightedTier(config.tier);
 
         const maxAllowedBonus = Math.min(tier.maxBonusLv, distanceToMax);
+        // Un tier alto cerca del techo entrega el máximo restante, sin producir rangos invertidos.
+        const minAllowedBonus = Math.min(tier.minBonusLv, maxAllowedBonus);
 
         let bonusLv = this.rngService.randomNumberInRange(
-            tier.minBonusLv,
+            minAllowedBonus,
             maxAllowedBonus
         );
 

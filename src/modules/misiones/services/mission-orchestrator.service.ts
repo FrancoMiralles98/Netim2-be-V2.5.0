@@ -78,7 +78,8 @@ export class MissionOrchestratorService {
 
             const events = getExperienceMissionEvents(character, updated);
             for (const reward of definition.rewards) {
-                if (reward.type === 'item') events.push({ type: 'collect', itemId: reward.itemId, quantity: reward.quantity });
+                if (reward.type === 'item') events.push({ type: 'collect', itemId: reward.itemId,
+                    quantity: reward.rewardOptions?.type === 'generic_utility' ? reward.rewardOptions.cantidad ?? 1 : 1 });
             }
             updated.mission_option = this.progress.register(updated, events, now) ?? updated.mission_option;
             const fields = ['lv', 'exp', 'exp_next_lv', 'puntos_atributos', 'puntos_habilidad',

@@ -17,6 +17,8 @@ import { EquipStatsCalculatorService } from '../stats/calculator/equip-stats-cal
 import { BuffStatsCalculatorService } from '../stats/calculator/buff-stats-calculator.service';
 import { LimitBonusService } from '../../../bonus/services/limit-bonus.service';
 import { EXP_PER_LV } from '../../const/exp-per-lv.const';
+import { ItemRewardService } from '../../../shared/services/item-reward.service';
+import { BonusService } from '../../../bonus/bonus.service';
 
 describe('CharacterChestService', () => {
     const mapper = new CharacterMapper();
@@ -24,17 +26,20 @@ describe('CharacterChestService', () => {
     const stats = new UpdateStatsService(new CharacterLevelScalingService(), new CharacterAttributesService(),
         new EquipStatsCalculatorService(), new BuffStatsCalculatorService(), new LimitBonusService());
     let catalog: ChestType;
+    let extraItems: ItemDTO[] = [];
     const items = {
         getUpdatedInventoryItem: jest.fn((saved: InventoryItem) => ({ ...structuredClone(catalog), id: saved.id,
             position: saved.position, cantidad: saved.type === 'utility' ? saved.cantidad : 0 })),
         getCoreItemInfoByIdItem: jest.fn((id: number): ItemDTO => {
-            const item = [ESPADA_LIST[0], ...POCION_LIST].find(item => item.idItem === id);
+            const item = [...extraItems, ESPADA_LIST[0], ...POCION_LIST].find(item => item.idItem === id);
             if (!item) throw new Error('Item no encontrado');
             return structuredClone(item);
         }),
         getUpdatedImplicitBonus: jest.fn((item: ItemDTO) => item),
     };
-    const service = new CharacterChestService(mapper, items as unknown as ItemService, rng, new CharacterBuffService(mapper, stats));
+    const rewardItems = new ItemRewardService(items as unknown as ItemService,
+        { updateItemWeightAndRarity: item => item } as BonusService);
+    const service = new CharacterChestService(mapper, items as unknown as ItemService, rng, new CharacterBuffService(mapper, stats), rewardItems);
     const sword: Reward = { type_reward: 'item', idItem: IdItem.ESPADA, weight: 1000 };
     const potion: Reward = { type_reward: 'item', idItem: IdItem.POCION_ROJA_P, weight: 1000 };
     function character(rewards: Reward[] = [sword], config = 'all') {
@@ -50,25 +55,24 @@ describe('CharacterChestService', () => {
                 cantidad: 1, size: { rows: 1, cols: 1 }, position: { row, col } });
         }
     }
-    beforeEach(() => jest.clearAllMocks());
+    beforeEach(() => { jest.clearAllMocks(); extraItems = []; });
     afterEach(() => jest.restoreAllMocks());
 
-    it('rolls inclusive quantity and upgrade ranges, grants unique equipment and consumes one selected chest', () => {
-        jest.spyOn(Math, 'random').mockReturnValue(0.5);
-        const source = character([{ ...sword, rewardOptions: { cantidadChances: { min: 2, max: 4 }, upgradeChances: { min: 1, max: 3 } } }]);
+    it('applies fixed equipment options and consumes one selected chest', () => {
+        const source = character([{ ...sword, rewardOptions: { type: 'equip', superficial: { upgradeLv: 2 } } }]);
         const original = structuredClone(source);
         const result = service.openChest(source, { itemId: 'chest' });
-        expect(result.response.newItems).toHaveLength(3);
-        expect(new Set(result.response.newItems.map(item => item.id)).size).toBe(3);
+        expect(result.response.newItems).toHaveLength(1);
+        expect(result.response.newItems[0].id).not.toBe('chest');
         expect(result.response.newItems).toEqual(expect.arrayContaining([expect.objectContaining({ upgradeLv: 2 })]));
         expect(result.response.updatedItems).toEqual([{ id: 'chest', cantidad: 1 }]);
-        expect(result.response.rewards).toEqual([{ type: 'item', idItem: IdItem.ESPADA, quantity: 3, upgradeLv: 2 }]);
+        expect(result.response.rewards).toEqual([{ type: 'item', idItem: IdItem.ESPADA, quantity: 1, upgradeLv: 2 }]);
         expect(items.getUpdatedImplicitBonus).toHaveBeenCalledWith(expect.objectContaining({ upgradeLv: 2 }));
         expect(source).toEqual(original);
     });
 
     it('splits large utility rewards into bounded stacks and reports the final amount of a merged stack', () => {
-        const source = character([{ ...potion, rewardOptions: { cantidadChances: { min: 450, max: 450 } } }]);
+        const source = character([200, 200, 50].map(cantidad => ({ ...potion, rewardOptions: { type: 'generic_utility', cantidad } })));
         source.inventario.push({ ...structuredClone(POCION_LIST[0]), id: 'stack', cantidad: 180, position: { row: 0, col: 1 } });
         const result = service.openChest(source, { itemId: 'chest' });
         expect(result.response.updatedItems).toEqual([{ id: 'chest', cantidad: 1 }, { id: 'stack', cantidad: 200 }]);
@@ -76,8 +80,11 @@ describe('CharacterChestService', () => {
     });
 
     it('keeps reserve potions as individual instances', () => {
-        const source = character([{ type_reward: 'item', idItem: IdItem.POCION_ROJA_M, weight: 1,
-            rewardOptions: { cantidadChances: { min: 2, max: 2 } } }]);
+        const reserve: ItemDTO = { ...structuredClone(POCION_LIST[0]), potionType: 'reserve',
+            resource: ['hp'], reserve: { max: 1000, actual: 1000 }, maxCantidad: 1 };
+        extraItems = [reserve];
+        const source = character([1, 2].map(() => ({ type_reward: 'item', idItem: reserve.idItem, weight: 1,
+            rewardOptions: { type: 'generic_utility', cantidad: 1 } })));
         const result = service.openChest(source, { itemId: 'chest' });
         expect(result.response.newItems).toHaveLength(2);
         for (const item of result.response.newItems) expect(item).toMatchObject({ cantidad: 1, reserve: { actual: 1000 } });
@@ -122,8 +129,8 @@ describe('CharacterChestService', () => {
     });
 
     it.each(['all', 'random', 'pick'])('checks worst-case 1x3 spaces before any RNG for %s', config => {
-        const source = character([{ ...sword, rewardOptions: { cantidadChances: { min: 3, max: 3 } } }], config);
-        fill(source, [18]); // Solo caben dos bloques verticales de 1x3.
+        const source = character([sword], config);
+        fill(source); // No queda ningún bloque vertical de 1x3.
         const original = structuredClone(source);
         const random = jest.spyOn(rng, 'randomNumberInRange');
         expect(() => service.openChest(source, { itemId: 'chest', ...(config === 'pick' ? { selectedItemIds: [IdItem.ESPADA] } : {}) }))
@@ -150,7 +157,7 @@ describe('CharacterChestService', () => {
         expect(result.response.newItems[0].idItem).toBe(IdItem.POCION_ROJA_P);
     });
 
-    it('rejects missing/non-chests, invalid stock, level, ranges and unsupported upgrades without mutation', () => {
+    it('rejects missing/non-chests, invalid stock, level and incompatible options without mutation', () => {
         expect(() => service.openChest(character(), { itemId: 'missing' })).toThrow(NotFoundException);
         for (const patch of [{ cantidad: 0 }, { cantidad: 0.5 }, { type_utility: 'buff' }]) {
             const source = character();
@@ -161,9 +168,9 @@ describe('CharacterChestService', () => {
         catalog.lvUtility = 999;
         expect(() => service.openChest(source, { itemId: 'chest' })).toThrow('nivel');
         for (const reward of [
-            { ...sword, rewardOptions: { cantidadChances: { min: 2, max: 1 } } },
-            { ...sword, rewardOptions: { upgradeChances: { min: 0, max: 99 } } },
-            { ...potion, rewardOptions: { upgradeChances: { min: 0, max: 1 } } },
+            { ...potion, rewardOptions: { type: 'generic_utility', cantidad: -1 } },
+            { ...sword, rewardOptions: { type: 'equip', superficial: { upgradeLv: 99 } } },
+            { ...potion, rewardOptions: { type: 'equip', superficial: { upgradeLv: 1 } } },
             { type_reward: 'resource', type_resource: 'yang', value_reward: -1, weight: 1 },
         ] as Reward[]) {
             const source = character([reward]);
@@ -197,7 +204,7 @@ describe('CharacterChestService', () => {
         });
 
         it('merges stackable rewards and returns each stack only once with its final quantity', () => {
-            const source = bulkCharacter([{ ...potion, rewardOptions: { cantidadChances: { min: 200, max: 200 } } }], 3);
+            const source = bulkCharacter([{ ...potion, rewardOptions: { type: 'generic_utility', cantidad: 200 } }], 3);
             source.inventario.push({ ...structuredClone(POCION_LIST[0]), id: 'stack', cantidad: 180, position: { row: 0, col: 1 } });
             const result = service.openChestBulk(source, { itemId: 'chest', quantity: 3 });
             expect(result.response.newItems.map(item => item.type === 'utility' ? item.cantidad : 0)).toEqual([200, 200, 180]);

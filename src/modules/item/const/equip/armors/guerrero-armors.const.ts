@@ -11,6 +11,7 @@ export const GUERRERO_ARMORS: EquipType[] = [
         img: '/items/Armadura_de_Monje.png',
         size: { rows: 2, cols: 1 },
         sub_type_equip: 'armadura',
+        maxSlots: 3,
         especial: false,
         price: 1000,
         slot: 0,
@@ -30,6 +31,7 @@ export const GUERRERO_ARMORS: EquipType[] = [
         img: '/items/Armadura_Placas_de_Hierro.png',
         size: { rows: 2, cols: 1 },
         sub_type_equip: 'armadura',
+        maxSlots: 3,
         especial: false,
         price: 1500,
         slot: 0
@@ -43,6 +45,7 @@ export const GUERRERO_ARMORS: EquipType[] = [
         img: '/items/Arm._Placas_de_Tigre.png',
         size: { rows: 2, cols: 1 },
         sub_type_equip: 'armadura',
+        maxSlots: 3,
         especial: false,
         price: 2000,
         slot: 0
@@ -56,6 +59,7 @@ export const GUERRERO_ARMORS: EquipType[] = [
         img: '/items/Arm._Placas_de_León.png',
         size: { rows: 2, cols: 1 },
         sub_type_equip: 'armadura',
+        maxSlots: 3,
         especial: false,
         price: 3000,
         slot: 0
@@ -69,6 +73,7 @@ export const GUERRERO_ARMORS: EquipType[] = [
         img: '/items/Arm._Placas_Mortales.png',
         size: { rows: 2, cols: 1 },
         sub_type_equip: 'armadura',
+        maxSlots: 3,
         especial: false,
         price: 4500,
         slot: 0
@@ -82,6 +87,7 @@ export const GUERRERO_ARMORS: EquipType[] = [
         img: '/items/Arm._Placas_de_Dragón.png',
         size: { rows: 2, cols: 1 },
         sub_type_equip: 'armadura',
+        maxSlots: 3,
         especial: false,
         price: 5500,
         slot: 0
@@ -95,6 +101,7 @@ export const GUERRERO_ARMORS: EquipType[] = [
         img: '/items/Arm._Escama_Azul.png',
         size: { rows: 2, cols: 1 },
         sub_type_equip: 'armadura',
+        maxSlots: 3,
         especial: false,
         price: 6500,
         slot: 0
@@ -108,6 +115,7 @@ export const GUERRERO_ARMORS: EquipType[] = [
         img: '/items/Arm._Placas_Dorada.png',
         size: { rows: 2, cols: 1 },
         sub_type_equip: 'armadura',
+        maxSlots: 3,
         especial: false,
         price: 7500,
         slot: 0
@@ -121,6 +129,7 @@ export const GUERRERO_ARMORS: EquipType[] = [
         img: '/items/Arm._Dios_Dragón.png',
         size: { rows: 2, cols: 1 },
         sub_type_equip: 'armadura',
+        maxSlots: 3,
         especial: false,
         price: 8200,
         slot: 0
@@ -134,6 +143,7 @@ export const GUERRERO_ARMORS: EquipType[] = [
         img: '/items/Arm._Acero_Negro.png',
         size: { rows: 2, cols: 1 },
         sub_type_equip: 'armadura',
+        maxSlots: 3,
         especial: false,
         price: 8500,
         slot: 0

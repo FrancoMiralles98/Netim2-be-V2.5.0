@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, InternalServerErrorException } from '@
 import type { IdItemList, InventoryItem, MissionReward, MissionRewardDetail } from 'netim2-shared';
 import { ItemService } from '../../item/item.service';
 import type { CharacterEntity } from '../../character/entity/character-entity';
+import { ItemRewardService } from '../../shared/services/item-reward.service';
 
 
 type ItemReward = Extract<MissionReward, { type: 'item' }>;
@@ -9,7 +10,7 @@ type ItemReward = Extract<MissionReward, { type: 'item' }>;
 /** Prepara recompensas de catálogo y las aplica a una entidad de trabajo. */
 @Injectable()
 export class MissionRewardService {
-    constructor(private readonly items: ItemService) {}
+    constructor(private readonly items: ItemService, private readonly rewardItems: ItemRewardService) {}
 
     /** Resuelve los datos completos de cada ítem, incluida su mejora. */
     describe(rewards: readonly MissionReward[]): MissionRewardDetail[] {
@@ -19,7 +20,6 @@ export class MissionRewardService {
                 return reward;
             }
             const item = this.prepareItem(reward);
-            if (item.type === 'utility') item.cantidad = reward.quantity;
             return { ...reward, item };
         });
     }
@@ -51,8 +51,9 @@ export class MissionRewardService {
                     if (stackable) {
                         entity.addItemToInventory(item);
                     } else {
+                        const quantity = item.type === 'utility' ? item.cantidad : 1;
                         if (item.type === 'utility') item.cantidad = 1;
-                        for (let unit = 0; unit < reward.quantity; unit++) {
+                        for (let unit = 0; unit < quantity; unit++) {
                             entity.addItemToInventory(structuredClone(item));
                         }
                     }
@@ -67,14 +68,17 @@ export class MissionRewardService {
         if (exp > 0) entity.gainExp(exp);
     }
 
-    /** Valida cantidad y mejora usando la resolución del catálogo de ítems. */
+    /** Aplica las mismas opciones y límites utilizados por los cofres. */
     private prepareItem(reward: ItemReward) {
-        this.assertAmount(reward.quantity, 1);
         const [item] = this.items.getItems({
-            items: [{ idItem: reward.itemId, upgradeLv: reward.upgradeLv }],
+            items: [{ idItem: reward.itemId }],
         });
-        if (item.type === 'utility') this.assertAmount(item.maxCantidad, 1);
-        return item;
+        const prepared = this.rewardItems.apply(item, reward.rewardOptions);
+        if (prepared.type === 'utility') {
+            this.assertAmount(prepared.maxCantidad, 1);
+            this.assertAmount(prepared.cantidad, 1);
+        }
+        return prepared;
     }
 
     /** Valida valores configurados antes de conceder recursos. */

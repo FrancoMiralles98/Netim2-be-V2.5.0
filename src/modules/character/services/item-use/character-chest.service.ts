@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import type { ChestType, InventoryItem, ItemDTO, RewardOptions, CharacterPersistence } from 'netim2-shared';
+import type { ChestType, InventoryItem, ItemDTO, CharacterPersistence } from 'netim2-shared';
+import { ItemRewardService } from '../../../shared/services/item-reward.service';
 import { Chest } from '../../../item/entities/chest.entity';
 import { ItemService } from '../../../item/item.service';
 import type { Reward } from 'netim2-shared';
@@ -11,7 +12,7 @@ import { CharacterBuffService } from './character-buff.service';
 import type { CharacterOpenChestBulkResult, OpenChestBulkRequest } from 'netim2-shared';
 import { CharacterEntity } from '../../entity/character-entity';
 
-type PreparedReward = { reward: Reward; item?: ItemDTO; quantity: { min: number; max: number } };
+type PreparedReward = { reward: Reward; item?: ItemDTO; quantity: number };
 
 @Injectable()
 export class CharacterChestService {
@@ -20,6 +21,7 @@ export class CharacterChestService {
         private readonly items: ItemService,
         private readonly rng: RngService,
         private readonly buffs: CharacterBuffService,
+        private readonly rewardItems: ItemRewardService,
     ) {}
 
     /** Prevalida el peor caso de espacio antes de sortear y consumir una unidad. No persiste. */
@@ -73,15 +75,8 @@ export class CharacterChestService {
                 granted.push({ type: 'resource', resource: reward.type_resource, amount: reward.value_reward });
                 continue;
             }
-            const base = this.items.getCoreItemInfoByIdItem(reward.idItem);
-            const quantity = reward.rewardOptions?.cantidadChances;
-            const amount = quantity ? this.rng.randomNumberInRange(quantity.min, quantity.max) : 1;
-            const upgrade = reward.rewardOptions?.upgradeChances;
-            const upgradeLv = upgrade ? this.rng.randomNumberInRange(upgrade.min, upgrade.max) : undefined;
-            if (upgradeLv !== undefined && 'upgradeLv' in base) {
-                base.upgradeLv = upgradeLv as typeof base.upgradeLv;
-                this.items.getUpdatedImplicitBonus(base);
-            }
+            const base = this.rewardItems.apply(this.items.getCoreItemInfoByIdItem(reward.idItem), reward.rewardOptions);
+            const amount = base.type === 'utility' ? base.cantidad : 1;
             const stackable = this.isStackable(base);
             if (stackable && base.type === 'utility') {
                 this.addRewardItem(entity, { ...base, cantidad: amount });
@@ -140,29 +135,16 @@ export class CharacterChestService {
             if (!['yang', 'exp'].includes(reward.type_resource) || !Number.isSafeInteger(reward.value_reward) || reward.value_reward < 0) {
                 throw new BadRequestException('Recurso de recompensa inválido');
             }
-            return { reward, quantity: { min: 0, max: 0 } };
+            return { reward, quantity: 0 };
         }
         if (reward.type_reward !== 'item') throw new BadRequestException('Tipo de recompensa inválido');
-        const item = this.items.getCoreItemInfoByIdItem(reward.idItem);
-        const quantity = reward.rewardOptions?.cantidadChances ?? { min: 1, max: 1 };
-        this.assertRange(quantity, 1);
+        const item = this.rewardItems.apply(this.items.getCoreItemInfoByIdItem(reward.idItem), reward.rewardOptions);
+        const quantity = item.type === 'utility' ? item.cantidad : 1;
+        if (!Number.isSafeInteger(quantity) || quantity < 1) throw new BadRequestException('Cantidad de recompensa inválida');
         if (item.type === 'utility' && (!Number.isSafeInteger(item.maxCantidad) || item.maxCantidad < 1)) {
             throw new BadRequestException('El máximo de unidades del item no es válido');
         }
-        const upgrade = reward.rewardOptions?.upgradeChances;
-        if (upgrade) {
-            this.assertRange(upgrade, 0);
-            if (!('upgradeLv' in item) || !('upgradeMax' in item) || upgrade.max > item.upgradeMax) {
-                throw new BadRequestException('El rango de mejora no es compatible con el item');
-            }
-        }
         return { reward, item, quantity };
-    }
-
-    private assertRange(range: NonNullable<RewardOptions['cantidadChances']>, min: number): void {
-        if (!range || !Number.isSafeInteger(range.min) || !Number.isSafeInteger(range.max) || range.min < min || range.min > range.max) {
-            throw new BadRequestException('Rango de recompensa inválido');
-        }
     }
 
     private isStackable(item: ItemDTO): boolean {
@@ -172,7 +154,7 @@ export class CharacterChestService {
     private requiredSlots(entry: PreparedReward): number {
         if (!entry.item) return 0;
         return this.isStackable(entry.item) && entry.item.type === 'utility'
-            ? Math.ceil(entry.quantity.max / entry.item.maxCantidad) : entry.quantity.max;
+            ? Math.ceil(entry.quantity / entry.item.maxCantidad) : entry.quantity;
     }
 
     private assertInventorySpace(items: InventoryItem[], chest: ChestType, count: number): void {

@@ -12,7 +12,7 @@ export const TUTORIAL_MISSIONS: readonly CatalogMission[] = [
         note: "En la ventana de General del Perfil, estara la sección Atributos, donde podras utilizar tus puntos para subir las estadisticas a tu personaje.",
         prerequisites: {minLevel: 1, claimedMissionIds: [IdMissionsList.UN_NUEVO_COMIENZO]},
         rewards: [{
-            type: 'item',quantity:1,itemId:IdItem.ESPADA,upgradeLv:3
+            type: 'item', itemId: IdItem.ESPADA, rewardOptions: { type: 'equip', superficial: { upgradeLv: 3 } }
         }],
         steps: [{ id: 1, objectives: [
             { id: 1, type: "action", action: {event: "attribute_point_allocated"}, quantity: 10 },

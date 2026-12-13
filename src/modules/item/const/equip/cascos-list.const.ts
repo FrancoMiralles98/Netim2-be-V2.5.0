@@ -11,6 +11,7 @@ export const CHAMAN_HELMET: EquipType[] = [
         img: '/items/Sombrero_de_Monje.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'casco',
+        maxSlots: 0,
         especial: false,
         price: 300,
         slot: 0,
@@ -32,6 +33,7 @@ export const CHAMAN_HELMET: EquipType[] = [
         img: '/items/Sombrero_Fénix.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'casco',
+        maxSlots: 0,
         especial: false,
         price: 2500,
         slot: 0
@@ -45,6 +47,7 @@ export const CHAMAN_HELMET: EquipType[] = [
         img: '/items/Sombrero_Luz_del_Sol.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'casco',
+        maxSlots: 0,
         especial: false,
         price: 5000,
         slot: 0
@@ -58,6 +61,7 @@ export const CHAMAN_HELMET: EquipType[] = [
         img: '/items/Sombrero_de_Cardenal.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'casco',
+        maxSlots: 0,
         especial: false,
         price: 7000,
         slot: 0
@@ -70,6 +74,7 @@ export const CHAMAN_HELMET: EquipType[] = [
         img: '/items/Casco_tradicional.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'casco',
+        maxSlots: 0,
         especial: false,
         price: 300,
         slot: 0
@@ -83,6 +88,7 @@ export const CHAMAN_HELMET: EquipType[] = [
         img: '/items/Casco_de_hierro.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'casco',
+        maxSlots: 0,
         especial: false,
         price: 2500,
         slot: 0
@@ -96,6 +102,7 @@ export const CHAMAN_HELMET: EquipType[] = [
         img: '/items/Sallet_mascara_fant.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'casco',
+        maxSlots: 0,
         especial: false,
         price: 5000,
         slot: 0
@@ -109,6 +116,7 @@ export const CHAMAN_HELMET: EquipType[] = [
         img: '/items/Mascara_terrorifica.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'casco',
+        maxSlots: 0,
         especial: false,
         price: 7000,
         slot: 0
@@ -121,6 +129,7 @@ export const CHAMAN_HELMET: EquipType[] = [
         img: '/items/Capucha_de_Cuero.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'casco',
+        maxSlots: 0,
         especial: false,
         price: 300,
         slot: 0
@@ -134,6 +143,7 @@ export const CHAMAN_HELMET: EquipType[] = [
         img: '/items/Capucha_de_Cadena.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'casco',
+        maxSlots: 0,
         especial: false,
         price: 2500,
         slot: 0
@@ -147,6 +157,7 @@ export const CHAMAN_HELMET: EquipType[] = [
         img: '/items/Capucha_de_Acero.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'casco',
+        maxSlots: 0,
         especial: false,
         price: 5000,
         slot: 0
@@ -160,6 +171,7 @@ export const CHAMAN_HELMET: EquipType[] = [
         img: '/items/CascoNLogo.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'casco',
+        maxSlots: 0,
         especial: false,
         price: 7000,
         slot: 0
@@ -172,6 +184,7 @@ export const CHAMAN_HELMET: EquipType[] = [
         img: '/items/Yelmo_Sangriento.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'casco',
+        maxSlots: 0,
         especial: false,
         price: 300,
         slot: 0
@@ -185,6 +198,7 @@ export const CHAMAN_HELMET: EquipType[] = [
         img: '/items/Yelmo_Burlón.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'casco',
+        maxSlots: 0,
         especial: false,
         price: 2500,
         slot: 0
@@ -198,6 +212,7 @@ export const CHAMAN_HELMET: EquipType[] = [
         img: '/items/Yelmo_Castillo.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'casco',
+        maxSlots: 0,
         especial: false,
         price: 5000,
         slot: 0
@@ -211,6 +226,7 @@ export const CHAMAN_HELMET: EquipType[] = [
         img: '/items/Casco_con_Cuernos.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'casco',
+        maxSlots: 0,
         especial: false,
         price: 7500,
         slot: 0

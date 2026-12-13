@@ -7,6 +7,8 @@ import { BonusService } from "src/modules/bonus/bonus.service";
 import { EQUIP_RULES } from "src/modules/item/config/items-rule.const";
 import { ItemService } from "src/modules/item/item.service";
 import { EquipType } from "netim2-shared";
+import type { ItemBonusQuality } from 'netim2-shared/dist/bonus/item-bonus-quaility.type';
+import { EQUIP_STONE_SLOTS_CHANCE_CONFIG } from '../config/equip/equip-stone-slots-chance.config';
 
 @Injectable()
 export class EquipItemDropService {
@@ -23,9 +25,10 @@ export class EquipItemDropService {
     * bonus explícitos que podrá recibir el ítem, aplicando los modificadores
     * correspondientes al bonus de rareza proporcionado.
     *
+    * Se sortean los slots de piedras según la calidad, respetando maxSlots.
     * Posteriormente se generan los bonus implícitos aleatorios del equipo,
     * se crean los bonus explícitos respetando las reglas de generación
-    * configuradas y se calcula el peso total de los bonus obtenidos
+    * configuradas y se recalculan el peso y la rareza del equipo final.
     *
     * @param baseItem Equipo base sobre el cual se generarán los bonus finales.
     * @param mob Enemigo responsable del drop.
@@ -50,6 +53,7 @@ export class EquipItemDropService {
 
         const quality = this.rngService.pickWeightedResult(qualityChance)
         const quantityBonus = Number(this.rngService.pickWeightedResult(quantityBonusChance))
+        baseItem.slot = this.rollStoneSlots(baseItem.maxSlots, quality)
 
         baseItem.randomImplicitBonus = this.itemService.generateRandomImplicitBonus(
             baseItem.lvReq,
@@ -70,9 +74,25 @@ export class EquipItemDropService {
         )
 
         baseItem.explicitBonus = explicitBonus
-        baseItem.weight = this.bonusService.getTotalBonusWeight(baseItem.explicitBonus)
+        return this.bonusService.updateItemWeightAndRarity(baseItem)
+    }
 
-        return baseItem
+    /** Sortea únicamente cantidades válidas; una configuración incompleta se rechaza. */
+    private rollStoneSlots(maxSlots: number, quality: ItemBonusQuality): number {
+        if (!Number.isSafeInteger(maxSlots) || maxSlots < 0) {
+            throw new Error('maxSlots debe ser un entero no negativo');
+        }
+        if (maxSlots === 0) return 0;
+        const config: Readonly<Record<number, number>> = EQUIP_STONE_SLOTS_CHANCE_CONFIG[quality];
+        const weights: Record<string, number> = {};
+        for (let slot = 0; slot <= maxSlots; slot++) {
+            const weight = config[slot];
+            if (!Number.isFinite(weight) || weight < 0) {
+                throw new Error(`No hay una probabilidad válida de ${slot} slots para la calidad ${quality}`);
+            }
+            weights[String(slot)] = weight;
+        }
+        return Number(this.rngService.pickWeightedResult(weights));
     }
 
     /**

@@ -11,6 +11,7 @@ export const BOTAS_LIST: EquipType[] = [
         img: '/items/Zapatillas_de_cuero.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'botas',
+        maxSlots: 0,
         especial: false,
         price: 300,
         slot: 0
@@ -24,6 +25,7 @@ export const BOTAS_LIST: EquipType[] = [
         img: '/items/Zapatos_Corteza_de_Bambú.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'botas',
+        maxSlots: 0,
         especial: false,
         price: 800,
         slot: 0
@@ -37,6 +39,7 @@ export const BOTAS_LIST: EquipType[] = [
         img: '/items/Zapatos_de_Madera.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'botas',
+        maxSlots: 0,
         especial: false,
         price: 1300,
         slot: 0
@@ -50,6 +53,7 @@ export const BOTAS_LIST: EquipType[] = [
         img: '/items/Zapatos_Adorno_de_Oro.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'botas',
+        maxSlots: 0,
         especial: false,
         price: 1800,
         slot: 0
@@ -63,6 +67,7 @@ export const BOTAS_LIST: EquipType[] = [
         img: '/items/Botas_de_Cuero.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'botas',
+        maxSlots: 0,
         especial: false,
         price: 2300,
         slot: 0
@@ -76,6 +81,7 @@ export const BOTAS_LIST: EquipType[] = [
         img: '/items/Zapatos_Dorados.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'botas',
+        maxSlots: 0,
         especial: false,
         price: 2800,
         slot: 0
@@ -89,6 +95,7 @@ export const BOTAS_LIST: EquipType[] = [
         img: '/items/Botas_de_Bronce.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'botas',
+        maxSlots: 0,
         especial: false,
         price: 3300,
         slot: 0
@@ -102,6 +109,7 @@ export const BOTAS_LIST: EquipType[] = [
         img: '/items/Zapatos_de_Jade.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'botas',
+        maxSlots: 0,
         especial: false,
         price: 3800,
         slot: 0
@@ -115,6 +123,7 @@ export const BOTAS_LIST: EquipType[] = [
         img: '/items/Zapatos_Éxtasis.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'botas',
+        maxSlots: 0,
         especial: false,
         price: 4300,
         slot: 0
@@ -128,6 +137,7 @@ export const BOTAS_LIST: EquipType[] = [
         img: '/items/Botas_de_Nimbo.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'botas',
+        maxSlots: 0,
         especial: false,
         price: 4800,
         slot: 0
@@ -141,6 +151,7 @@ export const BOTAS_LIST: EquipType[] = [
         img: '/items/Zapatos_de_Fénix.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'botas',
+        maxSlots: 0,
         especial: false,
         price: 5300,
         slot: 0
@@ -154,6 +165,7 @@ export const BOTAS_LIST: EquipType[] = [
         img: '/items/Zapatos_Pájaro_Fuego.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'botas',
+        maxSlots: 0,
         especial: false,
         price: 5800,
         slot: 0
@@ -167,6 +179,7 @@ export const BOTAS_LIST: EquipType[] = [
         img: '/items/Zapatos_de_la_Euforia.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'botas',
+        maxSlots: 0,
         especial: false,
         price: 6300,
         slot: 0
@@ -180,6 +193,7 @@ export const BOTAS_LIST: EquipType[] = [
         img: '/items/Botas_de_Gloria.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'botas',
+        maxSlots: 0,
         especial: false,
         price: 6300,
         slot: 0
@@ -193,6 +207,7 @@ export const BOTAS_LIST: EquipType[] = [
         img: '/items/Zapatos_píricos.png',
         size: { rows: 1, cols: 1 },
         sub_type_equip: 'botas',
+        maxSlots: 0,
         especial: false,
         price: 6800,
         slot: 0
