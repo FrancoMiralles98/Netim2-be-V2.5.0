@@ -42,32 +42,47 @@ export class ShopActionsService {
             ...this.getInventoryChanges(character.inventario, inventario) } };
     }
 
-    /** Vende unidades de una instancia existente usando el precio del catálogo de ítems. */
+    /** Valida la selección completa y vende todo junto, devolviendo el mismo saldo final por entrada. */
     sellItem(character: CharacterPersistence, shopId: NpcShopId, request: SellShopItemRequest): ShopActionResult<SellShopItemResponse> {
         this.catalog.validateShop(shopId);
-        const quantity = request.quantity ?? 1;
-        this.validateQuantity(quantity);
-        const stored = character.inventario.find(item => item.id === request.itemId);
-        if (!stored) throw new NotFoundException('El ítem no está en el inventario');
-        if (stored.type === 'utility') {
-            if (!Number.isSafeInteger(stored.cantidad) || stored.cantidad < quantity) {
-                throw new BadRequestException('No tienes la cantidad de ítems solicitada');
-            }
-        } else if (quantity !== 1) throw new BadRequestException('Solo se puede vender una unidad de equipo por instancia');
-
-        const [base] = this.items.getItems({ items: [{ idItem: stored.idItem }] });
-        if (!Number.isSafeInteger(base.price) || base.price < 0) throw new InternalServerErrorException('Precio de venta inválido');
-        const totalPrice = base.price * quantity;
+        if (!Array.isArray(request) || request.length === 0) throw new BadRequestException('La venta debe contener al menos un ítem');
         this.validateYang(character.yang);
-        this.validateYang(totalPrice);
-        const yang = character.yang + totalPrice;
+        const inventoryById = new Map(character.inventario.map(item => [item.id, item]));
+        const selectedIds = new Set<string>();
+        let totalRevenue = 0;
+        const plan = request.map(entry => {
+            if (!entry || typeof entry !== 'object' || typeof entry.itemId !== 'string' || !entry.itemId.trim()) {
+                throw new BadRequestException('Cada venta debe indicar un itemId válido');
+            }
+            if (selectedIds.has(entry.itemId)) throw new BadRequestException('Una instancia no puede repetirse en la selección de venta');
+            selectedIds.add(entry.itemId);
+            const quantity = entry.quantity === undefined ? 1 : entry.quantity;
+            this.validateQuantity(quantity);
+            const stored = inventoryById.get(entry.itemId);
+            if (!stored) throw new NotFoundException('El ítem no está en el inventario');
+            if (stored.type === 'utility') {
+                if (!Number.isSafeInteger(stored.cantidad) || stored.cantidad < quantity) {
+                    throw new BadRequestException('No tienes la cantidad de ítems solicitada');
+                }
+            } else if (quantity !== 1) throw new BadRequestException('Solo se puede vender una unidad de equipo por instancia');
+            const resolved = stored.type === 'equip' ? this.items.getUpdatedEquipmentItem(stored)
+                : this.items.getItems({ items: [{ idItem: stored.idItem }] })[0];
+            if (!Number.isSafeInteger(resolved.price) || resolved.price < 0) throw new InternalServerErrorException('Precio de venta inválido');
+            const totalPrice = resolved.price * quantity;
+            this.validateYang(totalPrice);
+            totalRevenue += totalPrice;
+            this.validateYang(totalRevenue);
+            return { stored, quantity, totalPrice };
+        });
+        const yang = character.yang + totalRevenue;
         this.validateYang(yang);
         const inventory = new Inventory(structuredClone(character.inventario));
-        inventory.removeItemById(stored.id, stored.type === 'utility' ? quantity : undefined);
-        return { changes: { inventario: inventory.getInventory(), yang }, response: {
+        for (const { stored, quantity } of plan) inventory.removeItemById(stored.id, stored.type === 'utility' ? quantity : undefined);
+        const response: SellShopItemResponse = plan.map(({ stored, quantity, totalPrice }) => ({
             shopId, itemId: stored.id, quantity, totalPrice, yang,
             updatedItems: [stored.type === 'utility' ? { id: stored.id, cantidad: stored.cantidad - quantity } : { id: stored.id }],
-        } };
+        }));
+        return { changes: { inventario: inventory.getInventory(), yang }, response };
     }
 
     /** Calcula deltas finales para no duplicar stacks creados o modificados durante un lote. */

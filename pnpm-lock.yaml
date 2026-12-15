@@ -243,8 +243,8 @@ importers:
         specifier: ^1.11.0
         version: 1.11.0(supports-color@8.1.1)
       netim2-shared:
-        specifier: github:FrancoMiralles98/netim2-shared#v0.5.12
-        version: https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/c058444a77eb7bd485a1aaeffe9ddaff0ee0f85f
+        specifier: github:FrancoMiralles98/netim2-shared#v0.5.17
+        version: https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/23859b23ffff55f743f683dcf1df5e295cb68f26
       reflect-metadata:
         specifier: ^0.2.2
         version: 0.2.2
@@ -3136,9 +3136,9 @@ packages:
   neo-async@2.6.2:
     resolution: {integrity: sha512-Yd3UES5mWCSqR+qNT93S3UoYUkqAZ9lLg8a7g9rimsWmYGK8cVToA4/sF3RrshdyV3sAGMXVUmpMYOw+dLpOuw==}
 
-  netim2-shared@https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/c058444a77eb7bd485a1aaeffe9ddaff0ee0f85f:
-    resolution: {gitHosted: true, integrity: sha512-/C7QY4KUSatcC2XWDnZ9znJHI7o3YEYX+MPFQ30C/Pcy2c16NWthfpWNv90FqkX8HksouwLe1M/TkSZ5jX15mw==, tarball: https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/c058444a77eb7bd485a1aaeffe9ddaff0ee0f85f}
-    version: 0.5.12
+  netim2-shared@https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/23859b23ffff55f743f683dcf1df5e295cb68f26:
+    resolution: {gitHosted: true, integrity: sha512-hxkztt/KN0rP9gBMfQ1cpF/5p477xpunutIANDDcKW0tF1pQJIyZTyRM5SwQ+QDVa2F7FtRh8kCJ6kSBkAxXDQ==, tarball: https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/23859b23ffff55f743f683dcf1df5e295cb68f26}
+    version: 0.5.17
 
   node-abort-controller@3.1.1:
     resolution: {integrity: sha512-AGK2yQKIjRuqnc6VkX2Xj5d+QW8xZ87pa1UK6yA6ouUyuxfHuMP6umE5QK7UmTeOAymo+Zx1Fxiuw9rVx8taHQ==}
@@ -7185,7 +7185,7 @@ snapshots:
 
   neo-async@2.6.2: {}
 
-  netim2-shared@https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/c058444a77eb7bd485a1aaeffe9ddaff0ee0f85f: {}
+  netim2-shared@https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/23859b23ffff55f743f683dcf1df5e295cb68f26: {}
 
   node-abort-controller@3.1.1: {}
 

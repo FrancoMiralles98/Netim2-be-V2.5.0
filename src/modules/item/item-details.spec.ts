@@ -9,6 +9,8 @@ import { ItemService } from './item.service';
 import { CAÑA_LIST } from './const/miscs/caña/caña-list.const';
 import { ConfiguredItemBonusCalculatorService } from './services/implicitScaling/configured-item-bonus-calculator.service';
 import { isPiedraItem } from './types/item-type-guard.type';
+import { ItemRewardService } from '../shared/services/item-reward.service';
+import type { RewardOptions } from 'netim2-shared';
 
 describe('Item details', () => {
     let app: INestApplication;
@@ -65,6 +67,19 @@ describe('Item details', () => {
         }
     });
 
+    it('hidrata precio, rareza y mejora desde el equipo real sin conservar precios antiguos ni mutar la entrada', () => {
+        const base = service.getItems({ items: [{ idItem: IdItem.ESPADA }] })[0];
+        if (base.type !== 'equip') throw new Error('Equipo de prueba inválido');
+        const saved = { ...base, id: 'sword', position: { row: 0, col: 0 }, upgradeLv: 3 as const,
+            rarity: 'Ancestral' as const, price: 999999, weight: 999, maxWeight: 999 };
+        const before = structuredClone(saved);
+        expect(service.getUpdatedInventoryItem(saved)).toMatchObject({ price: 174, rarity: 'Comun', weight: 0, maxWeight: 21, upgradeLv: 3 });
+        const hydrated = service.getUpdatedEquipmentItem(saved);
+        expect(hydrated).toMatchObject({ price: 174, rarity: 'Comun', upgradeLv: 3 });
+        expect(service.getUpdatedEquipmentItem(hydrated)).toEqual(hydrated);
+        expect(saved).toEqual(before);
+    });
+
     it('keeps catalog defaults and returns independent copies without mutating the request or catalog', () => {
         const catalog = structuredClone(ITEM_LIST);
         const input = { items: [{ idItem: IdItem.POCION_ROJA_P }, { idItem: IdItem.POCION_ROJA_P }] };
@@ -87,14 +102,18 @@ describe('Item details', () => {
             .toThrow(BadRequestException);
     });
 
-    it('rejects upgrades on non-upgradeable items and quantities on equipment and reserve potions', () => {
+    it('rejects upgrades on non-upgradeable items and quantities on equipment', () => {
         for (const query of [
             { idItem: IdItem.POCION_ROJA_P, upgradeLv: 0 },
             { idItem: IdItem.ESPADA, quantity: 1 },
-            { idItem: IdItem.POCION_ROJA_M, quantity: 1 },
         ] as GetItemsRequest['items']) {
             expect(() => service.getItems({ items: [query] })).toThrow(BadRequestException);
         }
+    });
+
+    it('admite cantidades para la poción roja M, actualmente de tipo normal', () => {
+        expect(service.getItems({ items: [{ idItem: IdItem.POCION_ROJA_M, quantity: 2 }] })[0])
+            .toMatchObject({ potionType: 'normal', cantidad: 2 });
     });
 
     it.each([0, -1, 1.5, Infinity, NaN, 201])('rejects invalid or excessive quantities %s', quantity => {
@@ -120,6 +139,42 @@ describe('Item details', () => {
         for (const body of [{}, { items: [{ idItem: '100' }] }, { items: [{ idItem: IdItem.ESPADA, upgradeLv: 1.5 }] },
             { items: [{ idItem: IdItem.POCION_ROJA_P, quantity: 0 }] }]) {
             await request(app.getHttpServer()).post('/item/details').send(body).expect(400);
+        }
+    });
+
+    it('resuelve RewardOptions en HTTP igual que al entregar equipo, piedras y utilidades', async () => {
+        const queries: { idItem: IdItemList; rewardOptions: RewardOptions }[] = [
+            { idItem: IdItem.ESPADA, rewardOptions: { type: 'equip', superficial: {
+                itemLv: 110, upgradeLv: 3, slot: 2, especial: true, forge: { durability: 2 },
+            }, bonus: { explicitBonus: [] } } },
+            { idItem: IdItem.PIEDRA_DE_IRA, rewardOptions: { type: 'piedra', upgradeLv: 3 } },
+            { idItem: IdItem.POCION_ROJA_P, rewardOptions: { type: 'generic_utility', cantidad: 20 } },
+        ];
+        const catalog = structuredClone(ITEM_LIST);
+        const before = structuredClone(queries);
+        const rewards = app.get(ItemRewardService);
+        const expected = queries.map(query => rewards.apply(
+            service.getCoreItemInfoByIdItem(query.idItem), query.rewardOptions,
+        ));
+        const response = await request(app.getHttpServer()).post('/item/details')
+            .send({ items: queries }).expect(200);
+        expect(response.body.data).toEqual(JSON.parse(JSON.stringify(expected)));
+        expect(response.body.data[0]).toMatchObject({ itemLv: 110, upgradeLv: 3, slot: 2 });
+        expect(response.body.data[2]).toMatchObject({ cantidad: 20 });
+        expect(queries).toEqual(before);
+        expect(ITEM_LIST).toEqual(catalog);
+    });
+
+    it('rechaza opciones incompatibles, inválidas o mezcladas con parámetros anteriores', async () => {
+        for (const query of [
+            { idItem: IdItem.ESPADA, rewardOptions: { type: 'generic_utility', cantidad: 2 } },
+            { idItem: IdItem.ESPADA, rewardOptions: { type: 'equip', superficial: { itemLv: -1 } } },
+            { idItem: IdItem.POCION_ROJA_P, rewardOptions: { type: 'generic_utility', cantidad: 201 } },
+            { idItem: IdItem.ESPADA, upgradeLv: 2, rewardOptions: { type: 'equip' } },
+            { idItem: IdItem.ESPADA, rewardOptions: [] },
+            { idItem: IdItem.ESPADA, rewardOptions: { type: 'invalid' } },
+        ]) {
+            await request(app.getHttpServer()).post('/item/details').send({ items: [query] }).expect(400);
         }
     });
 });

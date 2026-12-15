@@ -6,7 +6,6 @@ export const POCION_LIST: PocionType[] = [
     createPocionItem({
         potionType: 'normal',
         name: 'Poción Roja(P)',
-        img: '/items/Poción_Roja(P).png',
         maxCantidad: 200,
         effect: [{ resource: 'hp', amount: 300 }],
         price: 25,
@@ -28,7 +27,6 @@ export const POCION_LIST: PocionType[] = [
     createPocionItem({
         potionType: 'normal',
         name: 'Poción Roja(M)',
-        img: '/items/Poción_Roja(M).png',
         maxCantidad: 200,
         effect: [{ resource: 'hp', amount: 700 }],
         price: 50,
@@ -50,7 +48,6 @@ export const POCION_LIST: PocionType[] = [
     createPocionItem({
         potionType: 'normal',
         name: 'Poción Roja(G)',
-        img: '/items/Poción_Roja(G).png',
         maxCantidad: 200,
         effect: [{ resource: 'hp', amount: 1500 }],
         price: 100,
@@ -60,7 +57,6 @@ export const POCION_LIST: PocionType[] = [
     createPocionItem({
         potionType: 'normal',
         name: 'Poción Roja(XXL)',
-        img: '/items/Poción_Roja_(XXL).png',
         maxCantidad: 200,
         effect: [{ resource: 'hp', amount: 3500 }],
         price: 200,
@@ -70,12 +66,38 @@ export const POCION_LIST: PocionType[] = [
     createPocionItem({
         potionType: 'normal',
         name: 'Poción Roja (T)',
-        img: '/items/Red_Potion_T.png',
         maxCantidad: 200,
         effect: [{ resource: 'hp', amount: 7000 }],
         price: 350,
         description: '',
         idItem: IdItem.POCION_ROJA_T,
+    }),
+    createPocionItem({
+        potionType: 'normal',
+        name: 'Poción Azul (P)',
+        maxCantidad: 200,
+        effect: [{ resource: 'mana', amount: 100 }],
+        price: 350,
+        description: '',
+        idItem: IdItem.POCION_AZUL_P,
+    }),
+    createPocionItem({
+        potionType: 'normal',
+        name: 'Poción Azul (M)',
+        maxCantidad: 200,
+        effect: [{ resource: 'mana', amount: 300 }],
+        price: 350,
+        description: '',
+        idItem: IdItem.POCION_AZUL_M,
+    }),
+    createPocionItem({
+        potionType: 'normal',
+        name: 'Poción Azul (G)',
+        maxCantidad: 200,
+        effect: [{ resource: 'mana', amount: 700 }],
+        price: 350,
+        description: '',
+        idItem: IdItem.POCION_AZUL_G,
     }),
 
 ]

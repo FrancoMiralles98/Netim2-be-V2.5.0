@@ -1,9 +1,21 @@
-import type { CleanStonesRequest, ExtractStoneRequest, InsertStoneRequest } from 'netim2-shared';
+import type { CleanStonesRequest, ExtractStoneRequest, InsertStoneRequest, RerollStoneSlotsRequest } from 'netim2-shared';
 import { IsMongoId, IsNotEmpty, IsString, Matches, IsUUID } from 'class-validator';
 
 export class OrfebreCharacterParamsDto {
     @IsMongoId()
     characterId!: string;
+}
+
+export class RerollStoneSlotsDto implements RerollStoneSlotsRequest {
+    @IsString()
+    @IsNotEmpty()
+    @Matches(/\S/)
+    equipmentItemId!: string;
+
+    @IsString()
+    @IsNotEmpty()
+    @Matches(/\S/)
+    materialItemId!: string;
 }
 
 export class InsertStoneDto implements InsertStoneRequest {

@@ -4,7 +4,6 @@ export abstract class ItemBase {
   protected readonly idItem: IdItemList;
   protected readonly name: string;
   protected readonly size: Size;
-  protected readonly img: string;
   protected readonly acc: boolean;
 
   protected price: number;
@@ -14,7 +13,6 @@ export abstract class ItemBase {
   protected constructor(props: ItemBaseType) {
     this.idItem = props.idItem;
     this.corrupt = props.corrupt ?? false;
-    this.img = props.img;
     this.leyenda = props.leyenda;
     this.name = props.name;
     this.acc = props.acc

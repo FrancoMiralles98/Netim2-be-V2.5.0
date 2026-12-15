@@ -111,6 +111,23 @@ describe('CharacterService.getCharacterById', () => {
         expect(stats.updateStats).not.toHaveBeenCalled();
     });
 
+    it('devuelve el precio de venta actualizado en inventario y en los tres equipos al obtener el personaje', async () => {
+        const source = character();
+        for (const item of [...source.inventario, ...source.equipo_1, ...source.equipo_2, ...source.equipo_3]) {
+            if (item.type !== 'equip') continue;
+            item.explicitBonus = [];
+            item.upgradeLv = 3;
+            item.price = 999999;
+        }
+        const before = structuredClone(source);
+        repository.getCharacterById.mockResolvedValue(source);
+        const result = await service.getCharacterById(characterId, 'owner');
+        for (const item of [...result.inventario, ...result.equipo_1, ...result.equipo_2, ...result.equipo_3]) {
+            if (item.type === 'equip') expect(item).toMatchObject({ price: 174, rarity: 'Comun', upgradeLv: 3 });
+        }
+        expect(source).toEqual(before);
+    });
+
     it('admite inventarios y conjuntos vacíos sin agregar ítems ni escribir en MongoDB', async () => {
         repository.getCharacterById.mockResolvedValue({ ...character(), inventario: [], equipo_1: [], equipo_2: [], equipo_3: [] });
         const result = await service.getCharacterById(characterId, 'owner');

@@ -2,6 +2,9 @@ import { IdItem } from 'netim2-shared';
 import type { subTypeEquip } from 'netim2-shared';
 import { EQUIP_RULES } from '../../../item/config/items-rule.const';
 
+/** Máximo de explícitos bloqueados por equipo; media/habilidad cuentan juntos como uno. */
+export const MAX_LOCKED_EXPLICIT_BONUSES = 1;
+
 /** Tipos admitidos por las consultas del catálogo del encantador. */
 export const ENCHANT_EQUIPMENT_TYPES = [
     'arma', 'armadura', 'casco', 'brazalete', 'collar', 'pendiente', 'botas', 'escudo',
@@ -19,4 +22,10 @@ export const ENCHANT_CONFIG = {
     fifth: IdItem.BOLA_BENDICION,
     add6_7: IdItem.OBJETO_DE_ASCENDENCIA,
     change6_7: IdItem.OBJETO_MISTICO,
+    /** El cambio de implícitos aleatorios utiliza Esencia Arcana en ambos rangos de nivel. */
+    changeRandomImplicit: { low: IdItem.ESENCIA_ARCANA, high: IdItem.ESENCIA_ARCANA },
+    /** Material para volver a sortear el nivel interno del equipo. */
+    rerollItemLv: IdItem.PINZAS_DEL_TIEMPO,
+    lockBonus: IdItem.PERGAMINO_DE_UNION_V1,
+    unlockBonus: IdItem.PERGAMINO_DE_SEPARACION_V1,
 } as const;

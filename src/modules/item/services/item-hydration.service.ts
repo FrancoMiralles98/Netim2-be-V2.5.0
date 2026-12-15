@@ -100,6 +100,7 @@ export class ItemHydrationService {
             corruptExplicitBonus: savedItem.corruptExplicitBonus,
             corruptImplicitBonus: savedItem.corruptImplicitBonus,
             itemLv: savedItem.itemLv,
+            slot: savedItem.slot,
             piedras: savedItem.piedras,
             upgradeLv: savedItem.upgradeLv,
             weight: savedItem.weight

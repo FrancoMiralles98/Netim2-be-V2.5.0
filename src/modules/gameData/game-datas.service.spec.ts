@@ -7,6 +7,7 @@ import { ItemService } from '../item/item.service';
 import { FORGE_ATTEMPT_MODIFIERS_CONFIG } from '../npc/herrero/config/forge-attempt-modifiers.config';
 import { STONE_CLEANING_REQUIRED_ITEM_ID } from '../npc/orfebre/config/stone-cleaning.config';
 import { STONE_EXTRACTION_REQUIRED_ITEM_ID } from '../npc/orfebre/config/stone-extraction.config';
+import { STONE_SLOTS_REROLL_REQUIRED_ITEM_ID } from '../npc/orfebre/config/stone-slots-reroll.config';
 import { CharacterService } from '../character/character.service';
 import { CharacterMapper } from '../character/mapper/character-mapper';
 import { CHARACTER_SPECIALITYS, MIN_LV_TO_SELECT_SPECIALITY } from '../character/const/character-specialitys.const';
@@ -16,7 +17,8 @@ import { EQUIPMENT_SLOTS_CONFIG } from '../character/config/equip-slot.config';
 import { ALL_SKILLS } from '../skill/const/skills';
 import { ATTRIBUTE_EFFECTS_CONFIG } from './const/attributes-config';
 import { GameDatasService } from './game-datas.service';
-import { ENCHANT_CONFIG } from '../npc/encantador/config/enchant.config';
+import { ENCHANT_CONFIG, ENCHANT_EQUIPMENT_TYPES, MAX_LOCKED_EXPLICIT_BONUSES } from '../npc/encantador/config/enchant.config';
+import { BonusService } from '../bonus/bonus.service';
 import { ITEM_WEIGHT_RARITY_CONFIG } from '../bonus/config/item-weight-rarity.config';
 import { EQUIPMENT_TIER_BONUS_PROBABILITIES } from '../bonus/config/tier-bonus-probabilites.config';
 import { MIN_MULTIPLIER, SCALING_PER_ITEM_LV } from '../bonus/config/item-lv-bonus-scaling.config';
@@ -29,20 +31,37 @@ describe('GameDatasService game config', () => {
     beforeAll(async () => {
         module = await Test.createTestingModule({ imports: [ItemModule] }).compile();
         items = module.get(ItemService);
-        service = new GameDatasService({} as CharacterService, new CharacterMapper(), items);
+        service = new GameDatasService({} as CharacterService, new CharacterMapper(), items, module.get(BonusService));
     });
     afterAll(async () => { await module.close(); });
 
-    it('incluye los consumibles completos de limpieza y extracción con sus eventos', () => {
+    it('incluye el límite de bloqueo y los pesos mínimos de rareza para todos los tipos de equipo', () => {
+        const result = service.getGameConfig('guerrero');
+        expect(result.encantador.max_locked_explicit_bonuses).toBe(MAX_LOCKED_EXPLICIT_BONUSES);
+        expect(Object.keys(result.encantador.max_rarity_by_equip_type).sort()).toEqual([...ENCHANT_EQUIPMENT_TYPES].sort());
+        const bonuses = module.get(BonusService);
+        for (const type of ENCHANT_EQUIPMENT_TYPES) {
+            expect(result.encantador.max_rarity_by_equip_type[type]).toEqual(bonuses.getMinimumRarityWeights(type));
+        }
+        result.encantador.max_rarity_by_equip_type.arma.Ancestral = -1;
+        expect(service.getGameConfig('guerrero').encantador.max_rarity_by_equip_type.arma.Ancestral).toBeGreaterThan(0);
+    });
+
+    it('incluye los consumibles completos de limpieza, extracción y reroll de slots con sus eventos', () => {
         const result = service.getGameConfig('guerrero');
         const cleaning = items.getItems({ items: [{ idItem: STONE_CLEANING_REQUIRED_ITEM_ID }] })[0];
         const extraction = items.getItems({ items: [{ idItem: STONE_EXTRACTION_REQUIRED_ITEM_ID }] })[0];
+        const reroll = items.getItems({ items: [{ idItem: STONE_SLOTS_REROLL_REQUIRED_ITEM_ID }] })[0];
         expect(result.orfebre.actions).toEqual([
             { event: 'broken_stones_cleaned', item: cleaning },
             { event: 'stone_extracted', item: extraction },
+            { event: 'stone_slots_rerolled', item: reroll },
         ]);
         result.orfebre.actions[0].item.name = 'Modificado';
         expect(service.getGameConfig('guerrero').orfebre.actions[0].item).toEqual(cleaning);
+        expect(reroll.idItem).toBe(10029);
+        result.orfebre.actions[2].item.name = 'Modificado';
+        expect(service.getGameConfig('guerrero').orfebre.actions[2].item).toEqual(reroll);
     });
 
     it('devuelve cada consumible de herrería completo con la configuración usada por el servidor', () => {
@@ -58,7 +77,7 @@ describe('GameDatasService game config', () => {
         expect(service.getGameConfig('guerrero').herrero.modifiers[0].item.name).not.toBe('Modificado');
     });
 
-    it('publica las reglas y materiales completos del encantador con la estructura de 0.5.10', () => {
+    it('publica las reglas y materiales completos del encantador con la estructura de 0.5.15', () => {
         const result = service.getGameConfig('guerrero');
         const resolve = (idItem: IdItemList) => items.getItems({ items: [{ idItem }] })[0];
         const expected = {
@@ -70,12 +89,21 @@ describe('GameDatasService game config', () => {
             fifth: resolve(IdItem.BOLA_BENDICION),
             add6_7: resolve(IdItem.OBJETO_DE_ASCENDENCIA),
             change6_7: resolve(IdItem.OBJETO_MISTICO),
+            changeRandomImplicit: { low: resolve(IdItem.ESENCIA_ARCANA), high: resolve(IdItem.ESENCIA_ARCANA) },
+            rerollItemLv: resolve(IdItem.PINZAS_DEL_TIEMPO),
+            lockBonus: resolve(IdItem.PERGAMINO_DE_UNION_V1),
+            unlockBonus: resolve(IdItem.PERGAMINO_DE_SEPARACION_V1),
         };
         expect(result.encantador.actions).toEqual(expected);
         expect(result.encantador).not.toHaveProperty('additionSuccessChance');
         result.encantador.actions.add.low.name = 'Modificado';
         result.encantador.actions.change.high.name = 'Modificado';
         result.encantador.actions.fifth.name = 'Modificado';
+        result.encantador.actions.changeRandomImplicit.low.name = 'Modificado';
+        result.encantador.actions.changeRandomImplicit.high.name = 'Modificado';
+        result.encantador.actions.rerollItemLv.name = 'Modificado';
+        result.encantador.actions.lockBonus.name = 'Modificado';
+        result.encantador.actions.unlockBonus.name = 'Modificado';
         result.encantador.actions.additionSuccessChance = -1;
         result.encantador.actions.lowLevelMax = -1;
         expect(service.getGameConfig('guerrero').encantador.actions).toEqual(expected);

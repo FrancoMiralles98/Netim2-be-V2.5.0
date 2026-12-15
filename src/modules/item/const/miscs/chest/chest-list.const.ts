@@ -7,7 +7,6 @@ export const CHEST_LIST: ChestType[] = [
         idItem: IdItem.CAJA_DE_HABILIDADES_DE_GUERRERO,
         name: 'Caja de Habilidades de Guerrero',
         description: 'Una caja que en su interior puede tener las lecturas para el aprendizaje de una habilidad.',
-        img: '/itemsUtility/hab/Caja_Guerrero.png',
         maxCantidad: 20,
         price: 1000,
         rewardConfig: 'pick',
@@ -15,15 +14,23 @@ export const CHEST_LIST: ChestType[] = [
         rewards: [
             {
                 type_reward: 'item',
-                idItem: IdItem.PIEDRA_DE_IRA,
+                idItem: IdItem.ESPADA,
                 rewardOptions: {
-                    type: 'piedra', upgradeLv: 3
+                    type: 'equip',
+                    superficial: {
+                        itemLv: 100
+                    }
                 },
                 weight: 1
             },
             {
                 type_reward: 'item',
-                idItem: IdItem.PIEDRA_CONTRA_CHAMANES,
+                idItem: IdItem.PERGAMINO_DE_UNION_V1,
+                weight: 1,
+            },
+            {
+                type_reward: 'item',
+                idItem: IdItem.PERGAMINO_DE_SEPARACION_V1,
                 weight: 1,
             },
             {
@@ -51,7 +58,6 @@ export const CHEST_LIST: ChestType[] = [
         idItem: IdItem.CAJA_DE_HABILIDADES_DE_SURA,
         name: 'Caja de Habilidades de Sura',
         description: 'Una caja que en su interior puede tener las lecturas para el aprendizaje de una habilidad.',
-        img: '/items/Caja_Sura.png',
         maxCantidad: 20,
         price: 1000,
         rewardConfig: 'all',
@@ -70,7 +76,6 @@ export const CHEST_LIST: ChestType[] = [
         idItem: IdItem.CAJA_DE_HABILIDADES_DE_NINJA,
         name: 'Caja de Habilidades de Ninja',
         description: 'Una caja que en su interior puede tener las lecturas para el aprendizaje de una habilidad.',
-        img: '/itemsUtility/hab/Caja_Ninja.png',
         maxCantidad: 20,
         price: 1000,
         rewardConfig: 'random',
@@ -81,7 +86,6 @@ export const CHEST_LIST: ChestType[] = [
         idItem: IdItem.CAJA_DE_HABILIDADES_DE_CHAMAN,
         name: 'Caja de Habilidades de Chaman',
         description: 'Una caja que en su interior puede tener las lecturas para el aprendizaje de una habilidad.',
-        img: '/itemsUtility/hab/Caja_Chaman.png',
         maxCantidad: 20,
         price: 1000,
         rewardConfig: 'random',
@@ -92,7 +96,6 @@ export const CHEST_LIST: ChestType[] = [
         idItem: IdItem.ALMEJA,
         name: 'Caja de Habilidades de Chaman',
         description: 'Crustáceos con una cáscara bonita. Puede tener una perla en su interior..',
-        img: '/itemsUtility/Almeja.png',
         maxCantidad: 20,
         price: 500,
         rewardConfig: 'random',
@@ -103,7 +106,6 @@ export const CHEST_LIST: ChestType[] = [
         idItem: IdItem.FRAGMENTO_SUPERFICIAL_NETIM,
         name: 'Fragmento Superficial Netim',
         description: 'Un fragmento superficial de una piedra Netim, aún conserva algo de su energia.',
-        img: '/itemsUtility/fragmento_superficial.png',
         maxCantidad: 20,
         price: 500,
         rewardConfig: 'random',
@@ -114,7 +116,6 @@ export const CHEST_LIST: ChestType[] = [
         idItem: IdItem.FRAGMENTO_NUCLEAR_NETIM,
         name: 'Fragmento Nuclear Netim',
         description: 'Un fragmento del nucleo de una piedra Netim, emana mucha energia en su interior.',
-        img: '/itemsUtility/fragmento_nuclear.png',
         maxCantidad: 20,
         price: 500,
         rewardConfig: 'random',
@@ -125,7 +126,6 @@ export const CHEST_LIST: ChestType[] = [
         idItem: IdItem.TESORO_DE_AVENTURINA,
         name: 'Tesoro de Aventurina',
         description: 'En su interior se guarda un preciado item.',
-        img: '/itemsUtility/Tesoro_de_aventurina.png',
         maxCantidad: 20,
         price: 500,
         rewardConfig: 'random',
@@ -136,7 +136,6 @@ export const CHEST_LIST: ChestType[] = [
         idItem: IdItem.TESORO_DE_AUREOLINA,
         name: 'Tesoro de Aventurina',
         description: 'En su interior se guarda un preciado item.',
-        img: '/itemsUtility/Tesoro_de_aureolina.png',
         maxCantidad: 20,
         price: 500,
         rewardConfig: 'random',
@@ -147,7 +146,6 @@ export const CHEST_LIST: ChestType[] = [
         idItem: IdItem.TESORO_ESTRELLADO,
         name: 'Tesoro Estrellado',
         description: 'En su interior se guarda un preciado item.',
-        img: '/itemsUtility/Tesoro_estrellado.png',
         maxCantidad: 20,
         price: 500,
         rewardConfig: 'random',

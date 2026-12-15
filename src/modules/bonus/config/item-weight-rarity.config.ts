@@ -7,9 +7,10 @@ import type { ItemWeightRarityConfig } from 'netim2-shared';
  * Peso no positivo es Comun; cualquier porcentaje positivo menor que 25 es Magico.
  * Cada tramo termina donde empieza el siguiente; Ancestral no tiene techo.
  *
- * El máximo considera tipo de equipo, itemLv, exclusiones de implícitos y cinco
- * bonus explícitos. Alcanzar Ancestral no exige el mismo peso absoluto en todos
- * los equipos. El porcentaje no representa una probabilidad de obtención.
+ * El máximo de rareza es la referencia del tipo de equipo a ItemLv 100, sin
+ * exclusiones por implícitos y con cinco bonus explícitos. El ItemLv real sigue
+ * afectando los valores y el peso obtenido, pero no mueve los umbrales de rareza.
+ * El porcentaje no representa una probabilidad de obtención.
  */
 export const ITEM_WEIGHT_RARITY_CONFIG = {
     Comun: { minPercentage: 0 },

@@ -18,7 +18,7 @@ export const NINJA_SKILLS_SCALING: StructureSkillScaling = {
                             },
                             contributions: [{
                                 operation: 'flat', coefficient: 1.5,
-                                source: { type: 'stat', path: 'general.ap.min' },
+                                source: { type: 'stat', path: 'general.ad.min' },
                             }],
                         },
                         max: {
@@ -28,13 +28,31 @@ export const NINJA_SKILLS_SCALING: StructureSkillScaling = {
                             },
                             contributions: [{
                                 operation: 'flat', coefficient: 3,
-                                source: { type: 'stat', path: 'general.ap.max' },
+                                source: { type: 'stat', path: 'general.ad.max' },
                             }],
                         },
                     },
                 },
-                damageType: 'ap',
+                damageType: 'ad',
                 tags: [],
+            },
+            damageModifiers: {
+                type: 'chance_multiplier',
+                multiplier: {
+                    progression: { type: 'constant', value: 1.45 }
+                },
+                chance: {
+                    progression: {
+                        type: 'per_level',
+                        base: 30,
+                        perLevel: {
+                            N: 0.5,
+                            M: 1,
+                            G: 1.5
+                        },
+                        perfectBonus: 7
+                    }
+                }
             },
             cd: { onActivate: { progression: { type: 'constant', value: 20 } } },
             mana: {
@@ -60,7 +78,7 @@ export const NINJA_SKILLS_SCALING: StructureSkillScaling = {
                             },
                             contributions: [{
                                 operation: 'flat', coefficient: 1.5,
-                                source: { type: 'stat', path: 'general.ap.min' },
+                                source: { type: 'stat', path: 'general.ad.min' },
                             }],
                         },
                         max: {
@@ -70,14 +88,29 @@ export const NINJA_SKILLS_SCALING: StructureSkillScaling = {
                             },
                             contributions: [{
                                 operation: 'flat', coefficient: 3,
-                                source: { type: 'stat', path: 'general.ap.max' },
+                                source: { type: 'stat', path: 'general.ad.max' },
                             }],
                         },
                     },
                 },
-                damageType: 'ap',
+                damageType: 'ad',
                 tags: [],
             },
+            statusEffects: [{
+                effectId: 'veneno',
+                chance: {
+                    progression: {
+                        type: 'per_level',
+                        base: 3,
+                        perLevel: {
+                            N: 0.5,
+                            M: 1,
+                            G: 1.5
+                        },
+                        perfectBonus: 10
+                    },
+                }
+            }],
             cd: { onActivate: { progression: { type: 'constant', value: 20 } } },
             mana: {
                 type: 'instant',
@@ -120,6 +153,21 @@ export const NINJA_SKILLS_SCALING: StructureSkillScaling = {
                 damageType: 'ap',
                 tags: [],
             },
+            statusEffects: [{
+                effectId: 'veneno',
+                chance: {
+                    progression: {
+                        type: 'per_level',
+                        base: 70,
+                        perLevel: {
+                            N: 1,
+                            M: 1.5,
+                            G: 2
+                        },
+                        perfectBonus: 10
+                    },
+                }
+            }],
             cd: { onActivate: { progression: { type: 'constant', value: 20 } } },
             mana: {
                 type: 'instant',
@@ -142,24 +190,38 @@ export const NINJA_SKILLS_SCALING: StructureSkillScaling = {
                                 type: 'per_level', base: 10,
                                 perLevel: { N: 1, M: 2, G: 3 }, perfectBonus: 500,
                             },
-                            contributions: [{
-                                operation: 'flat', coefficient: 1.5,
-                                source: { type: 'stat', path: 'general.ap.min' },
-                            }],
+                            contributions: [
+                                {
+                                    operation: 'flat', coefficient: 1.5,
+                                    source: { type: 'stat', path: 'general.ad.min' },
+                                },
+                                {
+                                    operation: 'flat', coefficient: 10,
+                                    source: { type: 'stat', path: 'general.va' },
+                                }
+                            ],
+
                         },
                         max: {
                             progression: {
                                 type: 'per_level', base: 20,
                                 perLevel: { N: 1, M: 2, G: 3 }, perfectBonus: 500,
                             },
-                            contributions: [{
-                                operation: 'flat', coefficient: 3,
-                                source: { type: 'stat', path: 'general.ap.max' },
-                            }],
+                            contributions: [
+                                {
+                                    operation: 'flat', coefficient: 3,
+                                    source: { type: 'stat', path: 'general.ad.max' },
+                                },
+                                {
+                                    operation: 'flat', coefficient: 10,
+                                    source: { type: 'stat', path: 'general.va' },
+                                }
+                            ],
+
                         },
                     },
                 },
-                damageType: 'ap',
+                damageType: 'ad',
                 tags: [],
             },
             cd: { onActivate: { progression: { type: 'constant', value: 20 } } },
@@ -234,7 +296,7 @@ export const NINJA_SKILLS_SCALING: StructureSkillScaling = {
                             },
                             contributions: [{
                                 operation: 'flat', coefficient: 1.5,
-                                source: { type: 'stat', path: 'general.ap.min' },
+                                source: { type: 'stat', path: 'general.ad.min' },
                             }],
                         },
                         max: {
@@ -244,12 +306,12 @@ export const NINJA_SKILLS_SCALING: StructureSkillScaling = {
                             },
                             contributions: [{
                                 operation: 'flat', coefficient: 3,
-                                source: { type: 'stat', path: 'general.ap.max' },
+                                source: { type: 'stat', path: 'general.ad.max' },
                             }],
                         },
                     },
                 },
-                damageType: 'ap',
+                damageType: 'ad',
                 tags: [],
             },
             cd: { onActivate: { progression: { type: 'constant', value: 20 } } },
@@ -276,7 +338,7 @@ export const NINJA_SKILLS_SCALING: StructureSkillScaling = {
                             },
                             contributions: [{
                                 operation: 'flat', coefficient: 1.5,
-                                source: { type: 'stat', path: 'general.ap.min' },
+                                source: { type: 'stat', path: 'general.ad.min' },
                             }],
                         },
                         max: {
@@ -286,14 +348,29 @@ export const NINJA_SKILLS_SCALING: StructureSkillScaling = {
                             },
                             contributions: [{
                                 operation: 'flat', coefficient: 3,
-                                source: { type: 'stat', path: 'general.ap.max' },
+                                source: { type: 'stat', path: 'general.ad.max' },
                             }],
                         },
                     },
                 },
-                damageType: 'ap',
+                damageType: 'ad',
                 tags: [],
             },
+            statusEffects: [{
+                effectId: 'incendio',
+                chance: {
+                    progression: {
+                        type: 'per_level',
+                        base: 50,
+                        perLevel: {
+                            N: 0.5,
+                            M: 1,
+                            G: 1.5
+                        },
+                        perfectBonus: 15
+                    },
+                }
+            }],
             cd: { onActivate: { progression: { type: 'constant', value: 20 } } },
             mana: {
                 type: 'instant',
@@ -318,7 +395,7 @@ export const NINJA_SKILLS_SCALING: StructureSkillScaling = {
                             },
                             contributions: [{
                                 operation: 'flat', coefficient: 1.5,
-                                source: { type: 'stat', path: 'general.ap.min' },
+                                source: { type: 'stat', path: 'general.ad.min' },
                             }],
                         },
                         max: {
@@ -328,14 +405,29 @@ export const NINJA_SKILLS_SCALING: StructureSkillScaling = {
                             },
                             contributions: [{
                                 operation: 'flat', coefficient: 3,
-                                source: { type: 'stat', path: 'general.ap.max' },
+                                source: { type: 'stat', path: 'general.ad.max' },
                             }],
                         },
                     },
                 },
-                damageType: 'ap',
+                damageType: 'ad',
                 tags: [],
             },
+            statusEffects: [{
+                effectId: 'veneno',
+                chance: {
+                    progression: {
+                        type: 'per_level',
+                        base: 50,
+                        perLevel: {
+                            N: 0.5,
+                            M: 1,
+                            G: 1.5
+                        },
+                        perfectBonus: 15
+                    },
+                }
+            }],
             cd: { onActivate: { progression: { type: 'constant', value: 20 } } },
             mana: {
                 type: 'instant',
@@ -360,7 +452,7 @@ export const NINJA_SKILLS_SCALING: StructureSkillScaling = {
                             },
                             contributions: [{
                                 operation: 'flat', coefficient: 1.5,
-                                source: { type: 'stat', path: 'general.ap.min' },
+                                source: { type: 'stat', path: 'general.ad.min' },
                             }],
                         },
                         max: {
@@ -370,12 +462,12 @@ export const NINJA_SKILLS_SCALING: StructureSkillScaling = {
                             },
                             contributions: [{
                                 operation: 'flat', coefficient: 3,
-                                source: { type: 'stat', path: 'general.ap.max' },
+                                source: { type: 'stat', path: 'general.ad.max' },
                             }],
                         },
                     },
                 },
-                damageType: 'ap',
+                damageType: 'ad',
                 tags: [],
             },
             cd: { onActivate: { progression: { type: 'constant', value: 20 } } },
@@ -411,7 +503,24 @@ export const NINJA_SKILLS_SCALING: StructureSkillScaling = {
                 },
             },
             tags: [],
-            statsModifiers: [],
+            statsModifiers: [
+                {
+                    target: 'general.vm',
+                    operation: 'flat',
+                    value: {
+                        progression: {
+                            type: 'per_level',
+                            base: 10,
+                            perLevel: {
+                                N: 1,
+                                M: 2,
+                                G: 3
+                            },
+                            perfectBonus: 20
+                        }
+                    }
+                }
+            ]
         },
     },
 

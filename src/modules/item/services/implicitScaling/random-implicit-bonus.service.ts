@@ -26,6 +26,7 @@ export class RandomImplicitBonusService {
      *
      * @param lvReq Nivel requerido del ítem.
      * @param upgradeLv Nivel de mejora actual del ítem.
+     * @param excludedRefs Referencias que no pueden participar en la selección, por ejemplo al cambiarlas.
      *
      * @returns Lista de bonus implícitos aleatorios con sus valores finales calculados.
      *
@@ -33,14 +34,15 @@ export class RandomImplicitBonusService {
     generateRandomImplicitBonus(
         lvReq: number,
         upgradeLv: UpgradeLv,
-        sub_type_equip: subTypeEquip
+        sub_type_equip: subTypeEquip,
+        excludedRefs: readonly BonusRefKeys[] = [],
     ): BonusInItem[] {
         if (sub_type_equip !== 'arma') {
             return []
         }
 
         const tier = this.getTierByLvReq(lvReq)
-        const selectedBonusRefs: BonusRefKeys[] = this.getRandomBonusRefsByTier(tier)
+        const selectedBonusRefs: BonusRefKeys[] = this.getRandomBonusRefsByTier(tier, excludedRefs)
 
         const randomBonusList = selectedBonusRefs.map(bonusRef =>
             this.bonusSharedService.transformToBonusInItem(bonusRef, 0, 'random')
@@ -133,7 +135,7 @@ export class RandomImplicitBonusService {
     * @returns Lista de referencias de bonus aleatorias y únicas.
     *
     */
-    private getRandomBonusRefsByTier(tier: ImplicitBonusTierType): BonusRefKeys[] {
+    private getRandomBonusRefsByTier(tier: ImplicitBonusTierType, excludedRefs: readonly BonusRefKeys[] = []): BonusRefKeys[] {
         const quantityConfig = RANDOM_IMPLICIT_BONUS_CONFIG.quantityByTier.find(
             config => config.tier === tier
         )
@@ -142,9 +144,10 @@ export class RandomImplicitBonusService {
             throw new Error(`No existe cantidad configurada para el tier ${tier}`)
         }
 
-        const possibleBonusRefs = RANDOM_IMPLICIT_BONUS_CONFIG.possibleBonus.map(
+        const excluded = new Set(excludedRefs)
+        const possibleBonusRefs = [...new Set(RANDOM_IMPLICIT_BONUS_CONFIG.possibleBonus.map(
             bonus => bonus.bonusRef
-        )
+        ))].filter(ref => !excluded.has(ref))
 
         if (quantityConfig.quantity > possibleBonusRefs.length) {
             throw new Error(

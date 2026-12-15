@@ -9,5 +9,4 @@ size: {cols: 1,rows: 1},
 type: 'utility',
 corrupt: false,
 cantidad: 1,
-img: '',
 } satisfies Partial<CeboType>

@@ -30,7 +30,7 @@ export class ShopOrchestratorService {
         return this.execute(characterId, accountId, character => this.actions.buyItem(character, shopId, request));
     }
 
-    /** Vende una instancia del inventario del personaje autenticado. */
+    /** Vende la selección del personaje autenticado como una única operación. */
     sellItem(characterId: string, accountId: string, shopId: NpcShopId, request: SellShopItemRequest): Promise<SellShopItemResponse> {
         return this.execute(characterId, accountId, character => this.actions.sellItem(character, shopId, request));
     }

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { CleanStonesRequest, CleanStonesResponse, ExtractStoneRequest, ExtractStoneResponse, CharacterPersistence, PiedrasInItem, UpgradeLv, InsertStoneRequest, InventoryItem, IdItemList } from 'netim2-shared';
+import type { CleanStonesRequest, CleanStonesResponse, ExtractStoneRequest, ExtractStoneResponse, CharacterPersistence, PiedrasInItem, UpgradeLv, InsertStoneRequest, InventoryItem, IdItemList, RerollStoneSlotsRequest, RerollStoneSlotsResponse } from 'netim2-shared';
 import { BadRequestException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { IdItem } from 'netim2-shared';
 import { Inventory } from '../../../inventory/entities/inventory.entity';
@@ -10,12 +10,52 @@ import { RngService } from '../../../shared/services/rng.service';
 import { STONE_INSERTION_SUCCESS_CHANCE } from '../config/stone-insertion.config';
 import { STONE_EXTRACTION_REQUIRED_ITEM_ID } from '../config/stone-extraction.config';
 import { STONE_CLEANING_REQUIRED_ITEM_ID } from '../config/stone-cleaning.config';
+import { STONE_SLOTS_REROLL_REQUIRED_ITEM_ID, STONE_SLOTS_REROLL_WEIGHTS } from '../config/stone-slots-reroll.config';
 import type { OrfebreActionResult } from '../types/orfebre-action-result.type';
 
 /** Ejecuta las acciones del orfebre sobre copias, sin guardar cambios en MongoDB. */
 @Injectable()
 export class OrfebreActionsService {
     constructor(private readonly items: ItemService, private readonly rng: RngService) {}
+
+    /** Sortea los slots sin piedras engarzadas y consume una unidad del material seleccionado. */
+    rerollStoneSlots(character: CharacterPersistence, request: RerollStoneSlotsRequest): OrfebreActionResult<RerollStoneSlotsResponse> {
+        const equipment = this.getEquipment(character, request.equipmentItemId);
+        if (equipment.piedras.length > 0) throw new BadRequestException('Debes quitar todas las piedras antes de cambiar los slots');
+        if (!Number.isSafeInteger(equipment.maxSlots) || equipment.maxSlots <= 0) {
+            throw new BadRequestException('El equipo no admite slots de piedras');
+        }
+        if (!Number.isSafeInteger(equipment.slot) || equipment.slot < 0 || equipment.slot > equipment.maxSlots) {
+            throw new BadRequestException('Los slots actuales del equipo no son válidos');
+        }
+        const consumable = character.inventario.find(item => item.id === request.materialItemId);
+        if (!consumable || consumable.idItem !== STONE_SLOTS_REROLL_REQUIRED_ITEM_ID || consumable.type !== 'utility'
+            || !Number.isSafeInteger(consumable.cantidad) || consumable.cantidad <= 0) {
+            throw new BadRequestException('El material seleccionado para cambiar los slots no es válido o no está disponible');
+        }
+        const previousSlots = equipment.slot;
+        equipment.slot = this.rollStoneSlots(equipment.maxSlots);
+        const inventory = new Inventory(structuredClone(character.inventario));
+        inventory.removeItemById(consumable.id, 1);
+        const inventario = inventory.getInventory().map(item => item.id === equipment.id ? equipment : item);
+        return { changes: { inventario }, response: {
+            item: equipment,
+            updatedItems: [this.getConsumptionChange(inventario, consumable.id)],
+            event: { type: 'stone_slots_rerolled', equipmentItemId: equipment.id, previousSlots, slots: equipment.slot },
+        } };
+    }
+
+    /** Excluye resultados incompatibles antes del sorteo, sin recortar los valores obtenidos. */
+    private rollStoneSlots(maxSlots: number): number {
+        const weights: Record<string, number> = {};
+        for (const [slots, weight] of Object.entries(STONE_SLOTS_REROLL_WEIGHTS)) {
+            if (!Number.isSafeInteger(weight) || weight < 0) throw new InternalServerErrorException('Peso de reroll de slots inválido');
+            if (Number(slots) <= maxSlots) weights[slots] = weight;
+        }
+        const total = Object.values(weights).reduce((sum, weight) => sum + weight, 0);
+        if (!Number.isSafeInteger(total) || total <= 0) throw new InternalServerErrorException('No hay pesos válidos para sortear slots');
+        return Number(this.rng.pickWeightedResult(weights));
+    }
 
     /** Limpia exclusivamente la piedra rota seleccionada por UUID. */
     cleanStones(character: CharacterPersistence, request: CleanStonesRequest): OrfebreActionResult<CleanStonesResponse> {

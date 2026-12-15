@@ -1,4 +1,4 @@
-import type { CleanStonesRequest, CleanStonesResponse, ExtractStoneRequest, ExtractStoneResponse, CharacterPersistence, InsertStoneRequest, InsertStoneResponse } from 'netim2-shared';
+import type { CleanStonesRequest, CleanStonesResponse, ExtractStoneRequest, ExtractStoneResponse, CharacterPersistence, InsertStoneRequest, InsertStoneResponse, RerollStoneSlotsRequest, RerollStoneSlotsResponse } from 'netim2-shared';
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/mongoose';
 import { Connection } from 'mongoose';
@@ -16,6 +16,11 @@ export class OrfebreOrchestratorService {
         private readonly mapper: CharacterMapper,
         @InjectConnection() private readonly connection: Connection,
     ) {}
+
+    /** Autoriza y guarda los nuevos slots junto con el consumo del material. */
+    rerollStoneSlots(characterId: string, accountId: string, request: RerollStoneSlotsRequest): Promise<RerollStoneSlotsResponse> {
+        return this.execute(characterId, accountId, character => this.actions.rerollStoneSlots(character, request));
+    }
 
     /** Inserta para el personaje de la cuenta autenticada y persiste todo en una transacción. */
     insertStone(characterId: string, accountId: string, request: InsertStoneRequest): Promise<InsertStoneResponse> {

@@ -1,6 +1,6 @@
 import { IsIn, IsInt, IsMongoId, IsNotEmpty, IsOptional, IsString, Matches, Max, Min } from 'class-validator';
 import { NPC_SHOP_IDS } from 'netim2-shared/dist/npc/shop.types';
-import type { BuyShopItemRequest, GetShopItemsRequest, IdItemList, NpcShopId, SellShopItemRequest, UpgradeLv } from 'netim2-shared';
+import type { BuyShopItemRequest, GetShopItemsRequest, IdItemList, NpcShopId, SellShopItemRequestEntry, UpgradeLv } from 'netim2-shared';
 
 export class ShopParamsDto implements GetShopItemsRequest {
     @IsIn(NPC_SHOP_IDS)
@@ -31,7 +31,7 @@ export class BuyShopItemDto implements BuyShopItemRequest {
     upgradeLv?: UpgradeLv;
 }
 
-export class SellShopItemDto implements SellShopItemRequest {
+export class SellShopItemDto implements SellShopItemRequestEntry {
     @IsString()
     @IsNotEmpty()
     @Matches(/\S/)

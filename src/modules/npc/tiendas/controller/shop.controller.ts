@@ -4,6 +4,7 @@ import type { AuthRequest } from '../../../auth/types/request/auth-request.type'
 import { ShopOrchestratorService } from '../servicios/shop-orchestrator.service';
 import { BuyShopItemDto, SellShopItemDto, ShopCharacterParamsDto, ShopParamsDto } from '../types/shop.dto';
 import type { BuyShopItemResponse, GetShopItemsResponse, SellShopItemResponse } from 'netim2-shared';
+import { SellShopItemsPipe } from '../types/sell-shop-items.pipe';
 
 /** Expone los catálogos y operaciones de las cinco tiendas de NPC. */
 @Controller('npc/shops')
@@ -26,7 +27,7 @@ export class ShopController {
     @Post(':shopId/characters/:characterId/sell')
     @HttpCode(HttpStatus.OK)
     async sellItem(@Req() request: AuthRequest, @Param() params: ShopCharacterParamsDto,
-        @Body() body: SellShopItemDto): Promise<{ data: SellShopItemResponse }> {
+        @Body(new SellShopItemsPipe()) body: SellShopItemDto[]): Promise<{ data: SellShopItemResponse }> {
         return { data: await this.shops.sellItem(params.characterId, request.user.accountId, params.shopId, body) };
     }
 }
