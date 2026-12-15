@@ -17,6 +17,7 @@ import { OrfebreActionsService } from './orfebre-actions.service';
 import { OrfebreOrchestratorService } from './orfebre-orchestrator.service';
 import { STONE_EXTRACTION_REQUIRED_ITEM_ID } from '../config/stone-extraction.config';
 import { STONE_CLEANING_REQUIRED_ITEM_ID } from '../config/stone-cleaning.config';
+import { STONE_SLOTS_REROLL_REQUIRED_ITEM_ID } from '../config/stone-slots-reroll.config';
 
 describe('Orfebre: piedras identificadas por UUID', () => {
     let module: TestingModule;
@@ -24,7 +25,7 @@ describe('Orfebre: piedras identificadas por UUID', () => {
     let items: ItemService;
     let actions: OrfebreActionsService;
     let orfebre: OrfebreOrchestratorService;
-    const rng = { randomNumberInRange: jest.fn() };
+    const rng = { randomNumberInRange: jest.fn(), pickWeightedResult: RngService.prototype.pickWeightedResult };
     const repository = { getCharacterById: jest.fn(), updateCharacterById: jest.fn() };
     const session = { withTransaction: jest.fn(async callback => callback()), endSession: jest.fn() };
     const connection = { startSession: jest.fn(async () => session) };
@@ -54,6 +55,7 @@ describe('Orfebre: piedras identificadas por UUID', () => {
         repository.updateCharacterById.mockResolvedValue({});
     });
     afterAll(async () => { await app.close(); });
+    afterEach(() => jest.restoreAllMocks());
 
     const stoneId = '11111111-1111-4111-8111-111111111111';
     const otherId = '22222222-2222-4222-8222-222222222222';
@@ -80,7 +82,7 @@ describe('Orfebre: piedras identificadas por UUID', () => {
             || extraction.type !== 'utility' || cleaning.type !== 'utility') throw new Error('Fixtures inválidos');
         source.corruptExplicitBonus = structuredClone(source.implicitBonus);
         return { ...structuredClone(GENERAL_CHARACTER), inventario: [
-            { ...equipment, id: 'equipment', position: { row: 0, col: 0 }, piedras: stones },
+            { ...equipment, id: 'equipment', position: { row: 0, col: 0 }, slot: equipment.maxSlots, piedras: stones },
             { ...source, id: 'stone', position: { row: 0, col: 2 } },
             { ...extraction, id: 'extract-tool', cantidad: 2, position: { row: 0, col: 3 } },
             { ...cleaning, id: 'clean-tool', cantidad: 2, position: { row: 0, col: 4 } },
@@ -89,6 +91,93 @@ describe('Orfebre: piedras identificadas por UUID', () => {
 
     const extractionRequest = { equipmentItemId: 'equipment', stoneId };
     const cleaningRequest = { equipmentItemId: 'equipment', stoneId };
+
+    const rerollRequest = { equipmentItemId: 'equipment', materialItemId: 'reroll-tool' };
+    function rerollCharacter(quantity = 2): CharacterPersistence {
+        const input = character();
+        const material = items.getItems({ items: [{ idItem: STONE_SLOTS_REROLL_REQUIRED_ITEM_ID }] })[0];
+        if (material.type !== 'utility') throw new Error('Consumible de prueba inválido');
+        input.inventario.push({ ...material, id: 'reroll-tool', cantidad: quantity, position: { row: 0, col: 5 } });
+        return input;
+    }
+
+    it.each([[1, 0], [11, 1], [56, 2], [86, 3]])('el reroll usa los pesos para la tirada %i y obtiene %i slots', (roll, slots) => {
+        const input = rerollCharacter();
+        const before = structuredClone(input);
+        rng.randomNumberInRange.mockReturnValue(roll);
+        const result = actions.rerollStoneSlots(input, rerollRequest);
+        expect(result.response.item.slot).toBe(slots);
+        expect(result.response.event).toEqual({ type: 'stone_slots_rerolled', equipmentItemId: 'equipment', previousSlots: 3, slots });
+        expect(result.response.updatedItems).toEqual([{ id: 'reroll-tool', cantidad: 1 }]);
+        expect(rng.randomNumberInRange).toHaveBeenCalledWith(1, 100);
+        expect(items.getUpdatedInventoryItem(result.response.item)).toMatchObject({ slot: slots });
+        expect(input).toEqual(before);
+    });
+
+    it('el reroll excluye cantidades que superan maxSlots en lugar de recortar el resultado', () => {
+        const input = rerollCharacter();
+        const equipment = input.inventario[0];
+        if (equipment.type !== 'equip') throw new Error('Equipo inválido');
+        equipment.slot = 1;
+        const hydrate = items.getUpdatedEquipmentItem.bind(items);
+        jest.spyOn(items, 'getUpdatedEquipmentItem').mockImplementation(item => ({ ...hydrate(item), maxSlots: 1 }));
+        rng.randomNumberInRange.mockReturnValue(55);
+        expect(actions.rerollStoneSlots(input, rerollRequest).response.item.slot).toBe(1);
+        expect(rng.randomNumberInRange).toHaveBeenCalledWith(1, 55);
+    });
+
+    it.each([false, true])('el reroll rechaza piedras engarzadas, incluidas rotas: %s', isBroken => {
+        const input = rerollCharacter();
+        const equipment = input.inventario[0];
+        if (equipment.type !== 'equip') throw new Error('Equipo inválido');
+        equipment.piedras = [isBroken ? broken() : embedded()];
+        const before = structuredClone(input);
+        expect(() => actions.rerollStoneSlots(input, rerollRequest)).toThrow('quitar todas las piedras');
+        expect(rng.randomNumberInRange).not.toHaveBeenCalled();
+        expect(input).toEqual(before);
+    });
+
+    it('el reroll rechaza equipos sin maxSlots y material ausente, incorrecto o sin cantidad', () => {
+        const input = rerollCharacter();
+        const noSlots = items.getItems({ items: [{ idItem: IdItem.ESCUDO_DE_BATALLA }] })[0];
+        input.inventario[0] = { ...noSlots, id: 'equipment', position: { row: 0, col: 0 } };
+        expect(() => actions.rerollStoneSlots(input, rerollRequest)).toThrow('no admite slots');
+        const source = rerollCharacter();
+        const before = structuredClone(source);
+        for (const materialItemId of ['missing', 'equipment', 'stone', 'extract-tool']) {
+            expect(() => actions.rerollStoneSlots(source, { ...rerollRequest, materialItemId })).toThrow('material seleccionado');
+        }
+        expect(() => actions.rerollStoneSlots(rerollCharacter(0), rerollRequest)).toThrow('material seleccionado');
+        expect(() => actions.rerollStoneSlots(source, { ...rerollRequest, equipmentItemId: 'stone' })).toThrow('debe ser equipo');
+        expect(rng.randomNumberInRange).not.toHaveBeenCalled();
+        expect(source).toEqual(before);
+    });
+
+    it('la ruta del reroll guarda equipo y consumo de la última unidad juntos', async () => {
+        const input = rerollCharacter(1);
+        repository.getCharacterById.mockResolvedValue({ ...input, user_owner: 'owner' });
+        rng.randomNumberInRange.mockReturnValue(56);
+        const response = await request(app.getHttpServer()).post(`/npc/orfebre/characters/${characterId}/slots/reroll`)
+            .send(rerollRequest).expect(200);
+        expect(response.body.data.item.slot).toBe(2);
+        expect(response.body.data.updatedItems).toEqual([{ id: 'reroll-tool' }]);
+        const persisted = repository.updateCharacterById.mock.calls[0][1].inventario;
+        expect(persisted.some(item => item.id === 'reroll-tool')).toBe(false);
+        expect(persisted.find(item => item.id === 'equipment')).toEqual(response.body.data.item);
+        expect(repository.updateCharacterById).toHaveBeenCalledWith(characterId, { inventario: persisted }, session);
+    });
+
+    it('la ruta del reroll valida los DTO y la propiedad sin guardar ante errores', async () => {
+        const route = `/npc/orfebre/characters/${characterId}/slots/reroll`;
+        for (const body of [{ equipmentItemId: 'equipment' }, { ...rerollRequest, materialItemId: ' ' }]) {
+            await request(app.getHttpServer()).post(route).send(body).expect(400);
+        }
+        expect(connection.startSession).not.toHaveBeenCalled();
+        repository.getCharacterById.mockResolvedValue({ ...rerollCharacter(), user_owner: 'other' });
+        await request(app.getHttpServer()).post(route).send(rerollRequest).expect(403);
+        expect(repository.updateCharacterById).not.toHaveBeenCalled();
+        expect(rng.randomNumberInRange).not.toHaveBeenCalled();
+    });
 
     it.each([0, STONE_INSERTION_SUCCESS_CHANCE])('la inserción genera un UUID único al tirar %i', roll => {
         rng.randomNumberInRange.mockReturnValue(roll);

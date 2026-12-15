@@ -59,7 +59,7 @@ export const GUERRERO_SKILLS_SCALING: StructureSkillScaling = {
                 type: 'instant',
                 amount: {
                     progression: {
-                        type: 'per_level', base: 1,
+                        type: 'per_level', base: 5,
                         perLevel: { N: 2, M: 4, G: 5 }, perfectBonus: 200,
                     },
                 },
@@ -68,14 +68,26 @@ export const GUERRERO_SKILLS_SCALING: StructureSkillScaling = {
                 type: 'chance_multi_hit',
                 chance: {
                     progression: {
-                        type: 'constant',
-                        value: 100
+                        type: 'per_level',
+                        base: 70,
+                        perLevel: {
+                            N: 1,
+                            G: 1,
+                            M: 1
+                        },
+
                     },
                 },
                 damageMultiplierPerHit: {
                     progression: {
-                        type: 'constant',
-                        value: 1
+                        type: 'per_level',
+                        base: 0.54,
+                        perLevel: {
+                            G: 0.005,
+                            M: 0.005,
+                            N: 0.005
+                        },
+                        perfectBonus: 0.10
                     }
                 },
                 hits: {
@@ -86,11 +98,11 @@ export const GUERRERO_SKILLS_SCALING: StructureSkillScaling = {
                 },
             },
             statusEffects: [{
-                effectId: 'veneno',
+                effectId: 'sangrado',
                 chance: {
                     progression: {
                         type: 'per_level',
-                        base: 50,
+                        base: 30,
                         perLevel: {
                             N: 1,
                             M: 2,
@@ -116,10 +128,10 @@ export const GUERRERO_SKILLS_SCALING: StructureSkillScaling = {
                             contributions: [
                                 {
                                     operation: 'flat', coefficient: 1.5,
-                                    source: { type: 'stat', path: 'general.ap.min' },
+                                    source: { type: 'stat', path: 'general.ad.min' },
                                 },
                                 {
-                                    operation: 'increased', coefficient: 0.15,
+                                    operation: 'flat', coefficient: 4,
                                     source: { type: 'stat', path: 'general.vm' },
                                 }
                             ],
@@ -132,10 +144,10 @@ export const GUERRERO_SKILLS_SCALING: StructureSkillScaling = {
                             contributions: [
                                 {
                                     operation: 'flat', coefficient: 3,
-                                    source: { type: 'stat', path: 'general.ap.max' },
+                                    source: { type: 'stat', path: 'general.ad.max' },
                                 },
                                 {
-                                    operation: 'increased', coefficient: 0.15,
+                                    operation: 'flat', coefficient: 4,
                                     source: { type: 'stat', path: 'general.vm' },
                                 }
                             ],
@@ -152,7 +164,7 @@ export const GUERRERO_SKILLS_SCALING: StructureSkillScaling = {
                 type: 'instant',
                 amount: {
                     progression: {
-                        type: 'per_level', base: 1,
+                        type: 'per_level', base: 5,
                         perLevel: { N: 2, M: 4, G: 5 }, perfectBonus: 200,
                     },
                 },
@@ -162,13 +174,7 @@ export const GUERRERO_SKILLS_SCALING: StructureSkillScaling = {
                     effectId: 'desmayo',
                     chance: {
                         progression: {
-                            base: 100,
-                            perLevel: {
-                                N: 1,
-                                M: 2,
-                                G: 3
-                            },
-                            type: 'per_level'
+                            type: 'constant', value: 100
                         }
                     }
                 }
@@ -187,7 +193,7 @@ export const GUERRERO_SKILLS_SCALING: StructureSkillScaling = {
                             },
                             contributions: [{
                                 operation: 'flat', coefficient: 1.5,
-                                source: { type: 'stat', path: 'general.ap.min' },
+                                source: { type: 'stat', path: 'general.ad.min' },
                             }],
                         },
                         max: {
@@ -197,12 +203,12 @@ export const GUERRERO_SKILLS_SCALING: StructureSkillScaling = {
                             },
                             contributions: [{
                                 operation: 'flat', coefficient: 3,
-                                source: { type: 'stat', path: 'general.ap.max' },
+                                source: { type: 'stat', path: 'general.ad.max' },
                             }],
                         },
                     },
                 },
-                damageType: 'ap',
+                damageType: 'ad',
                 tags: [],
             },
             cd: { onActivate: { progression: { type: 'constant', value: 20 } } },
@@ -210,7 +216,7 @@ export const GUERRERO_SKILLS_SCALING: StructureSkillScaling = {
                 type: 'instant',
                 amount: {
                     progression: {
-                        type: 'per_level', base: 1,
+                        type: 'per_level', base: 5,
                         perLevel: { N: 2, M: 4, G: 5 }, perfectBonus: 200,
                     },
                 },
@@ -330,34 +336,56 @@ export const GUERRERO_SKILLS_SCALING: StructureSkillScaling = {
                         min: {
                             progression: {
                                 type: 'per_level', base: 10,
-                                perLevel: { N: 1, M: 2, G: 3 }, perfectBonus: 500,
+                                perLevel: { N: 1, M: 1, G: 3 }, perfectBonus: 500,
                             },
                             contributions: [{
                                 operation: 'flat', coefficient: 1.5,
-                                source: { type: 'stat', path: 'general.ap.min' },
+                                source: { type: 'stat', path: 'general.ad.min' },
                             }],
                         },
                         max: {
                             progression: {
                                 type: 'per_level', base: 20,
-                                perLevel: { N: 1, M: 2, G: 3 }, perfectBonus: 500,
+                                perLevel: { N: 1, M: 20, G: 3 }, perfectBonus: 500,
                             },
                             contributions: [{
                                 operation: 'flat', coefficient: 3,
-                                source: { type: 'stat', path: 'general.ap.max' },
+                                source: { type: 'stat', path: 'general.ad.max' },
                             }],
                         },
                     },
                 },
-                damageType: 'ap',
+                damageType: 'ad',
                 tags: [],
+            },
+            mechanicsEffects: {
+                penetracion_habilidad: {
+                    progression: {
+                        type: 'thresholds',
+                        base: 5,
+                        thresholds: [
+                            {
+                                add: 3,
+                                at: { rank: 'M', level: 1 }
+                            },
+                            {
+                                add: 3,
+                                at: { rank: 'G', level: 1 }
+                            },
+                            {
+                                add: 3,
+                                at: { rank: 'P' }
+                            }
+                        ]
+                    }
+                }
             },
             cd: { onActivate: { progression: { type: 'constant', value: 20 } } },
             mana: {
                 type: 'instant',
                 amount: {
                     progression: {
-                        type: 'per_level', base: 80,
+                        type: 'per_level', base: 5,
                         perLevel: { N: 2, M: 4, G: 5 }, perfectBonus: 200,
                     },
                 },
@@ -376,7 +404,7 @@ export const GUERRERO_SKILLS_SCALING: StructureSkillScaling = {
                             },
                             contributions: [{
                                 operation: 'flat', coefficient: 1.5,
-                                source: { type: 'stat', path: 'general.ap.min' },
+                                source: { type: 'stat', path: 'general.ad.min' },
                             }],
                         },
                         max: {
@@ -386,20 +414,28 @@ export const GUERRERO_SKILLS_SCALING: StructureSkillScaling = {
                             },
                             contributions: [{
                                 operation: 'flat', coefficient: 3,
-                                source: { type: 'stat', path: 'general.ap.max' },
+                                source: { type: 'stat', path: 'general.ad.max' },
                             }],
                         },
                     },
                 },
-                damageType: 'ap',
+                damageType: 'ad',
                 tags: [],
             },
+            statusEffects: [{
+                effectId: 'retardo',
+                chance: {
+                    progression: {
+                        type: 'per_level', base: 22, perLevel: { N: 1, M: 1, G: 1 }, perfectBonus: 10
+                    },
+                }
+            }],
             cd: { onActivate: { progression: { type: 'constant', value: 20 } } },
             mana: {
                 type: 'instant',
                 amount: {
                     progression: {
-                        type: 'per_level', base: 80,
+                        type: 'per_level', base: 5,
                         perLevel: { N: 2, M: 4, G: 5 }, perfectBonus: 200,
                     },
                 },
@@ -418,7 +454,7 @@ export const GUERRERO_SKILLS_SCALING: StructureSkillScaling = {
                             },
                             contributions: [{
                                 operation: 'flat', coefficient: 1.5,
-                                source: { type: 'stat', path: 'general.ap.min' },
+                                source: { type: 'stat', path: 'general.ad.min' },
                             }],
                         },
                         max: {
@@ -428,20 +464,28 @@ export const GUERRERO_SKILLS_SCALING: StructureSkillScaling = {
                             },
                             contributions: [{
                                 operation: 'flat', coefficient: 3,
-                                source: { type: 'stat', path: 'general.ap.max' },
+                                source: { type: 'stat', path: 'general.ad.max' },
                             }],
                         },
                     },
                 },
-                damageType: 'ap',
+                damageType: 'ad',
                 tags: [],
             },
+            statusEffects: [{
+                effectId: 'desmayo',
+                chance: {
+                    progression: {
+                        type: 'per_level', base: 34, perLevel: { N: 1, M: 1, G: 1 }, perfectBonus: 10
+                    },
+                }
+            }],
             cd: { onActivate: { progression: { type: 'constant', value: 20 } } },
             mana: {
                 type: 'instant',
                 amount: {
                     progression: {
-                        type: 'per_level', base: 80,
+                        type: 'per_level', base: 5,
                         perLevel: { N: 2, M: 4, G: 5 }, perfectBonus: 200,
                     },
                 },
@@ -459,7 +503,7 @@ export const GUERRERO_SKILLS_SCALING: StructureSkillScaling = {
                                 perLevel: { N: 1, M: 2, G: 3 }, perfectBonus: 500,
                             },
                             contributions: [{
-                                operation: 'flat', coefficient: 1.5,
+                                operation: 'flat', coefficient: 3,
                                 source: { type: 'stat', path: 'general.ap.min' },
                             }],
                         },
@@ -469,7 +513,7 @@ export const GUERRERO_SKILLS_SCALING: StructureSkillScaling = {
                                 perLevel: { N: 1, M: 2, G: 3 }, perfectBonus: 500,
                             },
                             contributions: [{
-                                operation: 'flat', coefficient: 3,
+                                operation: 'flat', coefficient: 4,
                                 source: { type: 'stat', path: 'general.ap.max' },
                             }],
                         },
@@ -478,12 +522,20 @@ export const GUERRERO_SKILLS_SCALING: StructureSkillScaling = {
                 damageType: 'ap',
                 tags: [],
             },
+            statusEffects: [{
+                effectId: 'desmayo',
+                chance: {
+                    progression: {
+                        type: 'constant', value: 100
+                    },
+                }
+            }],
             cd: { onActivate: { progression: { type: 'constant', value: 20 } } },
             mana: {
                 type: 'instant',
                 amount: {
                     progression: {
-                        type: 'per_level', base: 80,
+                        type: 'per_level', base: 5,
                         perLevel: { N: 2, M: 4, G: 5 }, perfectBonus: 200,
                     },
                 },
@@ -511,7 +563,89 @@ export const GUERRERO_SKILLS_SCALING: StructureSkillScaling = {
                 },
             },
             tags: [],
-            statsModifiers: [],
+            statsModifiers: [
+                {
+                    target: 'general.regen_hp',
+                    operation: 'increased',
+                    value: {
+                        progression: {
+                            type: 'per_level',
+                            base: 10,
+                            perLevel: {
+                                N: 1,
+                                M: 3,
+                                G: 4
+                            },
+                            perfectBonus: 15
+                        },
+
+                    }
+                },
+                {
+                    target: 'bonus.defensa.def_electrico',
+                    operation: 'flat',
+                    value: {
+                        progression: {
+                            type: 'per_level',
+                            base: 1,
+                            perLevel: {
+                                N: 0.5,
+                                M: 1,
+                                G: 1
+                            },
+                            perfectBonus: 5
+                        }
+                    }
+                },
+                {
+                    target: 'bonus.defensa.def_incendio',
+                    operation: 'flat',
+                    value: {
+                        progression: {
+                            type: 'per_level',
+                            base: 1,
+                            perLevel: {
+                                N: 0.5,
+                                M: 1,
+                                G: 1
+                            },
+                            perfectBonus: 5
+                        }
+                    }
+                },
+                {
+                    target: 'bonus.defensa.def_sangrado',
+                    operation: 'flat',
+                    value: {
+                        progression: {
+                            type: 'per_level',
+                            base: 1,
+                            perLevel: {
+                                N: 0.5,
+                                M: 1,
+                                G: 1
+                            },
+                            perfectBonus: 5
+                        }
+                    }
+                },
+                {
+                    target: 'bonus.defensa.def_veneno',
+                    operation: 'flat',
+                    value: {
+                        progression: {
+                            type: 'per_level',
+                            base: 1,
+                            perLevel: {
+                                N: 0.5,
+                                M: 1,
+                                G: 1
+                            },
+                            perfectBonus: 5
+                        }
+                    }
+                }
+            ],
         },
     },
 }

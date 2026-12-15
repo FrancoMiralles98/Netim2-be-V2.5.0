@@ -12,13 +12,14 @@ import { CHARACTER_SPECIALITYS, MIN_LV_TO_SELECT_SPECIALITY } from '../character
 import { ALL_SKILLS } from '../skill/const/skills';
 import { ZONES_CONFIG } from './const/zones-config.const';
 import { ItemModule } from '../item/item.module';
+import { BonusModule } from '../bonus/bonus.module';
 import { ENCHANT_CONFIG } from '../npc/encantador/config/enchant.config';
 
 describe('GameDatasController config HTTP', () => {
     let app: INestApplication;
     let authenticated: boolean;
     beforeAll(async () => {
-        const module = await Test.createTestingModule({ imports: [ItemModule], controllers: [GameDatasController], providers: [
+        const module = await Test.createTestingModule({ imports: [ItemModule, BonusModule], controllers: [GameDatasController], providers: [
             GameDatasService, CharacterMapper, { provide: CharacterService, useValue: {} },
         ] }).overrideGuard(AccessTokenGuard).useValue({ canActivate() {
             if (!authenticated) throw new UnauthorizedException();
@@ -33,6 +34,11 @@ describe('GameDatasController config HTTP', () => {
 
     it('accepts the race alone and includes all enabled specialities and their skill IDs', async () => {
         const response = await request(app.getHttpServer()).get('/game-data/config').query({ race: 'ninja' }).expect(200);
+        expect(response.body.data.encantador.max_locked_explicit_bonuses).toBe(1);
+        expect(response.body.data.encantador.max_rarity_by_equip_type.arma).toEqual({
+            Comun: 0, Magico: 0, Raro: expect.any(Number), Epico: expect.any(Number),
+            Unico: expect.any(Number), Ancestral: expect.any(Number),
+        });
         expect(response.body.data.character).toEqual({
             race: ATTRIBUTE_RACE_CAPS.ninja,
             min_speciality_level: MIN_LV_TO_SELECT_SPECIALITY,
@@ -50,7 +56,12 @@ describe('GameDatasController config HTTP', () => {
             fifth: { idItem: ENCHANT_CONFIG.fifth },
             add6_7: { idItem: ENCHANT_CONFIG.add6_7 },
             change6_7: { idItem: ENCHANT_CONFIG.change6_7 },
+            changeRandomImplicit: { low: { idItem: 10028 }, high: { idItem: 10028 } },
+            rerollItemLv: { idItem: 10030 },
         });
+        expect(response.body.data.orfebre.actions).toContainEqual(expect.objectContaining({
+            event: 'stone_slots_rerolled', item: expect.objectContaining({ idItem: 10029 }),
+        }));
     });
 
     it('keeps all race specialities when a valid selected speciality is supplied', async () => {

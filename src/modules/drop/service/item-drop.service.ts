@@ -36,7 +36,7 @@ export class ItemDropService {
     * de nuevo con los pesos restantes. Al agotar las categorías, devuelve null.
     *
     * Con una categoría válida, genera el ítem según su tipo:
-    * - Equipos: generación de implícitos, explícitos y calidad.
+    * - Equipos: sorteo de itemLv según lvReq antes de generar sus bonus y calidad.
     * - Utilidades: actualmente la cantidad que se le otorgara.
     *
     * @param mob Enemigo responsable del drop.
@@ -62,6 +62,7 @@ export class ItemDropService {
             const itemId = Number(this.rngService.pickWeightedResult(weights)) as IdItemList
             const baseItem = this.itemService.getCoreItemInfoByIdItem(itemId)
             if (isEquipItem(baseItem)) {
+                baseItem.itemLv = this.itemService.rollItemLv(baseItem.lvReq)
                 return this.equipItemDropService.generateFinalItem(baseItem, mob, bonus.chances_raros)
             }
 

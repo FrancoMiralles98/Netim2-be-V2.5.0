@@ -1,4 +1,4 @@
-import { IdItem, IdMob, type ItemDTO } from 'netim2-shared';
+import { IdItem, IdMob, type EquipType, type ItemDTO } from 'netim2-shared';
 import { GENERAL_CHARACTER_STATS } from '../character/const/characterProps/base-character-stats.const';
 import { ITEM_LIST } from '../item/const/items.const';
 import { POCION_LIST } from '../item/const/miscs/pocion/pocion-list.const';
@@ -31,7 +31,8 @@ describe('DropService', () => {
             source: ['mob_drop'], drop_tag: ['generic_utility'], mobLv: { min: 1, max: 10 }, weight: 'COMMON',
         },
     };
-    const items = { getCoreItemInfoByIdItem: jest.fn(() => structuredClone(potion)) };
+    const items = { getCoreItemInfoByIdItem: jest.fn((): ItemDTO => structuredClone(potion)),
+        rollItemLv: jest.fn(() => 74) };
     const utilityDrop = new UtilityItemDropService(rng);
     const itemDrop = new ItemDropService({} as EquipItemDropService, utilityDrop, rng, miscs,
         items as unknown as ItemService);
@@ -55,6 +56,26 @@ describe('DropService', () => {
             exp: 10,
             yang: 0,
         });
+        expect(items.rollItemLv).not.toHaveBeenCalled();
+    });
+
+    it('sortea itemLv para el equipo antes de generar sus bonus sin modificar el catálogo', () => {
+        const sword: EquipType = { ...structuredClone(ESPADA_LIST[0]), itemDropConfig: {
+            source: ['mob_drop'], drop_tag: ['equipment'], mobLv: { min: 1, max: 10 }, weight: 'COMMON',
+        } };
+        const before = structuredClone(sword);
+        ITEM_LIST.push(sword);
+        items.getCoreItemInfoByIdItem.mockReturnValueOnce(structuredClone(sword));
+        const generateFinalItem = jest.fn((item: EquipType) => item);
+        const drop = new ItemDropService({ generateFinalItem } as unknown as EquipItemDropService,
+            utilityDrop, rng, miscs, items as unknown as ItemService);
+        jest.spyOn(Math, 'random').mockReturnValue(0);
+        const result = drop.dropItem(mob, bonus);
+        expect(items.rollItemLv).toHaveBeenCalledTimes(1);
+        expect(items.rollItemLv).toHaveBeenCalledWith(sword.lvReq);
+        expect(generateFinalItem).toHaveBeenCalledWith(expect.objectContaining({ itemLv: 74 }), mob, bonus.chances_raros);
+        expect(result).toMatchObject({ idItem: sword.idItem, itemLv: 74 });
+        expect(sword).toEqual(before);
     });
 
     it('conserva el yang acumulado y sortea entre yang y nada al agotar las categorías', () => {

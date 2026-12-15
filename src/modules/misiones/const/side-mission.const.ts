@@ -82,7 +82,7 @@ export const SIDE_MISSIONS: readonly CatalogMission[] = [
         prerequisites: { minLevel: 25 },
         rewards: [
             {
-                type: 'item', itemId: IdItem.ESPADA, upgradeLv: 2, quantity: 1
+                type: 'item', itemId: IdItem.ESPADA, rewardOptions: { type: 'equip', superficial: { upgradeLv: 2 } }
             },
             {
                 type: 'exp', amount: 10000

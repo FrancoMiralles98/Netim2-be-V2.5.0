@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { BonusRefKeys, BonusType, EquipType } from 'netim2-shared';
+import type { BonusRefKeys, BonusType, EquipType, subTypeEquip } from 'netim2-shared';
 import { EQUIP_RULES } from '../../item/config/items-rule.const';
 import { ITEM_WEIGHT_RARITY_CONFIG } from '../config/item-weight-rarity.config';
 import { MEDIA_HABILIDAD_ROLL_CONFIG } from '../config/media-habilidad-roll.config.';
@@ -9,6 +9,7 @@ import { BonusWeightService } from './bonus-weight.service';
 import { ItemLevelScalingService } from './generateBonus/item-level-scaling.service';
 
 type RatedEquipment = Pick<EquipType, 'sub_type_equip' | 'itemLv' | 'implicitBonus' | 'randomImplicitBonus' | 'explicitBonus'>;
+type MaximumWeightEquipment = Omit<RatedEquipment, 'explicitBonus'>;
 
 /** Valora datos de equipo ya hidratados, sin modificar bonus ni persistir resultados. */
 @Injectable()
@@ -20,11 +21,9 @@ export class ItemWeightRarityService {
 
     /** Usa el peso indicado o lo recalcula desde los explícitos si no se proporciona. */
     evaluate(item: RatedEquipment, weight = this.weights.getBonusWeight(item.explicitBonus)): ItemWeightRating {
-        if (!Number.isSafeInteger(item.itemLv) || item.itemLv < 0) {
-            throw new Error('El itemLv debe ser un entero no negativo');
-        }
         if (!Number.isFinite(weight)) throw new Error('El peso del equipo debe ser finito');
-        const maxWeight = this.getMaximumWeight(item);
+        if (!Number.isSafeInteger(item.itemLv) || item.itemLv < 0) throw new Error('El itemLv debe ser un entero no negativo');
+        const maxWeight = this.getReferenceMaximumWeight(item.sub_type_equip);
         const percentage = maxWeight > 0 ? Math.max(0, Math.min(100, weight / maxWeight * 100)) : 0;
         let rarity: ItemWeightRarity = 'Comun';
         const config: ItemWeightRarityConfig = ITEM_WEIGHT_RARITY_CONFIG;
@@ -38,7 +37,25 @@ export class ItemWeightRarityService {
         return { rarity, weight, maxWeight, percentage };
     }
 
-    private getMaximumWeight(item: RatedEquipment): number {
+    /** Referencia única por tipo a ItemLv 100: no depende del ItemLv ni de los implícitos de la instancia. */
+    getReferenceMaximumWeight(subTypeEquip: subTypeEquip): number {
+        return this.getMaximumWeight({ sub_type_equip: subTypeEquip,
+            itemLv: EQUIP_RULES.MAX__NORMAL_ITEM_LV, implicitBonus: [], randomImplicitBonus: [] });
+    }
+
+    /** Umbrales mínimos de referencia a itemLv 100, sin implícitos; Magico exige superar su umbral 0. */
+    getMinimumRarityWeights(subTypeEquip: subTypeEquip): Record<ItemWeightRarity, number> {
+        const maxWeight = this.getReferenceMaximumWeight(subTypeEquip);
+        return Object.fromEntries(Object.entries(ITEM_WEIGHT_RARITY_CONFIG).map(([rarity, threshold]) =>
+            [rarity, maxWeight * threshold.minPercentage / 100],
+        )) as Record<ItemWeightRarity, number>;
+    }
+
+    /** Calcula el máximo de cinco explícitos según tipo, itemLv y exclusiones por implícitos. */
+    getMaximumWeight(item: MaximumWeightEquipment): number {
+        if (!Number.isSafeInteger(item.itemLv) || item.itemLv < 0) {
+            throw new Error('El itemLv debe ser un entero no negativo');
+        }
         const excluded = new Set([...item.implicitBonus, ...item.randomImplicitBonus].map(bonus => bonus.bonusRef));
         const candidates = BONUS_LIST.filter(bonus => bonus.category.type === 'generic' &&
             bonus.valid.includes(item.sub_type_equip) && !excluded.has(bonus.bonus_ref_name));

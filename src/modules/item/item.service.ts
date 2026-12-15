@@ -12,7 +12,8 @@ import { Chest } from './entities/chest.entity';
 import type { Reward } from 'netim2-shared';
 import type { GetItemsRequest, GetItemsResponse } from 'netim2-shared';
 import { ITEM_SCALING_CONST } from './const/scaling/item-scaling.const';
-import { BonusInItem, EquipType, IdItemList, InventoryItem, ItemDTO, subTypeEquip, UpgradeLv } from 'netim2-shared';
+import { BonusInItem, BonusRefKeys, EquipType, IdItemList, InventoryItem, ItemDTO, subTypeEquip, UpgradeLv } from 'netim2-shared';
+import { BonusService } from '../bonus/bonus.service';
 
 @Injectable()
 export class ItemService {
@@ -23,6 +24,7 @@ export class ItemService {
         private itemHydrationService: ItemHydrationService,
         private itemFactory: ItemFactory,
         private randomImplicitBonusService: RandomImplicitBonusService,
+        private readonly bonuses: BonusService,
     ) { }
 
     /** Resuelve consultas de catálogo sobre copias; no crea instancias ni modifica inventarios. */
@@ -60,16 +62,17 @@ export class ItemService {
             // Algunos catálogos aún no tienen escalado; se conservan sus bonus base.
             return ITEM_SCALING_CONST.some(config => config.idItems.includes(item.idItem))
                 ? this.getUpdatedImplicitBonus(item)
-                : item;
+                : item.type === 'equip' ? this.bonuses.updateItemWeightAndRarity(item) : item;
         });
     }
 
     generateRandomImplicitBonus(
         lvReq: number,
         upgradeLv: UpgradeLv,
-        sub_type_equip: subTypeEquip
+        sub_type_equip: subTypeEquip,
+        excludedRefs: readonly BonusRefKeys[] = [],
     ): BonusInItem[] {
-        return this.randomImplicitBonusService.generateRandomImplicitBonus(lvReq, upgradeLv, sub_type_equip)
+        return this.randomImplicitBonusService.generateRandomImplicitBonus(lvReq, upgradeLv, sub_type_equip, excludedRefs)
     }
 
     openChest(item: InventoryItem, selectedItemIds?: IdItemList[]): Reward[] {
@@ -91,13 +94,14 @@ export class ItemService {
             throw new Error(`item not found ${idItem}`)
         }
 
-        this.itemImplicitBonusService.getUpdatedImplicits(itemBaseInfo)
+        this.getUpdatedImplicitBonus(itemBaseInfo)
 
         return itemBaseInfo
     }
 
     getUpdatedImplicitBonus(item: ItemDTO): ItemDTO {
         this.itemImplicitBonusService.getUpdatedImplicits(item)
+        if (item.type === 'equip') this.bonuses.updateItemWeightAndRarity(item);
         return item
     }
 
@@ -111,7 +115,7 @@ export class ItemService {
 
         const hydrated = structuredClone(this.itemHydrationService.hydrateInventoryItem(baseItem, item))
         // El escalado debe usar la mejora y los bonus aleatorios de la instancia guardada.
-        this.itemImplicitBonusService.getUpdatedImplicits(hydrated)
+        this.getUpdatedImplicitBonus(hydrated)
         return hydrated
     }
 
@@ -119,12 +123,14 @@ export class ItemService {
     getUpdatedEquipmentItem<T extends EquipType>(item: T): T {
         const baseItem = this.getCoreItemInfoByIdItem(item.idItem)
         const hydrated = this.itemHydrationService.hydrateEquipmentItem(baseItem, item)
-        this.itemImplicitBonusService.getUpdatedImplicits(hydrated)
+        this.getUpdatedImplicitBonus(hydrated)
         return hydrated
     }
 
+    /** Sortea itemLv hasta 100; desde lvReq 100 conserva el nivel requerido. La bonificación se suma después. */
     rollItemLv(lvReq: number, bonification?: number): number {
         const distanceToMax = EQUIP_RULES.MAX__NORMAL_ITEM_LV - lvReq;
+        if (distanceToMax <= 0) return lvReq + (bonification || 0);
 
         const config = ITEM_LV_REROLL_CONFIG.find(c =>
             distanceToMax >= c.minDistance &&
@@ -138,9 +144,11 @@ export class ItemService {
         const tier = this.getWeightedTier(config.tier);
 
         const maxAllowedBonus = Math.min(tier.maxBonusLv, distanceToMax);
+        // Un tier alto cerca del techo entrega el máximo restante, sin producir rangos invertidos.
+        const minAllowedBonus = Math.min(tier.minBonusLv, maxAllowedBonus);
 
         let bonusLv = this.rngService.randomNumberInRange(
-            tier.minBonusLv,
+            minAllowedBonus,
             maxAllowedBonus
         );
 

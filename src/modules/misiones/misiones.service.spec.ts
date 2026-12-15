@@ -15,13 +15,18 @@ import { MissionCatalogService } from './services/mission-catalog.service';
 import { MissionOrchestratorService } from './services/mission-orchestrator.service';
 import { MissionProgressService } from './services/mission-progress.service';
 import { MissionRewardService } from './services/mission-reward.service';
+import { ItemRewardService } from '../shared/services/item-reward.service';
+import { BonusService } from '../bonus/bonus.service';
 import { readMissionOption } from './services/utils/read-mission-option';
 
 describe('Misiones', () => {
     const progress = new MissionProgressService();
     const mapper = new CharacterMapper();
-    const items = { getItems: jest.fn(() => [{ ...ESPADA_LIST[0], upgradeLv: 3 }]) };
-    const rewards = new MissionRewardService(items as unknown as ItemService);
+    const items = { getItems: jest.fn(() => [{ ...ESPADA_LIST[0], upgradeLv: 3 }]),
+        getUpdatedImplicitBonus: jest.fn(item => item) };
+    const rewardItems = new ItemRewardService(items as unknown as ItemService,
+        { updateItemWeightAndRarity: item => item } as BonusService);
+    const rewards = new MissionRewardService(items as unknown as ItemService, rewardItems);
     const mobs = { getMobsByIdMobs: jest.fn(async (_ids: IdMob[]) => [
         { idMob: IdMob.PERRO_SALVAJE, nombre: 'Perro Salvaje' },
     ]) };
@@ -33,7 +38,9 @@ describe('Misiones', () => {
     const definition: MissionDefinition = {
         id, name: 'Prueba de misión', description: '', category: 'main', owner: 'capitan',
         timeLimitSeconds: 60, sequentialSteps: true,
-        rewards: [{ type: 'yang', amount: 100 }, { type: 'item', itemId: IdItem.ESPADA, quantity: 2, upgradeLv: 3 },
+        rewards: [{ type: 'yang', amount: 100 },
+            { type: 'item', itemId: IdItem.ESPADA, rewardOptions: { type: 'equip', superficial: { upgradeLv: 3 } } },
+            { type: 'item', itemId: IdItem.ESPADA, rewardOptions: { type: 'equip', superficial: { upgradeLv: 3 } } },
             { type: 'exp', amount: 1 }],
         steps: [
             { id: 10, objectives: [{ id: 1, quantity: 1, ...action }] },
@@ -140,7 +147,7 @@ describe('Misiones', () => {
             catalog, progress, rewards, buffs as unknown as CharacterBuffService, connection as unknown as Connection);
         const request = { missionId: id, attemptId: character.mission_option.missionsInProgress[0].attemptId };
         expect((await catalog.describe(definition, character, now))?.rewards[1]).toMatchObject({
-            quantity: 2, item: { idItem: IdItem.ESPADA, upgradeLv: 3 },
+            rewardOptions: { type: 'equip', superficial: { upgradeLv: 3 } }, item: { idItem: IdItem.ESPADA, upgradeLv: 3 },
         });
 
         if (!hasSpace) {

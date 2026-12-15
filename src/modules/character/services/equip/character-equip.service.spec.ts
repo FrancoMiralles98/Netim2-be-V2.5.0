@@ -31,6 +31,7 @@ describe('CharacterEquipService', () => {
             type: 'equip', size: { rows: 1, cols: 1 }, lvReq: 1, itemLv: 1,
             upgradeLv: 0, upgradeMax: 9, sub_type_equip: 'arma', type_weapon: 'espada',
             legendary: false, restricted: ['guerrero'], slot: 0, weight: 0, especial: false,
+            maxSlots: 3,
             implicitBonus: [], randomImplicitBonus: [], explicitBonus: [], piedras: [],
             bonus6_7: [], corruptExplicitBonus: [], corruptImplicitBonus: [],
             forge: { durability: 3 },

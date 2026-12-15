@@ -103,7 +103,7 @@ export const CHAMAN_SKILLS_SCALING: StructureSkillScaling = {
                 amount: {
                     progression: {
                         type: 'per_level',
-                        base: 80,
+                        base: 5,
                         perLevel: {
                             N: 2,
                             M: 4,
@@ -150,7 +150,7 @@ export const CHAMAN_SKILLS_SCALING: StructureSkillScaling = {
                 type: 'instant',
                 amount: {
                     progression: {
-                        type: 'per_level', base: 80,
+                        type: 'per_level', base: 5,
                         perLevel: { N: 2, M: 4, G: 5 }, perfectBonus: 200,
                     },
                 },
@@ -192,7 +192,7 @@ export const CHAMAN_SKILLS_SCALING: StructureSkillScaling = {
                 type: 'instant',
                 amount: {
                     progression: {
-                        type: 'per_level', base: 80,
+                        type: 'per_level', base: 5,
                         perLevel: { N: 2, M: 4, G: 5 }, perfectBonus: 200,
                     },
                 },
@@ -284,7 +284,7 @@ export const CHAMAN_SKILLS_SCALING: StructureSkillScaling = {
                 type: 'instant',
                 amount: {
                     progression: {
-                        type: 'per_level', base: 80,
+                        type: 'per_level', base: 5,
                         perLevel: { N: 2, M: 4, G: 5 }, perfectBonus: 200,
                     },
                 },
@@ -326,7 +326,7 @@ export const CHAMAN_SKILLS_SCALING: StructureSkillScaling = {
                 type: 'instant',
                 amount: {
                     progression: {
-                        type: 'per_level', base: 1,
+                        type: 'per_level', base: 5,
                         perLevel: { N: 2, M: 4, G: 5 }, perfectBonus: 200,
                     },
                 },
@@ -368,7 +368,7 @@ export const CHAMAN_SKILLS_SCALING: StructureSkillScaling = {
                 type: 'instant',
                 amount: {
                     progression: {
-                        type: 'per_level', base: 80,
+                        type: 'per_level', base: 5,
                         perLevel: { N: 2, M: 4, G: 5 }, perfectBonus: 200,
                     },
                 },

@@ -5,7 +5,6 @@ import { createBuffItem } from "src/modules/item/factories/item-builder";
 export const BUFF_LIST: BuffType[] = [
     createBuffItem({
         name: 'Lucioperca (Común)',
-        img: '/itemsUtility/peces/Lucioperca_Común.png',
         cantidad: 1,
         lvUtility:1,
         maxCantidad: 50,
@@ -20,7 +19,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Lucioperca (Inusual)',
-        img: '/itemsUtility/peces/Lucioperca_Inusual.png',
         cantidad: 1,
         lvUtility:1,
         maxCantidad: 50,
@@ -35,7 +33,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Lucioperca (Raro)',
-        img: '/itemsUtility/peces/Lucioperca_Raro.png',
         cantidad: 1,
         lvUtility:1,
         maxCantidad: 50,
@@ -50,7 +47,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Pez mandarín (Común)',
-        img: '/itemsUtility/peces/Pez_mandarín_Común.png',
         cantidad: 1,
         lvUtility:1,
         maxCantidad: 50,
@@ -65,7 +61,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Pez mandarín (Inusual)',
-        img: '/itemsUtility/peces/Pez_mandarín_Inusual.png',
         cantidad: 1,
         lvUtility:1,
         maxCantidad: 50,
@@ -80,7 +75,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Pez mandarín (Raro)',
-        img: '/itemsUtility/peces/Pez_mandarín_Raro.png',
         cantidad: 1,
         lvUtility:1,
         maxCantidad: 50,
@@ -95,7 +89,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Lucioperca grande (Común)',
-        img: '/itemsUtility/peces/Lucioperca_grande_Común.png',
         cantidad: 1,
         lvUtility:1,
         maxCantidad: 50,
@@ -110,7 +103,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Lucioperca grande (Inusual)',
-        img: '/itemsUtility/peces/Lucioperca_grande_Inusual.png',
         cantidad: 1,
         lvUtility:1,
         maxCantidad: 50,
@@ -125,7 +117,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Lucioperca grande (Raro)',
-        img: '/itemsUtility/peces/Lucioperca_grande_Raro.png',
         cantidad: 1,
         lvUtility:1,
         maxCantidad: 50,
@@ -139,7 +130,6 @@ export const BUFF_LIST: BuffType[] = [
     }),
     createBuffItem({
         name: 'Carpa (Común)',
-        img: '/itemsUtility/peces/Carpa_Común.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -155,7 +145,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Carpa (Inusual)',
-        img: '/itemsUtility/peces/Carpa_Inusual.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -171,7 +160,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Carpa (Raro)',
-        img: '/itemsUtility/peces/Carpa_Raro.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -187,7 +175,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Salmón (Común)',
-        img: '/itemsUtility/peces/Salmón_Común.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -203,7 +190,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Salmón (Inusual)',
-        img: '/itemsUtility/peces/Salmón_Inusual.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -219,7 +205,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Salmón (Raro)',
-        img: '/itemsUtility/peces/Salmón_Raro.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -235,7 +220,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Carpa herbívora (Común)',
-        img: '/itemsUtility/peces/Carpa_herbívora_Común.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -251,7 +235,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Carpa herbívora (Inusual)',
-        img: '/itemsUtility/peces/Carpa_herbívora_Inusual.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -267,7 +250,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Carpa herbívora (Raro)',
-        img: '/itemsUtility/peces/Carpa_herbívora_Raro.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -283,7 +265,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Trucha de arroyo (Común)',
-        img: '/itemsUtility/peces/Trucha_de_arroyo_Común.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -299,7 +280,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Trucha de arroyo (Inusual)',
-        img: '/itemsUtility/peces/Trucha_de_arroyo_Inusual.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -315,7 +295,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Trucha de arroyo (Raro)',
-        img: '/itemsUtility/peces/Trucha_de_arroyo_Raro.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -331,7 +310,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Anguila (Común)',
-        img: '/itemsUtility/peces/Anguila_Común.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -347,7 +325,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Anguila (Inusual)',
-        img: '/itemsUtility/peces/Anguila_Inusual.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -363,7 +340,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Anguila (Raro)',
-        img: '/itemsUtility/peces/Anguila_Raro.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -379,7 +355,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Trucha arcoíris (Común)',
-        img: '/itemsUtility/peces/Trucha_arcoíris_Común.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -395,7 +370,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Trucha arcoíris (Inusual)',
-        img: '/itemsUtility/peces/Trucha_arcoíris_Inusual.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -411,7 +385,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Trucha arcoíris (Raro)',
-        img: '/itemsUtility/peces/Trucha_arcoíris_Raro.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -427,7 +400,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Trucha de río (Común)',
-        img: '/itemsUtility/peces/Trucha_de_río_Común.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -443,7 +415,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Trucha de río (Inusual)',
-        img: '/itemsUtility/peces/Trucha_de_río_Inusual.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -459,7 +430,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Trucha de río (Raro)',
-        img: '/itemsUtility/peces/Trucha_de_río_Raro.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -475,7 +445,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Rudd (Común)',
-        img: '/itemsUtility/peces/Rudd_Común.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -491,7 +460,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Rudd (Inusual)',
-        img: '/itemsUtility/peces/Rudd_Inusual.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -507,7 +475,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Rudd (Raro)',
-        img: '/itemsUtility/peces/Rudd_Raro.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -523,7 +490,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Perca (Común)',
-        img: '/itemsUtility/peces/Perca_Común.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -539,7 +505,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Perca (Inusual)',
-        img: '/itemsUtility/peces/Perca_Inusual.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -555,7 +520,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Perca (Raro)',
-        img: '/itemsUtility/peces/Perca_Raro.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -571,7 +535,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Tenchi (Común)',
-        img: '/itemsUtility/peces/Tenchi_Común.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -587,7 +550,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Tenchi (Inusual)',
-        img: '/itemsUtility/peces/Tenchi_Inusual.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -603,7 +565,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Tenchi (Raro)',
-        img: '/itemsUtility/peces/Tenchi_Raro.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -619,7 +580,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Bagre (Común)',
-        img: '/itemsUtility/peces/Bagre_Común.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -635,7 +595,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Bagre (Inusual)',
-        img: '/itemsUtility/peces/Bagre_Inusual.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -651,7 +610,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Bagre (Raro)',
-        img: '/itemsUtility/peces/Bagre_Raro.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -667,7 +625,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Pez loto (Común)',
-        img: '/itemsUtility/peces/Pez_loto_Común.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -683,7 +640,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Pez loto (Inusual)',
-        img: '/itemsUtility/peces/Pez_loto_Inusual.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -699,7 +655,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Pez loto (Raro)',
-        img: '/itemsUtility/peces/Pez_loto_Raro.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -715,7 +670,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Pez dulce (Común)',
-        img: '/itemsUtility/peces/Pez_dulce_Común.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -731,7 +685,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Pez dulce (Inusual)',
-        img: '/itemsUtility/peces/Pez_dulce_Inusual.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -747,7 +700,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Pez dulce (Raro)',
-        img: '/itemsUtility/peces/Pez_dulce_Raro.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -763,7 +715,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Pez de colores (Común)',
-        img: '/itemsUtility/peces/Pez_de_colores_Común.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -779,7 +730,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Pez de colores (Inusual)',
-        img: '/itemsUtility/peces/Pez_de_colores_Inusual.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -795,7 +745,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Pez de colores (Raro)',
-        img: '/itemsUtility/peces/Pez_de_colores_Raro.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -811,7 +760,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Yabby (Común)',
-        img: '/itemsUtility/peces/Yabby_Común.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -827,7 +775,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Yabby (Inusual)',
-        img: '/itemsUtility/peces/Yabby_Inusual.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -843,7 +790,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Yabby (Raro)',
-        img: '/itemsUtility/peces/Yabby_Raro.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -859,7 +805,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Cangrejo rey rojo (Común)',
-        img: '/itemsUtility/peces/Cangrejo_rey_rojo_Común.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -875,7 +820,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Cangrejo rey rojo (Inusual)',
-        img: '/itemsUtility/peces/Cangrejo_rey_rojo_Inusual.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -891,7 +835,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Cangrejo rey rojo (Raro)',
-        img: '/itemsUtility/peces/Cangrejo_rey_rojo_Raro.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 50,
@@ -907,7 +850,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Jugo Raíz Gango',
-        img: '/itemsUtility/rocio/Jugo_Raíz_Gango.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 200,
@@ -922,7 +864,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Jugo Flor Kaki',
-        img: '/itemsUtility/rocio/Jugo_Flor_Kaki.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 200,
@@ -938,7 +879,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Jugo Harebell',
-        img: '/itemsUtility/rocio/Jugo_Harebell.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 200,
@@ -954,7 +894,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Jugo Flor Melocotón',
-        img: '/itemsUtility/rocio/Jugo_Flor_Melocotón.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 200,
@@ -970,7 +909,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Agua Sim',
-        img: '/itemsUtility/rocio/Agua_Sim.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 200,
@@ -986,7 +924,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Agua Dok',
-        img: '/itemsUtility/rocio/Agua_Dok.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 200,
@@ -1002,7 +939,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Agua Bo',
-        img: '/itemsUtility/rocio/Agua_Bo.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 200,
@@ -1018,7 +954,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Agua Joven',
-        img: '/itemsUtility/rocio/Agua_Joven.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 200,
@@ -1034,7 +969,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Agua Zin',
-        img: '/itemsUtility/rocio/Agua_Zin.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 200,
@@ -1050,7 +984,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Agua Sambo',
-        img: '/itemsUtility/rocio/Agua_Sambo.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 200,
@@ -1066,7 +999,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Agua Mong',
-        img: '/itemsUtility/rocio/Agua_Mong.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 200,
@@ -1082,7 +1014,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Agua Hwal',
-        img: '/itemsUtility/rocio/Agua_Hwal.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 200,
@@ -1098,7 +1029,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Rocío Rojo',
-        img: '/itemsUtility/rocio/Rocío_Rojo.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 200,
@@ -1114,7 +1044,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Rocío Naranja',
-        img: '/itemsUtility/rocio/Rocío_Naranja.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 200,
@@ -1130,7 +1059,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Rocío Amarillo',
-        img: '/itemsUtility/rocio/Rocío_Amarillo.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 200,
@@ -1146,7 +1074,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Rocío Verde',
-        img: '/items/Rocío_Verde.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 200,
@@ -1174,7 +1101,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Rocío Azul',
-        img: '/itemsUtility/rocio/Rocío_azul.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 200,
@@ -1190,7 +1116,6 @@ export const BUFF_LIST: BuffType[] = [
 
     createBuffItem({
         name: 'Rocío Blanco',
-        img: '/itemsUtility/rocio/Rocío_blanco.png',
         cantidad: 1,
         lvUtility: 0,
         maxCantidad: 200,

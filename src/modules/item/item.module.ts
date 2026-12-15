@@ -11,14 +11,20 @@ import { DinamicStatsCalculatorService } from './services/implicitScaling/dinami
 import { ConfiguredItemBonusCalculatorService } from './services/implicitScaling/configured-item-bonus-calculator.service';
 import { SpecificImplicitBonusService } from './services/implicitScaling/specific-implicit-bonus.service';
 import { PiedraBonusCalculatorService } from './services/implicitScaling/piedra-bonus-calculator.service';
+import { BonusModule } from '../bonus/bonus.module';
+import { ItemRewardService } from '../shared/services/item-reward.service';
+import { ItemDetailsService } from './services/item-details.service';
 
 @Module({
   imports: [
-    SharedModule
+    SharedModule,
+    BonusModule
   ],
   controllers: [ItemController],
   providers: [
     ItemService,
+    ItemRewardService,
+    ItemDetailsService,
     ItemFactory,
     ItemHydrationService,
     RandomImplicitBonusService,
@@ -31,7 +37,9 @@ import { PiedraBonusCalculatorService } from './services/implicitScaling/piedra-
   ],
   exports: [
     ItemFactory,
-    ItemService
+    ItemService,
+    ItemRewardService,
+    ItemDetailsService
   ]
 })
 export class ItemModule {}

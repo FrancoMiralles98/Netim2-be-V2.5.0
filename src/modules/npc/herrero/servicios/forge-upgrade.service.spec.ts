@@ -218,6 +218,8 @@ describe('Ejecución de mejoras del herrero', () => {
         const { response, changes } = actions.upgradeItem(input, { itemId: 'sword' });
         expect(response.outcome).toBe('success');
         expect(response.item).toMatchObject({ id: 'sword', upgradeLv: 6, forge: { durability: 3 } });
+        expect(response.item?.price).toBe(300);
+        expect(response.nextPreview?.item.price).toBe(384);
         expect(response.item?.implicitBonus).not.toEqual(input.inventario[0].type === 'equip' ? input.inventario[0].implicitBonus : []);
         expect(response.yang).toBe(input.yang - price);
         expect(response.updatedItems).toEqual([{ id: 'material', cantidad: 3 }]);

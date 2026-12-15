@@ -47,9 +47,11 @@ import { CharacterFightTimerService } from './services/fight/character-fight-tim
 import { CharacterHistorialController } from './controller/character-historial.controller';
 import { CharacterHistorialService } from './services/historial/character-historial.service';
 import { CharacterHistorialOrchestratorService } from './services/historial/character-historial-orchestrator.service';
+import { ItemRewardModule } from '../shared/item-reward.module';
 
 @Module({
   imports: [
+    ItemRewardModule,
     BonusModule,
     SharedModule,
     AuthModule,

@@ -8,6 +8,9 @@ export const GENERAL_SHOP_ITEMS: ShopItemConfig[] = [
     { idItem: IdItem.POCION_ROJA_P, price: 100, },
     { idItem: IdItem.POCION_ROJA_M, price: 200, },
     { idItem: IdItem.POCION_ROJA_G, price: 300, },
+    { idItem: IdItem.POCION_AZUL_P, price: 300, },
+    { idItem: IdItem.POCION_AZUL_M, price: 300, },
+    { idItem: IdItem.POCION_AZUL_G, price: 300, },
     { idItem: IdItem.FUERZA_VERDE, price: 500, },
     { idItem: IdItem.MAGIA_VERDE, price: 200, },
     { idItem: IdItem.MANUAL_DE_LA_PIEDRA, price: 30000,  },
@@ -16,6 +19,9 @@ export const GENERAL_SHOP_ITEMS: ShopItemConfig[] = [
     { idItem: IdItem.OBJETO_ENCANTADO, price: 2000},
     { idItem: IdItem.OBJETO_DE_ASCENDENCIA, price: 2000},
     { idItem: IdItem.OBJETO_MISTICO, price: 2000},
+    { idItem: IdItem.ESENCIA_ARCANA, price: 2000},
+    { idItem: IdItem.PINZAS_DEL_TIEMPO, price: 2000},
+    { idItem: IdItem.PRISMA_DE_TRANSFIGURACION, price: 2000},
 
 ];
 export const WEAPONS_SHOP_ITEMS: ShopItemConfig[] = [

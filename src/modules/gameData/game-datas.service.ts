@@ -8,6 +8,7 @@ import { ItemService } from '../item/item.service';
 import { FORGE_ATTEMPT_MODIFIERS_CONFIG } from '../npc/herrero/config/forge-attempt-modifiers.config';
 import { STONE_CLEANING_REQUIRED_ITEM_ID } from '../npc/orfebre/config/stone-cleaning.config';
 import { STONE_EXTRACTION_REQUIRED_ITEM_ID } from '../npc/orfebre/config/stone-extraction.config';
+import { STONE_SLOTS_REROLL_REQUIRED_ITEM_ID } from '../npc/orfebre/config/stone-slots-reroll.config';
 import { ReinosBuff } from './reinos/reinos-buff.config';
 import { MAX_CHARACTERS } from './const/max-characters.const';
 import { ATTRIBUTE_EFFECTS_CONFIG } from './const/attributes-config';
@@ -23,7 +24,8 @@ import { STATUS_EFFECTS_CONFIG } from '../fight/config/status-effects.config';
 import { ZONES_CONFIG } from './const/zones-config.const';
 import type { GameConfigApiResponse } from './types/game-config-response.type';
 import { STONE_INSERTION_SUCCESS_CHANCE } from '../npc/orfebre/config/stone-insertion.config';
-import { ENCHANT_CONFIG } from '../npc/encantador/config/enchant.config';
+import { ENCHANT_CONFIG, ENCHANT_EQUIPMENT_TYPES, MAX_LOCKED_EXPLICIT_BONUSES } from '../npc/encantador/config/enchant.config';
+import { BonusService } from '../bonus/bonus.service';
 import { ITEM_WEIGHT_RARITY_CONFIG } from '../bonus/config/item-weight-rarity.config';
 import { EQUIPMENT_TIER_BONUS_PROBABILITIES } from '../bonus/config/tier-bonus-probabilites.config';
 import { MIN_MULTIPLIER, SCALING_PER_ITEM_LV } from '../bonus/config/item-lv-bonus-scaling.config';
@@ -34,6 +36,7 @@ export class GameDatasService {
         private characterService: CharacterService,
         private characterMapper: CharacterMapper,
         private readonly itemService: ItemService,
+        private readonly bonusService: BonusService,
     ) { }
 
     getGameConfig(race: CharacterRace, speciality?: CharacterSpeciality): GameConfigApiResponse {
@@ -87,10 +90,16 @@ export class GameDatasService {
                 actions: [
                     { event: 'broken_stones_cleaned', item: this.itemService.getItems({ items: [{ idItem: STONE_CLEANING_REQUIRED_ITEM_ID }] })[0] },
                     { event: 'stone_extracted', item: this.itemService.getItems({ items: [{ idItem: STONE_EXTRACTION_REQUIRED_ITEM_ID }] })[0] },
+                    { event: 'stone_slots_rerolled', item: this.itemService.getItems({ items: [{ idItem: STONE_SLOTS_REROLL_REQUIRED_ITEM_ID }] })[0] },
                 ],
                 successChance: STONE_INSERTION_SUCCESS_CHANCE
             },
             encantador: {
+                max_locked_explicit_bonuses: MAX_LOCKED_EXPLICIT_BONUSES,
+                // El contrato conserva este nombre; los valores son umbrales mínimos de referencia.
+                max_rarity_by_equip_type: Object.fromEntries(ENCHANT_EQUIPMENT_TYPES.map(type =>
+                    [type, this.bonusService.getMinimumRarityWeights(type)],
+                )) as GameConfigApiResponse['encantador']['max_rarity_by_equip_type'],
                 actions: {
                     lowLevelMax: ENCHANT_CONFIG.lowLevelMax,
                     regularBonusLimit: ENCHANT_CONFIG.regularBonusLimit,
@@ -106,6 +115,13 @@ export class GameDatasService {
                     fifth: this.itemService.getItems({ items: [{ idItem: ENCHANT_CONFIG.fifth }] })[0],
                     add6_7: this.itemService.getItems({ items: [{ idItem: ENCHANT_CONFIG.add6_7 }] })[0],
                     change6_7: this.itemService.getItems({ items: [{ idItem: ENCHANT_CONFIG.change6_7 }] })[0],
+                    changeRandomImplicit: {
+                        low: this.itemService.getItems({ items: [{ idItem: ENCHANT_CONFIG.changeRandomImplicit.low }] })[0],
+                        high: this.itemService.getItems({ items: [{ idItem: ENCHANT_CONFIG.changeRandomImplicit.high }] })[0],
+                    },
+                    rerollItemLv: this.itemService.getItems({ items: [{ idItem: ENCHANT_CONFIG.rerollItemLv }] })[0],
+                    lockBonus: this.itemService.getItems({ items: [{ idItem: ENCHANT_CONFIG.lockBonus }] })[0],
+                    unlockBonus: this.itemService.getItems({ items: [{ idItem: ENCHANT_CONFIG.unlockBonus }] })[0],
                 },
                 equipment_tier_bonus_probabilities: {
                     normal: EQUIPMENT_TIER_BONUS_PROBABILITIES.normal.normal,

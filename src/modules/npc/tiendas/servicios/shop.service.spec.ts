@@ -131,7 +131,7 @@ describe('Tiendas NPC', () => {
 
     it('crea instancias independientes para pociones con reserva', () => {
         const reserve = createPocionItem({
-            idItem: IdItem.POCION_ROJA_M, name: 'Poción de reserva de prueba', img: '', description: '',
+            idItem: IdItem.POCION_ROJA_M, name: 'Poción de reserva de prueba', description: '',
             price: 100, maxCantidad: 200, potionType: 'reserve', resource: ['hp'],
             reserve: { actual: 1000, max: 1000 },
         });
@@ -178,35 +178,108 @@ describe('Tiendas NPC', () => {
         const source = character();
         const potion = items.getItems({ items: [{ idItem: potionId, quantity: 20 }] })[0];
         source.inventario = [inventoryItem(potion)];
-        const result = actions.sellItem(source, 'general', { itemId: 'stored', quantity: 5 });
-        expect(result.response).toMatchObject({ totalPrice: POCION_LIST[0].price * 5,
-            yang: 10000 + POCION_LIST[0].price * 5, updatedItems: [{ id: 'stored', cantidad: 15 }] });
+        const result = actions.sellItem(source, 'general', [{ itemId: 'stored', quantity: 5 }]);
+        expect(result.response).toMatchObject([{ totalPrice: POCION_LIST[0].price * 5,
+            yang: 10000 + POCION_LIST[0].price * 5, updatedItems: [{ id: 'stored', cantidad: 15 }] }]);
         expect(source.inventario[0]).toMatchObject({ cantidad: 20 });
     });
 
     it('elimina todo el stack al vender su cantidad completa', () => {
         const source = character();
         source.inventario = [inventoryItem({ ...POCION_LIST[0], cantidad: 5 })];
-        const result = actions.sellItem(source, 'armors', { itemId: 'stored', quantity: 5 });
+        const result = actions.sellItem(source, 'armors', [{ itemId: 'stored', quantity: 5 }]);
         expect(result.changes.inventario).toEqual([]);
-        expect(result.response.updatedItems).toEqual([{ id: 'stored', cantidad: 0 }]);
+        expect(result.response[0].updatedItems).toEqual([{ id: 'stored', cantidad: 0 }]);
     });
 
     it('vende un equipo por instancia y rechaza cantidades mayores a 1', () => {
         const source = character();
         source.inventario = [inventoryItem(items.getItems({ items: [{ idItem: IdItem.ESPADA }] })[0])];
-        expect(() => actions.sellItem(source, 'weapons', { itemId: 'stored', quantity: 2 })).toThrow(BadRequestException);
-        const result = actions.sellItem(source, 'weapons', { itemId: 'stored' });
+        expect(() => actions.sellItem(source, 'weapons', [{ itemId: 'stored', quantity: 2 }])).toThrow(BadRequestException);
+        const result = actions.sellItem(source, 'weapons', [{ itemId: 'stored' }]);
         expect(result.changes.inventario).toEqual([]);
-        expect(result.response.updatedItems).toEqual([{ id: 'stored' }]);
+        expect(result.response[0].updatedItems).toEqual([{ id: 'stored' }]);
+    });
+
+    it('paga por la mejora real del equipo y recalcula precios y rarezas antiguos antes de vender', () => {
+        const source = character();
+        const [base] = items.getItems({ items: [{ idItem: IdItem.ESPADA, upgradeLv: 3 }] });
+        if (base.type !== 'equip') throw new Error('Equipo de prueba inválido');
+        source.inventario = [inventoryItem({ ...base, price: 999999, rarity: 'Ancestral' })];
+        const before = structuredClone(source);
+        const result = actions.sellItem(source, 'weapons', [{ itemId: 'stored' }]);
+        expect(result.response).toMatchObject([{ totalPrice: 174, yang: 10174 }]);
+        expect(result.changes.inventario).toEqual([]);
+        expect(source).toEqual(before);
+    });
+
+    it('vende una selección mixta por HTTP y devuelve orden, deltas y saldo final comunes', async () => {
+        const source = character();
+        const sword = items.getItems({ items: [{ idItem: IdItem.ESPADA, upgradeLv: 3 }] })[0];
+        source.inventario = [inventoryItem({ ...POCION_LIST[0], cantidad: 5 }, 'partial'),
+            inventoryItem(sword, 'sword'), inventoryItem({ ...POCION_LIST[0], cantidad: 2 }, 'whole')];
+        const before = structuredClone(source);
+        repository.getCharacterById.mockResolvedValue({ ...source, user_owner: 'owner' });
+        const selection = [{ itemId: 'sword' }, { itemId: 'partial', quantity: 3 }, { itemId: 'whole', quantity: 2 }];
+        const { body } = await request(app.getHttpServer()).post(`/npc/shops/general/characters/${characterId}/sell`)
+            .send(selection).expect(200);
+        const yang = 10000 + 174 + POCION_LIST[0].price * 5;
+        expect(body.data).toEqual([
+            { shopId: 'general', itemId: 'sword', quantity: 1, totalPrice: 174, yang, updatedItems: [{ id: 'sword' }] },
+            { shopId: 'general', itemId: 'partial', quantity: 3, totalPrice: POCION_LIST[0].price * 3, yang,
+                updatedItems: [{ id: 'partial', cantidad: 2 }] },
+            { shopId: 'general', itemId: 'whole', quantity: 2, totalPrice: POCION_LIST[0].price * 2, yang,
+                updatedItems: [{ id: 'whole', cantidad: 0 }] },
+        ]);
+        expect(repository.updateCharacterById).toHaveBeenCalledTimes(1);
+        expect(repository.updateCharacterById).toHaveBeenCalledWith(characterId, {
+            inventario: [{ ...source.inventario[0], cantidad: 2 }], yang,
+        }, session);
+        expect(source).toEqual(before);
+    });
+
+    it.each(['missing', 'stock', 'duplicate'])('rechaza toda la selección sin guardar si una entrada falla: %s', async reason => {
+        const source = character();
+        source.inventario = [inventoryItem({ ...POCION_LIST[0], cantidad: 5 }, 'first'),
+            inventoryItem({ ...POCION_LIST[0], cantidad: 2 }, 'second')];
+        const before = structuredClone(source);
+        repository.getCharacterById.mockResolvedValue({ ...source, user_owner: 'owner' });
+        const second = reason === 'missing' ? { itemId: 'missing' }
+            : reason === 'stock' ? { itemId: 'second', quantity: 3 } : { itemId: 'first' };
+        await request(app.getHttpServer()).post(`/npc/shops/general/characters/${characterId}/sell`)
+            .send([{ itemId: 'first' }, second]).expect(reason === 'missing' ? 404 : 400);
+        expect(repository.updateCharacterById).not.toHaveBeenCalled();
+        expect(source).toEqual(before);
+        expect(session.endSession).toHaveBeenCalledTimes(1);
+    });
+
+    it('valida el saldo combinado de todas las ventas antes de consumir', () => {
+        const source = character();
+        source.yang = Number.MAX_SAFE_INTEGER - POCION_LIST[0].price;
+        source.inventario = [inventoryItem({ ...POCION_LIST[0], cantidad: 1 }, 'first'),
+            inventoryItem({ ...POCION_LIST[0], cantidad: 1 }, 'second')];
+        const before = structuredClone(source);
+        expect(() => actions.sellItem(source, 'general', [{ itemId: 'first' }, { itemId: 'second' }]))
+            .toThrow(BadRequestException);
+        expect(source).toEqual(before);
+    });
+
+    it('exige un array no vacío y valida cada DTO de venta antes de cargar el personaje', async () => {
+        const route = `/npc/shops/general/characters/${characterId}/sell`;
+        for (const body of [{ itemId: 'stored' }, [], [null], [123], [[]], [{}],
+            [{ itemId: 'stored' }, { itemId: ' ' }], [{ itemId: 'stored', quantity: -1 }],
+            [{ itemId: 'stored', quantity: 1.5 }]]) {
+            await request(app.getHttpServer()).post(route).send(body).expect(400);
+        }
+        expect(repository.getCharacterById).not.toHaveBeenCalled();
     });
 
     it('rechaza ventas inexistentes, cantidades insuficientes y desbordamientos de saldo', () => {
         const source = character();
-        expect(() => actions.sellItem(source, 'general', { itemId: 'missing' })).toThrow(NotFoundException);
+        expect(() => actions.sellItem(source, 'general', [{ itemId: 'missing' }])).toThrow(NotFoundException);
         source.inventario = [inventoryItem({ ...POCION_LIST[0], cantidad: 5 })];
-        expect(() => actions.sellItem(source, 'general', { itemId: 'stored', quantity: 6 })).toThrow(BadRequestException);
-        expect(() => actions.sellItem({ ...source, yang: Number.MAX_SAFE_INTEGER }, 'general', { itemId: 'stored' })).toThrow(BadRequestException);
+        expect(() => actions.sellItem(source, 'general', [{ itemId: 'stored', quantity: 6 }])).toThrow(BadRequestException);
+        expect(() => actions.sellItem({ ...source, yang: Number.MAX_SAFE_INTEGER }, 'general', [{ itemId: 'stored' }])).toThrow(BadRequestException);
     });
 
     it('detecta configuraciones inválidas y ofertas duplicadas', () => {
@@ -239,9 +312,10 @@ describe('Tiendas NPC', () => {
         source.inventario = [inventoryItem({ ...POCION_LIST[0], cantidad: 2 })];
         repository.getCharacterById.mockResolvedValueOnce({ ...source, user_owner: 'owner' });
         const { body } = await request(app.getHttpServer()).post(`/npc/shops/general/characters/${characterId}/sell`)
-            .send({ itemId: 'stored' }).expect(200);
-        expect(body.data.totalPrice).toBe(POCION_LIST[0].price);
-        expect(body.data.updatedItems).toEqual([{ id: 'stored', cantidad: 1 }]);
+            .send([{ itemId: 'stored' }]).expect(200);
+        expect(body.data).toHaveLength(1);
+        expect(body.data[0].totalPrice).toBe(POCION_LIST[0].price);
+        expect(body.data[0].updatedItems).toEqual([{ id: 'stored', cantidad: 1 }]);
     });
 
     it('verifica propiedad en el orquestador y no guarda acciones fallidas', async () => {

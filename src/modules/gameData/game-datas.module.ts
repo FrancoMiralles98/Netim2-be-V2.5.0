@@ -4,9 +4,10 @@ import { GameDatasController } from './game-datas.controller';
 import { AuthModule } from '../auth/auth.module';
 import { CharacterModule } from '../character/character.module';
 import { ItemModule } from '../item/item.module';
+import { BonusModule } from '../bonus/bonus.module';
 
 @Module({
-  imports: [AuthModule,CharacterModule,ItemModule],
+  imports: [AuthModule,CharacterModule,ItemModule,BonusModule],
   controllers: [GameDatasController],
   providers: [GameDatasService],
 })
