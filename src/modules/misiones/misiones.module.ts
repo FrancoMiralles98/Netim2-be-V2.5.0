@@ -6,6 +6,7 @@ import { MissionCatalogService } from './services/mission-catalog.service';
 import { MissionProgressService } from './services/mission-progress.service';
 import { MissionRewardService } from './services/mission-reward.service';
 import { ItemRewardModule } from '../shared/item-reward.module';
+import { MissionAvailabilityService } from './services/mission-availability.service';
 
 @Module({
   imports: [
@@ -14,12 +15,14 @@ import { ItemRewardModule } from '../shared/item-reward.module';
     MobModule,
   ],
   providers: [
+    MissionAvailabilityService,
     MisionesService,
     MissionCatalogService,
     MissionProgressService,
     MissionRewardService
   ],
   exports: [
+    MissionAvailabilityService,
     MisionesService,
     MissionCatalogService,
     MissionProgressService,

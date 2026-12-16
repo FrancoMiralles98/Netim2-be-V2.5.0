@@ -11,8 +11,8 @@ export class GameDatasController {
   constructor(private readonly gameDatasService: GameDatasService) { }
 
   @Get('config')
-  getGameConfig(@Query() query: GetGameConfigDto): { data: GameConfigApiResponse } {
-    return { data: this.gameDatasService.getGameConfig(query.race, query.speciality) };
+  async getGameConfig(@Req() request: AuthRequest, @Query() query: GetGameConfigDto): Promise<{ data: GameConfigApiResponse }> {
+    return { data: await this.gameDatasService.getGameConfigForCharacter(query.characterId, request.user.accountId) };
   }
 
   @Get('character-selection-data')

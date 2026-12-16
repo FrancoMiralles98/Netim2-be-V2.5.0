@@ -19,6 +19,8 @@ import { ATTRIBUTE_EFFECTS_CONFIG } from './const/attributes-config';
 import { GameDatasService } from './game-datas.service';
 import { ENCHANT_CONFIG, ENCHANT_EQUIPMENT_TYPES, MAX_LOCKED_EXPLICIT_BONUSES } from '../npc/encantador/config/enchant.config';
 import { BonusService } from '../bonus/bonus.service';
+import { MissionAvailabilityService } from '../misiones/services/mission-availability.service';
+import { CharacterRepository } from '../character/repository/character-repository';
 import { ITEM_WEIGHT_RARITY_CONFIG } from '../bonus/config/item-weight-rarity.config';
 import { EQUIPMENT_TIER_BONUS_PROBABILITIES } from '../bonus/config/tier-bonus-probabilites.config';
 import { MIN_MULTIPLIER, SCALING_PER_ITEM_LV } from '../bonus/config/item-lv-bonus-scaling.config';
@@ -31,7 +33,8 @@ describe('GameDatasService game config', () => {
     beforeAll(async () => {
         module = await Test.createTestingModule({ imports: [ItemModule] }).compile();
         items = module.get(ItemService);
-        service = new GameDatasService({} as CharacterService, new CharacterMapper(), items, module.get(BonusService));
+        service = new GameDatasService({} as CharacterService, new CharacterMapper(), items, module.get(BonusService),
+            new MissionAvailabilityService(), {} as CharacterRepository);
     });
     afterAll(async () => { await module.close(); });
 
