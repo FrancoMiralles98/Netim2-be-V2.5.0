@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type {
-    CharacterPersistence, IdMissionsList, IdMobList, MissionObjective, MissionObjectiveDetail, MissionProgress,
-    MissionStep, MissionStepDetail,
+    CharacterPersistence, IdMissionsList, IdMobList, MissionProgress,
+    MissionObjective, MissionObjectiveDetail, MissionStep, MissionStepDetail,
 } from 'netim2-shared';
 import { ITEM_LIST } from '../../item/const/items.const';
 import { MOB_LIST } from '../../mob/const/mob-list.const';

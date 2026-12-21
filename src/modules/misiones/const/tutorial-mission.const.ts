@@ -11,7 +11,7 @@ export const TUTORIAL_MISSIONS: readonly CatalogMission[] = [
         sequentialSteps: true,
         prerequisites: { minLevel: 1 },
         rewards: [
-            { type: 'yang', amount: 250 },
+            { type: 'yang', amount: 500 },
             { type: 'exp', amount: 140 },
             { type: 'item', itemId: IdItem.POCION_ROJA_P, rewardOptions: { type: 'generic_utility', cantidad: 10 } }
         ],
@@ -59,7 +59,7 @@ export const TUTORIAL_MISSIONS: readonly CatalogMission[] = [
         owner: "capitan",
         shortDescription: "Sube 1 punto a uno de tus atributos",
         note: "En la ventana de General del Perfil, estara la sección Atributos, donde podras utilizar tus puntos para subir las estadisticas a tu personaje.",
-        prerequisites: { minLevel: 1, claimedMissionIds: [IdMissionsList.NOMBRE_TUTORIAL_1] },
+        prerequisites: { claimedMissionIds: [IdMissionsList.NOMBRE_TUTORIAL_1] },
         rewards: [
             {
                 type: 'item', itemId: IdItem.POCION_ROJA_P, rewardOptions: { type: 'generic_utility', cantidad: 10 }
@@ -67,7 +67,7 @@ export const TUTORIAL_MISSIONS: readonly CatalogMission[] = [
             {
                 type: 'item', itemId: IdItem.ESCUDO_DE_BATALLA,
             },
-            { type: 'yang', amount: 250 },
+            { type: 'yang', amount: 750 },
             { type: 'exp', amount: 150 },
         ],
         steps: [
@@ -94,7 +94,7 @@ export const TUTORIAL_MISSIONS: readonly CatalogMission[] = [
         description: "tutorial del herrero",
         category: "tutorial",
         owner: "herrero",
-        prerequisites: { minLevel: 1, claimedMissionIds: [IdMissionsList.NOMBRE_TUTORIAL_2] },
+        prerequisites: { claimedMissionIds: [IdMissionsList.NOMBRE_TUTORIAL_2] },
         rewards: [
             {
                 type: 'item', itemId: IdItem.POCION_ROJA_P, rewardOptions: { type: 'generic_utility', cantidad: 10 }
@@ -102,7 +102,7 @@ export const TUTORIAL_MISSIONS: readonly CatalogMission[] = [
             {
                 type: 'item', itemId: IdItem.BRAZALETE_DE_MADERA, rewardOptions: { type: 'equip', superficial: { upgradeLv: 3 } }
             },
-            { type: 'yang', amount: 1000 },
+            { type: 'yang', amount: 1500 },
             { type: 'exp', amount: 350 },
         ],
         steps: [
@@ -145,10 +145,13 @@ export const TUTORIAL_MISSIONS: readonly CatalogMission[] = [
         description: "tutorial del encantador",
         category: "tutorial",
         owner: "encantador",
-        prerequisites: { minLevel: 1 },
+        prerequisites: { claimedMissionIds: [IdMissionsList.NOMBRE_TUTORIAL_3] },
         rewards: [
             {
-                type: 'item', itemId: IdItem.POCION_ROJA_P, rewardOptions: { type: 'generic_utility', cantidad: 15 }
+                type: 'item', itemId: IdItem.POCION_ROJA_P, rewardOptions: { type: 'generic_utility', cantidad: 10 }
+            },
+            {
+                type: 'item', itemId: IdItem.POCION_AZUL_P, rewardOptions: { type: 'generic_utility', cantidad: 5 }
             },
             {
                 type: 'item', itemId: IdItem.COLLAR_DE_MADERA,
@@ -207,7 +210,7 @@ export const TUTORIAL_MISSIONS: readonly CatalogMission[] = [
         category: "tutorial",
         owner: "orfebre",
         shortDescription: "Tutorial orfebrería",
-        prerequisites: { minLevel: 1 },
+        prerequisites: { claimedMissionIds: [IdMissionsList.NOMBRE_TUTORIAL_4] },
         raceEquipmentReward: [{
             equipmentType: 'armadura',
             grantOn: 'accept',
@@ -237,7 +240,7 @@ export const TUTORIAL_MISSIONS: readonly CatalogMission[] = [
         ],
         steps: [{
             id: 1, objectives: [
-                { id: 1, type: "action", action: { event: "equipment_stone_added" }, quantity: 1 },
+                { id: 1, type: "action", action: { event: "try_equipment_stone_added" }, quantity: 1 },
             ]
         }],
     },

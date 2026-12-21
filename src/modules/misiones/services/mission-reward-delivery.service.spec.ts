@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getConnectionToken } from '@nestjs/mongoose';
 import { IdItem, IdMissionsList, IdMob, type CharacterPersistence, type MissionDefinition } from 'netim2-shared';
+import { BadRequestException } from '@nestjs/common';
 import { LimitBonusService } from '../../bonus/services/limit-bonus.service';
 import { GENERAL_CHARACTER } from '../../character/const/general-character.const';
 import { ATTRIBUTE_BASE_BY_RACE } from '../../character/const/statsProgress/attribute-base-by-race.const';
@@ -282,6 +283,63 @@ describe('Recompensas de aceptación, pasos y equipo por raza', () => {
             await service.insertStone('character', 'owner', { equipmentItemId: 'equipment', stoneItemId: 'stone' });
             expect(stored.yang).toBe(initialYang + 40);
         } else expect(stored.mission_option.missionsInProgress[0].rewardDelivery).toBeUndefined();
+    });
+
+    it.each(['stone_inserted', 'stone_insert_failed'] as const)('cuenta el intento y entrega el paso tanto en éxito como en fallo: %s', async type => {
+        definition.steps = [{ id: 1, objectives: [{ id: 1, type: 'action', action: {
+            event: 'try_equipment_stone_added', itemId: IdItem.ESPADA, stoneId: IdItem.PIEDRA_DE_IRA,
+        }, quantity: 2 }], rewards: [{ type: 'yang', amount: 40 }] }];
+        stored = start();
+        const detail = await module.get(MissionCatalogService).describe(definition, stored, now);
+        expect(detail?.steps[0].objectives[0]).toMatchObject({ action: { event: 'try_equipment_stone_added' } });
+        const equipment = module.get(ItemService).getCoreItemInfoByIdItem(IdItem.ESPADA);
+        const initialYang = stored.yang;
+        orfebreActions.insertStone.mockReturnValue({ changes: { inventario: [] }, response: {
+            item: equipment, updatedItems: [], event: { type, consumedStone: { idItem: IdItem.PIEDRA_DE_IRA } },
+        } });
+        const service = module.get(OrfebreOrchestratorService);
+        const request = { equipmentItemId: 'equipment', stoneItemId: 'stone' };
+        await service.insertStone('character', 'owner', request);
+        expect(stored.mission_option.missionsInProgress[0].objectivesProgress).toEqual([{ objectiveId: 1, count: 1 }]);
+        expect(stored.yang).toBe(initialYang);
+        const response = await service.insertStone('character', 'owner', request);
+        expect(stored.mission_option.missionsInProgress[0].objectivesProgress).toEqual([{ objectiveId: 1, count: 2 }]);
+        expect(stored.mission_option.missionsInProgress[0].rewardDelivery?.rewardedStepIds).toEqual([1]);
+        expect(stored.yang).toBe(initialYang + 40);
+        expect(response).toHaveProperty('missionUpdates.changes.yang', initialYang + 40);
+        expect(repository.updateCharacterById.mock.calls[1][2]).toBe(session);
+        await service.insertStone('character', 'owner', request);
+        expect(stored.yang).toBe(initialYang + 40);
+    });
+
+    it.each(['equipment', 'stone'] as const)('respeta el filtro de %s en los objetivos de intento', async filter => {
+        definition.steps = [{ id: 1, objectives: [{ id: 1, type: 'action', action: {
+            event: 'try_equipment_stone_added',
+            itemId: filter === 'equipment' ? IdItem.DAGA : IdItem.ESPADA,
+            stoneId: filter === 'stone' ? IdItem.PIEDRA_ROTA : IdItem.PIEDRA_DE_IRA,
+        }, quantity: 1 }], rewards: [{ type: 'yang', amount: 40 }] }];
+        stored = start();
+        const before = structuredClone(stored.mission_option);
+        const initialYang = stored.yang;
+        orfebreActions.insertStone.mockReturnValue({ changes: { inventario: [] }, response: {
+            item: module.get(ItemService).getCoreItemInfoByIdItem(IdItem.ESPADA), updatedItems: [],
+            event: { type: 'stone_insert_failed', consumedStone: { idItem: IdItem.PIEDRA_DE_IRA } },
+        } });
+        await module.get(OrfebreOrchestratorService).insertStone('character', 'owner', { equipmentItemId: 'equipment', stoneItemId: 'stone' });
+        expect(stored.mission_option).toEqual(before);
+        expect(stored.yang).toBe(initialYang);
+    });
+
+    it('no registra intentos cuando las validaciones de inserción rechazan la acción', async () => {
+        const register = jest.spyOn(progress, 'register');
+        const settle = jest.spyOn(delivery, 'settle');
+        orfebreActions.insertStone.mockImplementationOnce(() => { throw new BadRequestException('No hay slots'); });
+        await expect(module.get(OrfebreOrchestratorService).insertStone('character', 'owner', {
+            equipmentItemId: 'equipment', stoneItemId: 'stone',
+        })).rejects.toThrow('No hay slots');
+        expect(register).not.toHaveBeenCalled();
+        expect(settle).not.toHaveBeenCalled();
+        expect(repository.updateCharacterById).not.toHaveBeenCalled();
     });
 
     it('conserva las marcas de entrega al recargar el documento y no vuelve a premiar el intento', () => {

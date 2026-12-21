@@ -172,8 +172,6 @@ export class CharacterService {
             const newCharacter = this.characterMapper.toPersistence(entity)
 
             this.InicializateBaseValues(newCharacter)
-            newCharacter.yang += 6000000
-            newCharacter.puntos_atributos += 100
 
             const characterCreated = await this.characterRepository.createCharacter(
                 newCharacter,

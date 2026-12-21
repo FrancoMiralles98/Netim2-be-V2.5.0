@@ -9,7 +9,7 @@ export const MAIN_MISSIONS: readonly CatalogMission[] = [
         category: "main",
         owner: "herrero",
         note: "En el herrero puedes mejorar tus equipos y piedras, aumentando su poder.",
-        prerequisites: { minLevel: 2, claimedMissionIds: [IdMissionsList.NOMBRE_TUTORIAL_2] },
+        prerequisites: { minLevel: 4 },
         rewards: [],
         sequentialSteps: true,
         steps: [
@@ -31,7 +31,7 @@ export const MAIN_MISSIONS: readonly CatalogMission[] = [
         description: "La ciudad huele a sangre, sudor y miedo… necesitamos algo que recuerde a la gente que aún hay belleza en este mundo. El boticario me ha pedido ayuda para preparar ungüentos y tónicos calmantes para los heridos, pero también para levantar el ánimo de quienes han perdido a sus familias en los ataques.Para eso necesita un material simple, pero valioso: Diente de Jabalí. Al molerlo y mezclarlo con ciertas hierbas, puede preparar un ungüento fuerte que ayuda a cerrar heridas y reducir la fiebre.No será una tarea complicada, pero tampoco inútil. Cada diente que traigas puede convertirse en medicina, y cada medicina puede mantener con vida a alguien que aún quiere luchar.Ve a cazar jabalíes, consigue lo necesario y vuelve con el boticario. No todas las victorias se ganan con una espada en la mano; algunas empiezan con algo tan humilde como un remedio bien preparado.",
         category: "main",
         owner: "tienda_general",
-        prerequisites: { minLevel: 4, claimedMissionIds: [IdMissionsList.NACE_UN_ESPECIALISTA] },
+        prerequisites: { minLevel: 4, claimedMissionIds: [IdMissionsList.UN_FAVOR_DEL_HERRERO] },
         rewards: [],
         steps: [{
             id: 1, objectives: [

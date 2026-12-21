@@ -30,13 +30,17 @@ export class OrfebreOrchestratorService {
         return this.execute(characterId, accountId, character => this.actions.rerollStoneSlots(character, request));
     }
 
-    /** Inserta para el personaje de la cuenta autenticada y persiste todo en una transacción. */
+    /** Registra cada intento válido y, si tiene éxito, también la inserción; persiste todo junto. */
     insertStone(characterId: string, accountId: string, request: InsertStoneRequest): Promise<InsertStoneResponse> {
-        return this.execute(characterId, accountId, character => this.actions.insertStone(character, request), result =>
-            result.response.event.type === 'stone_inserted' ? [{ type: 'action', action: {
-                event: 'equipment_stone_added', itemId: result.response.item.idItem,
-                stoneId: result.response.event.consumedStone.idItem as StoneAddedAction['stoneId'],
-            } }] : []);
+        return this.execute(characterId, accountId, character => this.actions.insertStone(character, request), result => {
+            const details = { itemId: result.response.item.idItem,
+                stoneId: result.response.event.consumedStone.idItem as StoneAddedAction['stoneId'] };
+            const events: MissionEvent[] = [{ type: 'action', action: { event: 'try_equipment_stone_added', ...details } }];
+            if (result.response.event.type === 'stone_inserted') {
+                events.push({ type: 'action', action: { event: 'equipment_stone_added', ...details } });
+            }
+            return events;
+        });
     }
 
     /** Recupera la piedra y guarda equipo, consumible e inventario como una sola operación. */
