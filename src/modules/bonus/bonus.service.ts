@@ -74,8 +74,8 @@ export class BonusService {
      * Devuelve la misma instancia y conserva sus propiedades adicionales. No persiste.
      */
     updateItemWeightAndRarity<T extends EquipType>(item: T): T & { maxWeight: number } {
-        const { weight, rarity, maxWeight } = this.getItemWeightRating(item);
-        const price = this.sellPrices.calculate(item.lvReq, item.upgradeLv, rarity);
+        const { weight, rarity, maxWeight, percentage } = this.getItemWeightRating(item);
+        const price = this.sellPrices.calculate(item.lvReq, item.upgradeLv, percentage);
         return Object.assign(item, { weight, rarity, maxWeight, price });
     }
 

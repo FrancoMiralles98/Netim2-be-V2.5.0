@@ -3,27 +3,13 @@ import type { CatalogMission } from '../types/mission-api.types';
 
 export const MAIN_MISSIONS: readonly CatalogMission[] = [
     {
-        id: IdMissionsList.UN_NUEVO_COMIENZO,
-        name: "Un nuevo comienzo",
-        description: "Escucha bien, recluta. No llevas mucho tiempo en esta ciudad, pero ya habrás notado que algo anda mal en estas tierras. Los Netims han comenzado a surgir de la nada, como gotas de agua que caen del cielo, y su presencia corrompe todo lo que toca. No solo quiebran la calma de la tierra… también trastornan a las criaturas que habitan en ella. Los perros salvajes, que antes vagaban sin ser más que una molestia menor, ahora se han vuelto agresivos, rabiosos y hambrientos de sangre. Antes de confiarte tareas mayores, quiero que salgas de las murallas y te enfrentes a ellos. Ve, limpia los alrededores de estas bestias y vuelve con prueba de tu cacería. Considera esto tu bautismo, muchacho… si no puedes con unos perros trastornados, jamás estarás listo para encarar lo que los Netims han traído consigo.",
-        category: "main",
-        owner: "capitan",
-        prerequisites: { minLevel: 1 },
-        rewards: [],
-        steps: [{
-            id: 1, objectives: [
-                { id: 1, type: "hunt", target: { mobIds: [IdMob.PERRO_SALVAJE] }, quantity: 3 },
-            ]
-        }],
-    },
-    {
         id: IdMissionsList.UN_FAVOR_DEL_HERRERO,
         name: "Un favor del herrero",
         description: "Bien, recluta. El herrero ha pedido ayuda, y cuando el herrero pide algo, más vale escuchar. Desde que los Netims empezaron a aparecer, el trabajo en la forja se ha vuelto más exigente. Las armas se quiebran más rápido, las armaduras no resisten como antes, y necesitamos mantener el equipo de la ciudad en buen estado.Según él, le faltan materiales básicos para seguir trabajando. Necesita Garras de Lobo. No son difíciles de conseguir, pero no te confíes: los lobos de la zona ya no son simples animales. La corrupción los ha vuelto más agresivos, y acercarte demasiado puede costarte caro.Consigue lo que te pide y llévaselo. A cambio, te enseñará lo básico sobre el sistema de mejora de equipo. Aprenderás cómo reforzar tus armas y armaduras para enfrentar enemigos cada vez más peligrosos.No lo veas como un simple mandado. Entender cómo mejorar tu equipo puede ser la diferencia entre volver con vida… o quedar tirado en el campo.",
         category: "main",
         owner: "herrero",
         note: "En el herrero puedes mejorar tus equipos y piedras, aumentando su poder.",
-        prerequisites: { minLevel: 2, claimedMissionIds: [IdMissionsList.CONOCETE_A_TI_MISMO] },
+        prerequisites: { minLevel: 4 },
         rewards: [],
         sequentialSteps: true,
         steps: [
@@ -45,7 +31,7 @@ export const MAIN_MISSIONS: readonly CatalogMission[] = [
         description: "La ciudad huele a sangre, sudor y miedo… necesitamos algo que recuerde a la gente que aún hay belleza en este mundo. El boticario me ha pedido ayuda para preparar ungüentos y tónicos calmantes para los heridos, pero también para levantar el ánimo de quienes han perdido a sus familias en los ataques.Para eso necesita un material simple, pero valioso: Diente de Jabalí. Al molerlo y mezclarlo con ciertas hierbas, puede preparar un ungüento fuerte que ayuda a cerrar heridas y reducir la fiebre.No será una tarea complicada, pero tampoco inútil. Cada diente que traigas puede convertirse en medicina, y cada medicina puede mantener con vida a alguien que aún quiere luchar.Ve a cazar jabalíes, consigue lo necesario y vuelve con el boticario. No todas las victorias se ganan con una espada en la mano; algunas empiezan con algo tan humilde como un remedio bien preparado.",
         category: "main",
         owner: "tienda_general",
-        prerequisites: { minLevel: 4, claimedMissionIds: [IdMissionsList.NACE_UN_ESPECIALISTA] },
+        prerequisites: { minLevel: 4, claimedMissionIds: [IdMissionsList.UN_FAVOR_DEL_HERRERO] },
         rewards: [],
         steps: [{
             id: 1, objectives: [

@@ -64,4 +64,14 @@ export class CharacterRepository {
         }
         return updatedCharacter
     }
+
+    /** Guarda el reseteo y elimina la especialidad en una sola escritura. */
+    async resetSpecialityById(id: string, data: Omit<Partial<CharacterPersistence>, 'especialidad'>,
+        session: ClientSession): Promise<CharacterModel> {
+        const character = await this.characterModel.findByIdAndUpdate(id, {
+            $set: data, $unset: { especialidad: 1 },
+        }, { new: true, session });
+        if (!character) throw new NotFoundException('character not found');
+        return character;
+    }
 }

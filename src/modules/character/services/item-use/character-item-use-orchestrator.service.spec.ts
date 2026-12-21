@@ -1,4 +1,7 @@
+import { stubMissionRewardDelivery } from '../../../misiones/testing/mission-reward-delivery.stub';
 import { MissionProgressService } from '../../../misiones/services/mission-progress.service';
+import { MISSIONS_BY_ID } from '../../../misiones/const';
+import { IdMissionsList } from 'netim2-shared';
 import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Connection } from 'mongoose';
 import { NormalPotion, InventoryItem, ReservePotion } from 'netim2-shared';
@@ -14,6 +17,7 @@ import { CharacterBuffService } from './character-buff.service';
 import { CharacterChestService } from './character-chest.service';
 
 describe('CharacterItemUseOrchestratorService', () => {
+    afterEach(() => jest.restoreAllMocks());
     const mapper = new CharacterMapper();
     const potions = new CharacterPotionService(mapper);
     let source: typeof GENERAL_CHARACTER;
@@ -43,7 +47,7 @@ describe('CharacterItemUseOrchestratorService', () => {
             new ItemHydrationService().hydrateInventoryItem(POCION_LIST.find(base => base.idItem === item.idItem)!, item)) };
         service = new CharacterItemUseOrchestratorService(repository as unknown as CharacterRepository, mapper, potions,
             connection as unknown as Connection, items as unknown as ItemService, buffs as unknown as CharacterBuffService, chests as unknown as CharacterChestService,
-            new MissionProgressService());
+            new MissionProgressService(), stubMissionRewardDelivery());
     });
 
     it('loads once, saves resource paths and inventory together and returns only the response', async () => {
@@ -58,6 +62,29 @@ describe('CharacterItemUseOrchestratorService', () => {
         }, session);
         expect(source).toEqual(original);
         expect(session.endSession).toHaveBeenCalledTimes(1);
+    });
+
+    it.each(['normal', 'reserve', 'quick', 'mana'] as const)('registra curación real de vida con %s y la guarda con los recursos', async mode => {
+        const missionId = IdMissionsList.NOMBRE_TUTORIAL_1;
+        source.mission_option = { idMissionsDone: [], missionsInProgress: [{ missionId,
+            attemptId: 'heal', startedAt: new Date(), objectivesProgress: [] }] };
+        jest.spyOn(MISSIONS_BY_ID, 'get').mockReturnValue({ id: missionId, name: 'Curarse', description: '',
+            owner: 'capitan', category: 'tutorial', rewards: [], steps: [{ id: 1, objectives: [{ id: 1,
+                type: 'action', action: { event: 'character_healed', idItem: source.inventario[0].idItem,
+                    shortDescription: 'Recupera vida' }, quantity: 1,
+            }] }] });
+        if (mode === 'reserve') source.inventario[0] = { ...source.inventario[0], cantidad: 1, potionType: 'reserve',
+            resource: ['hp'], reserve: { max: 1000, actual: 1000 } } as InventoryItem & ReservePotion;
+        if (mode === 'mana') (source.inventario[0] as InventoryItem & NormalPotion).effect = [{ resource: 'mana', amount: 100 }];
+        if (mode === 'quick') await service.quickHeal('character', 'owner', { resources: ['hp'] });
+        else if (mode === 'reserve') await service.useReservePotion('character', 'owner', { itemId: 'potion' });
+        else await service.usePotion('character', 'owner', { itemId: 'potion', quantity: 1 });
+        const [, changes, savedSession] = repository.updateCharacterById.mock.calls[0];
+        expect(savedSession).toBe(session);
+        if (mode === 'mana') expect(changes.mission_option).toBeUndefined();
+        else expect(changes.mission_option.missionsInProgress[0]).toMatchObject({
+            objectivesProgress: [{ objectiveId: 1, count: 1 }], completedAt: expect.any(Date),
+        });
     });
 
     it('persists reduced reserves even when the item quantity stays unchanged', async () => {
@@ -82,7 +109,10 @@ describe('CharacterItemUseOrchestratorService', () => {
     });
 
     it.each(['reserve', 'quick'] as const)('hydrates legacy reserves before %s use and persists the remaining balance', async action => {
-        const base = POCION_LIST[1] as ReservePotion;
+        // El catálogo actual contiene solo pociones normales; esta prueba usa una reserva de catálogo propia.
+        const { effect, ...template } = POCION_LIST[1] as NormalPotion;
+        const base: ReservePotion = { ...template, potionType: 'reserve', resource: ['hp'], reserve: { max: 1000, actual: 1000 } };
+        jest.spyOn(POCION_LIST, 'find').mockReturnValue(base);
         const { resource, ...legacy } = structuredClone(base);
         source.stats.general.hp.actual = 900;
         source.inventario = [{ ...legacy, id: 'legacy', cantidad: 1, position: { row: 0, col: 0 },

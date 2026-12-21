@@ -1,9 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type {
-    CharacterPersistence, IdMissionsList, IdMobList, MissionObjective, MissionObjectiveDetail, MissionProgress,
-    MissionStep, MissionStepDetail,
+    CharacterPersistence, IdMissionsList, IdMobList, MissionProgress,
+    MissionObjective, MissionObjectiveDetail, MissionStep, MissionStepDetail,
 } from 'netim2-shared';
 import { ITEM_LIST } from '../../item/const/items.const';
+import { MOB_LIST } from '../../mob/const/mob-list.const';
 import { MobService } from '../../mob/mob.service';
 import { MISSION_LIST, MISSIONS_BY_ID } from '../const';
 import type { CatalogMission, MissionListEntry, MissionListResponse } from '../types/mission-api.types';
@@ -11,6 +12,7 @@ import { MissionProgressService } from './mission-progress.service';
 import { MissionRewardService } from './mission-reward.service';
 
 const ITEM_NAMES = new Map(ITEM_LIST.map(item => [item.idItem, item.name]));
+const MOB_NAMES = new Map(MOB_LIST.map(mob => [mob.idMob, mob.nombre]));
 
 /** Consulta el catálogo y arma la vista de misiones del personaje. */
 @Injectable()
@@ -67,8 +69,13 @@ export class MissionCatalogService {
         return visible.map(({ definition, status }) => {
             const progress = character.mission_option.missionsInProgress.find(attempt => attempt.missionId === definition.id);
             const [first, ...remaining] = definition.steps;
+            const { acceptRewards, ...base } = definition;
             return {
-                ...definition, status, rewards: this.rewards.describe(definition.rewards),
+                ...base, status, rewards: this.rewards.describe(definition.rewards),
+                ...(acceptRewards ? { acceptRewards: this.rewards.describe(acceptRewards) } : {}),
+                ...(definition.raceEquipmentReward?.length ? { resolvedRaceEquipmentRewards: (['accept', 'claim'] as const)
+                    .map(grantOn => ({ grantOn, rewards: this.rewards.describe(
+                        this.rewards.raceEquipmentRewards(definition, character.raza, grantOn)) })) } : {}),
                 steps: [this.describeStep(first, mobNames), ...remaining.map(step => this.describeStep(step, mobNames))],
                 ...(progress ? { progress: this.describeProgress(definition, progress, character.inventario) } : {}),
             };
@@ -83,13 +90,14 @@ export class MissionCatalogService {
             }
             if (objective.type === 'hunt' && 'mobIds' in objective.target) {
                 const mobs = objective.target.mobIds.map(idMob => ({
-                    idMob, name: mobNames.get(idMob) ?? `Mob #${idMob}`,
+                    idMob, name: mobNames.get(idMob) ?? MOB_NAMES.get(idMob) ?? `Mob #${idMob}`,
                 }));
                 return { ...objective, mobs };
             }
             return objective;
         });
-        return { ...step, objectives };
+        const { rewards, ...base } = step;
+        return { ...base, objectives, ...(rewards ? { rewards: this.rewards.describe(rewards) } : {}) };
     }
 
     /** Incluye el progreso actual de cada objetivo para el frontend. */

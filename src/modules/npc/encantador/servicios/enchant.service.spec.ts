@@ -1,3 +1,5 @@
+import { MissionRewardDeliveryService } from '../../../misiones/services/mission-reward-delivery.service';
+import { stubMissionRewardDelivery } from '../../../misiones/testing/mission-reward-delivery.stub';
 import { ForbiddenException, INestApplication, ValidationPipe } from '@nestjs/common';
 import { getConnectionToken } from '@nestjs/mongoose';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -25,6 +27,7 @@ import { SharedModule } from '../../../shared/shared.module';
 import { EnchantController } from '../controller/enchant.controller';
 import { EnchantActionsService } from './enchant-actions.service';
 import { EnchantOrchestratorService } from './enchant-orchestrator.service';
+import { MissionProgressService } from '../../../misiones/services/mission-progress.service';
 
 describe('Encantador', () => {
     let module: TestingModule;
@@ -38,7 +41,7 @@ describe('Encantador', () => {
 
     beforeAll(async () => {
         module = await Test.createTestingModule({ imports: [ItemModule, BonusModule, SharedModule], controllers: [EnchantController],
-            providers: [EnchantActionsService, EnchantOrchestratorService,
+            providers: [{ provide: MissionRewardDeliveryService, useValue: stubMissionRewardDelivery() }, EnchantActionsService, EnchantOrchestratorService, MissionProgressService,
                 { provide: CharacterRepository, useValue: repository },
                 { provide: CharacterMapper, useValue: { fromDb: data => data } },
                 { provide: getConnectionToken(), useValue: { startSession: async () => session } }],
@@ -370,7 +373,8 @@ describe('Encantador', () => {
             expect(result.response.item.explicitBonus).toHaveLength(1);
             expect(result.response.item.weight).toBeCloseTo(0.4);
             expect(result.response.item.rarity).toBe('Magico');
-            expect(result.response.item.price).toBe(Math.floor((100 + 20 * Math.pow(lv, 1.3)) * 1.15));
+            // weight 0.4 / máximo 21: interpola dentro del tramo mágico 0–25%.
+            expect(result.response.item.price).toBe(Math.floor((100 + (0.4 / 21 * 100) / 25 * 200) * (1 + lv / 50)));
             expect(result.changes.inventario.find(item => item.id === 'equipment')).toEqual(result.response.item);
             expect(result.response.outcome).toBe('success');
             expect(module.get(RngService).rollChance).toHaveBeenCalledWith(80);

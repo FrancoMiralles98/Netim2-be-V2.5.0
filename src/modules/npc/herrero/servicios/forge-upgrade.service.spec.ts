@@ -1,3 +1,5 @@
+import { MissionRewardDeliveryService } from '../../../misiones/services/mission-reward-delivery.service';
+import { stubMissionRewardDelivery } from '../../../misiones/testing/mission-reward-delivery.stub';
 import { BadRequestException, ForbiddenException, INestApplication, ValidationPipe } from '@nestjs/common';
 import { getConnectionToken } from '@nestjs/mongoose';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -19,6 +21,7 @@ import { ForgeController } from '../controller/forge.controller';
 import { ForgeActionsService } from './forge-actions.service';
 import { ForgeCalculationService } from './forge-calculation.service';
 import { ForgeOrchestratorService } from './forge-orchestrator.service';
+import { MissionProgressService } from '../../../misiones/services/mission-progress.service';
 import { withEquipmentForge } from '../../../item/utils/equipment-forge';
 
 describe('Ejecución de mejoras del herrero', () => {
@@ -40,7 +43,7 @@ describe('Ejecución de mejoras del herrero', () => {
 
     beforeAll(async () => {
         module = await Test.createTestingModule({ imports: [ItemModule], controllers: [ForgeController],
-            providers: [ForgeActionsService, ForgeCalculationService, ForgeOrchestratorService, RngService,
+            providers: [{ provide: MissionRewardDeliveryService, useValue: stubMissionRewardDelivery() }, ForgeActionsService, ForgeCalculationService, ForgeOrchestratorService, RngService, MissionProgressService,
                 { provide: CharacterRepository, useValue: repository },
                 { provide: CharacterMapper, useValue: { fromDb: document => document } },
                 { provide: getConnectionToken(), useValue: connection }],
@@ -182,12 +185,11 @@ describe('Ejecución de mejoras del herrero', () => {
         expect(roll).toHaveBeenCalledTimes(1);
     });
 
-    it('respeta el máximo propio de las piedras normales y especiales', () => {
-        const normal = actions.upgradeItem(stoneCharacter(4, 3, IdItem.PIEDRA_CONTRA_CHAMANES), { itemId: 'stone' }).response;
-        expect(normal.item?.upgradeLv).toBe(5);
-        expect(normal.nextPreview).toBeNull();
-        expect(() => actions.upgradeItem(stoneCharacter(5, 3, IdItem.PIEDRA_CONTRA_CHAMANES), { itemId: 'stone' })).toThrow(BadRequestException);
-        expect(actions.upgradeItem(stoneCharacter(8), { itemId: 'stone' }).response.nextPreview).toBeNull();
+    it.each([IdItem.PIEDRA_CONTRA_CHAMANES, IdItem.PIEDRA_DE_IRA])('respeta el máximo +5 de la piedra %i', idItem => {
+        const result = actions.upgradeItem(stoneCharacter(4, 3, idItem), { itemId: 'stone' }).response;
+        expect(result.item?.upgradeLv).toBe(5);
+        expect(result.nextPreview).toBeNull();
+        expect(() => actions.upgradeItem(stoneCharacter(5, 3, idItem), { itemId: 'stone' })).toThrow(BadRequestException);
     });
 
     it('rechaza utilidades ajenas a piedras y piedras apiladas sin consumir recursos', () => {
@@ -218,8 +220,8 @@ describe('Ejecución de mejoras del herrero', () => {
         const { response, changes } = actions.upgradeItem(input, { itemId: 'sword' });
         expect(response.outcome).toBe('success');
         expect(response.item).toMatchObject({ id: 'sword', upgradeLv: 6, forge: { durability: 3 } });
-        expect(response.item?.price).toBe(300);
-        expect(response.nextPreview?.item.price).toBe(384);
+        expect(response.item?.price).toBe(326);
+        expect(response.nextPreview?.item.price).toBe(428);
         expect(response.item?.implicitBonus).not.toEqual(input.inventario[0].type === 'equip' ? input.inventario[0].implicitBonus : []);
         expect(response.yang).toBe(input.yang - price);
         expect(response.updatedItems).toEqual([{ id: 'material', cantidad: 3 }]);

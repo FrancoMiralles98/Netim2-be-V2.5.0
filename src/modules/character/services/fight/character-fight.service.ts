@@ -11,6 +11,8 @@ import type { DropResult } from '../../../drop/types/drop-result.type';
 import { CharacterMapper } from '../../mapper/character-mapper';
 import { CharacterFightTimerService } from './character-fight-timer.service';
 import type { CharacterFightResult } from '../../types/character-fight-result.types';
+import { MissionProgressService } from '../../../misiones/services/mission-progress.service';
+import { getExperienceMissionEvents } from '../../../misiones/services/utils/experience-mission-events';
 
 /** Prepara el personaje y el mob de catálogo para ejecutar una pelea. */
 @Injectable()
@@ -24,6 +26,7 @@ export class CharacterFightService {
         private readonly drops: DropService,
         private readonly mapper: CharacterMapper,
         private readonly timers: CharacterFightTimerService,
+        private readonly missions: MissionProgressService,
     ) {}
 
     /** Verifica el cooldown, ejecuta la pelea y prepara recompensas, estado final e historial. */
@@ -72,6 +75,13 @@ export class CharacterFightService {
         if (rewards.exp > 0) entity.gainExp(rewards.exp);
         entity.addYang(rewards.yang);
         const updated = this.buffs.refreshBuffs(this.mapper.toPersistence(entity)).character;
+        const events = getExperienceMissionEvents(character, updated);
+        const defeated = new Set(fight.result.defeatedFighterIds);
+        const killed = enemies.filter(enemy => defeated.has(enemy.id)).length;
+        if (killed > 0) events.push({ type: 'hunt', mobId: mob.idMob, enemyType: mob.enemie_type,
+            zone: mob.ubication, quantity: killed });
+        events.push({ type: 'action', action: { event: 'fight_completed' } });
+        updated.mission_option = this.missions.register(updated, events) ?? updated.mission_option;
         return {
             character: updated,
             response: {

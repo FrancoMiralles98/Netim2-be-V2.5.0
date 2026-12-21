@@ -14,26 +14,41 @@ import { ZONES_CONFIG } from './const/zones-config.const';
 import { ItemModule } from '../item/item.module';
 import { BonusModule } from '../bonus/bonus.module';
 import { ENCHANT_CONFIG } from '../npc/encantador/config/enchant.config';
+import { CharacterRepository } from '../character/repository/character-repository';
+import { GENERAL_CHARACTER } from '../character/const/general-character.const';
+import { MissionAvailabilityService } from '../misiones/services/mission-availability.service';
 
 describe('GameDatasController config HTTP', () => {
     let app: INestApplication;
     let authenticated: boolean;
+    const characterId = '507f1f77bcf86cd799439011';
+    const repository = { getCharacterById: jest.fn() };
     beforeAll(async () => {
         const module = await Test.createTestingModule({ imports: [ItemModule, BonusModule], controllers: [GameDatasController], providers: [
-            GameDatasService, CharacterMapper, { provide: CharacterService, useValue: {} },
-        ] }).overrideGuard(AccessTokenGuard).useValue({ canActivate() {
+            GameDatasService, CharacterMapper, MissionAvailabilityService, { provide: CharacterService, useValue: {} },
+            { provide: CharacterRepository, useValue: repository },
+        ] }).overrideGuard(AccessTokenGuard).useValue({ canActivate(context) {
             if (!authenticated) throw new UnauthorizedException();
+            context.switchToHttp().getRequest().user = { accountId: 'owner' };
             return true;
         } }).compile();
         app = module.createNestApplication();
         app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
         await app.init();
     });
-    beforeEach(() => { authenticated = true; });
+    beforeEach(() => {
+        authenticated = true;
+        jest.clearAllMocks();
+        repository.getCharacterById.mockResolvedValue({ ...structuredClone(GENERAL_CHARACTER), raza: 'ninja', user_owner: 'owner' });
+    });
     afterAll(async () => { await app?.close(); });
 
-    it('accepts the race alone and includes all enabled specialities and their skill IDs', async () => {
-        const response = await request(app.getHttpServer()).get('/game-data/config').query({ race: 'ninja' }).expect(200);
+    it('obtiene la raza y las misiones disponibles del personaje autorizado', async () => {
+        const response = await request(app.getHttpServer()).get('/game-data/config').query({ characterId }).expect(200);
+        expect(repository.getCharacterById).toHaveBeenCalledWith(characterId);
+        const expectedMissions = new MissionAvailabilityService().getAvailableMissions(structuredClone(GENERAL_CHARACTER));
+        expect(response.body.data.missions).toEqual(expectedMissions);
+        expect(response.body.data.missions.every(mission => Object.keys(mission).sort().join(',') === 'category,id,owner')).toBe(true);
         expect(response.body.data.encantador.max_locked_explicit_bonuses).toBe(1);
         expect(response.body.data.encantador.max_rarity_by_equip_type.arma).toEqual({
             Comun: 0, Magico: 0, Raro: expect.any(Number), Epico: expect.any(Number),
@@ -65,8 +80,10 @@ describe('GameDatasController config HTTP', () => {
     });
 
     it('keeps all race specialities when a valid selected speciality is supplied', async () => {
+        repository.getCharacterById.mockResolvedValue({ ...structuredClone(GENERAL_CHARACTER), raza: 'guerrero',
+            especialidad: 'Corporal', user_owner: 'owner' });
         const response = await request(app.getHttpServer()).get('/game-data/config')
-            .query({ race: 'guerrero', speciality: 'Corporal' }).expect(200);
+            .query({ characterId, race: 'chaman', speciality: 'Luz' }).expect(200);
         expect(response.body.data.character.race).toEqual(ATTRIBUTE_RACE_CAPS.guerrero);
         expect(response.body.data.character.speciality).toEqual([
             { specialidad: 'Corporal', caps: ATTRIBUTE_SPECIALITY_CAPS.Corporal },
@@ -75,13 +92,18 @@ describe('GameDatasController config HTTP', () => {
         expect(response.body.data.character.idSkillsSpeciality.map(entry => entry.specialidad)).toEqual(['Corporal', 'Mental']);
     });
 
-    it.each([{}, { race: 'invalid' }, { race: 'guerrero', speciality: 'invalid' },
-        { race: 'guerrero', speciality: 'Luz' }, { race: 'guerrero', speciality: '' }])('rejects invalid query %o', async query => {
+    it.each([{}, { characterId: 'invalid' }, { race: 'guerrero' }])('rejects invalid query %o', async query => {
         await request(app.getHttpServer()).get('/game-data/config').query(query).expect(400);
+        expect(repository.getCharacterById).not.toHaveBeenCalled();
+    });
+
+    it('rechaza personajes de otra cuenta antes de devolver su configuración o misiones', async () => {
+        repository.getCharacterById.mockResolvedValue({ ...structuredClone(GENERAL_CHARACTER), user_owner: 'other' });
+        await request(app.getHttpServer()).get('/game-data/config').query({ characterId }).expect(403);
     });
 
     it('requires authentication', async () => {
         authenticated = false;
-        await request(app.getHttpServer()).get('/game-data/config').query({ race: 'guerrero' }).expect(401);
+        await request(app.getHttpServer()).get('/game-data/config').query({ characterId }).expect(401);
     });
 });

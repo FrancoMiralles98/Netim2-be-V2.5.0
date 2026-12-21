@@ -1,9 +1,12 @@
+import { MissionRewardDeliveryService } from '../../../misiones/services/mission-reward-delivery.service';
+import { stubMissionRewardDelivery } from '../../../misiones/testing/mission-reward-delivery.stub';
 import { INestApplication, UnauthorizedException, ValidationPipe, ConflictException } from '@nestjs/common';
 import { getConnectionToken } from '@nestjs/mongoose';
 import { Test } from '@nestjs/testing';
 import request = require('supertest');
 import type { FightResponse, ItemDTO } from 'netim2-shared';
-import { IdMob, UNIQUE_ID_SKILLS } from 'netim2-shared';
+import { IdMob, IdMissionsList, UNIQUE_ID_SKILLS } from 'netim2-shared';
+import { MISSIONS_BY_ID } from '../../../misiones/const';
 import { SkillModule } from '../../../skill/skill.module';
 import { SkillService } from '../../../skill/skill.service';
 import { AccessTokenGuard } from '../../../auth/guards/access-token.guard';
@@ -24,6 +27,7 @@ import { DropService } from '../../../drop/drop.service';
 import { CharacterFightTimerService } from './character-fight-timer.service';
 import { POCION_LIST } from '../../../item/const/miscs/pocion/pocion-list.const';
 import type { FighterCombatEntity } from '../../../fight/entities/fighter-combat.entity';
+import { MissionProgressService } from '../../../misiones/services/mission-progress.service';
 
 describe('CharacterFightController', () => {
     let app: INestApplication;
@@ -43,7 +47,7 @@ describe('CharacterFightController', () => {
     beforeAll(async () => {
         const module = await Test.createTestingModule({
             controllers: [CharacterFightController],
-            providers: [CharacterFightOrchestratorService, CharacterMapper,
+            providers: [{ provide: MissionRewardDeliveryService, useValue: stubMissionRewardDelivery() }, CharacterFightOrchestratorService, CharacterMapper,
                 { provide: getConnectionToken(), useValue: { startSession: async () => session } },
                 { provide: HistorialService, useValue: histories },
                 { provide: CharacterRepository, useValue: repository },
@@ -61,7 +65,9 @@ describe('CharacterFightController', () => {
             .send({ idMob: IdMob.PERRO_SALVAJE, quantity: 3 }).expect(200);
         expect(body).toEqual({ data: { ...result.response, historialId: 'history' } });
         expect(repository.getCharacterById).toHaveBeenCalledWith(characterId, session);
-        expect(repository.updateCharacterById).toHaveBeenCalledWith(characterId, result.response.character, session);
+        expect(repository.updateCharacterById).toHaveBeenCalledWith(characterId, {
+            ...result.response.character, mission_option: source.mission_option,
+        }, session);
         expect(histories.saveHistorial).toHaveBeenCalledWith(result.historial, characterId, session);
         expect(session.endSession).toHaveBeenCalledTimes(1);
     });
@@ -88,6 +94,7 @@ describe('CharacterFightController', () => {
 });
 
 describe('CharacterFightService', () => {
+    afterEach(() => jest.restoreAllMocks());
     const mapper = new CharacterMapper();
     const timers = new CharacterFightTimerService();
     const makeCharacter = () => {
@@ -113,19 +120,32 @@ describe('CharacterFightService', () => {
         })),
     });
 
-    it.each([true, false])('liquida victoria=%s y mantiene los drops pendientes fuera del inventario', won => {
+    it.each([[true, 3], [false, 0], [false, 1]] as const)('liquida victoria=%s y cuenta %i enemigos derrotados', (won, killed) => {
         const character = makeCharacter();
+        const missionId = IdMissionsList.NOMBRE_TUTORIAL_1;
+        character.mission_option = { idMissionsDone: [], missionsInProgress: [{ missionId,
+            attemptId: 'hunt', startedAt: new Date(), objectivesProgress: [] }] };
         const original = structuredClone(character);
         const mob = new MobFactory().create(CITY1_MOB_LIST[0]);
+        jest.spyOn(MISSIONS_BY_ID, 'get').mockReturnValue({ id: missionId, name: 'Caza', description: '',
+            category: 'tutorial', owner: 'capitan', rewards: [], steps: [{ id: 1, objectives: [{
+                id: 1, type: 'hunt', target: { mobIds: [mob.idMob], zone: mob.ubication }, quantity: 5,
+            }] }] });
         const buffs = { refreshBuffs: (value: typeof character) => ({ character: structuredClone(value) }) };
         const mobs = { getMobInfo: () => mob };
         const fighters = new FighterCombatFactory();
         const createSides = jest.spyOn(fighters, 'createSidesWithMobs');
-        const fights = { fight: jest.fn((allies, enemies) => response(allies, enemies, won)) };
+        const fights = { fight: jest.fn((allies, enemies) => {
+            const result = response(allies, enemies, won);
+            if (!won && killed > 0) result.result.defeatedFighterIds.push(enemies[0].id);
+            return result;
+        }) };
         const drops = { generateMobDrop: jest.fn(() => ({ exp: 1, yang: 10, items: [POCION_LIST[0]] as ItemDTO[] })) };
         const service = new CharacterFightService(buffs as unknown as CharacterBuffService, mobs as unknown as MobInfoService,
-            fighters, fights as unknown as FightService, {} as SkillService, drops as unknown as DropService, mapper, timers);
+            fighters, fights as unknown as FightService, {} as SkillService, drops as unknown as DropService, mapper, timers, new MissionProgressService());
         const result = service.fightMob(character, { idMob: mob.idMob, quantity: 3 });
+        expect(result.character.mission_option.missionsInProgress[0].objectivesProgress)
+            .toEqual(killed ? [{ objectiveId: 1, count: killed }] : []);
         expect(result.response.yang).toBe(won ? 30 : 0);
         expect(result.response.exp).toBe(won ? 3 : 0);
         expect(result.response.items).toHaveLength(won ? 3 : 0);
@@ -164,7 +184,7 @@ describe('CharacterFightService', () => {
         const fights = { fight: jest.fn() };
         const service = new CharacterFightService(buffs as unknown as CharacterBuffService, mobs as unknown as MobInfoService,
             new FighterCombatFactory(), fights as unknown as FightService, {} as SkillService,
-            {} as DropService, mapper, timers);
+            {} as DropService, mapper, timers, new MissionProgressService());
         expect(() => service.fightMob(character, { idMob: IdMob.PERRO_SALVAJE, quantity: 1 })).toThrow(ConflictException);
         expect(fights.fight).not.toHaveBeenCalled();
     });
@@ -189,7 +209,7 @@ describe('CharacterFightService', () => {
             const fights = { fight: (allies, enemies) => response(allies, enemies, false) };
             const service = new CharacterFightService(buffs as unknown as CharacterBuffService,
                 mobs as unknown as MobInfoService, fighters, fights as unknown as FightService, module.get(SkillService),
-                {} as DropService, mapper, timers);
+                {} as DropService, mapper, timers, new MissionProgressService());
             service.fightMob(character, { idMob: mob.idMob, quantity: 1 });
             const calculated = createSides.mock.calls[0][0][0].hab[0];
             if (calculated.type !== 'aura') throw new Error('Debe conservar el tipo aura');

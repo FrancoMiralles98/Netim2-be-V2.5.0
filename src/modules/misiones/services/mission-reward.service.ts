@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
-import type { IdItemList, InventoryItem, MissionReward, MissionRewardDetail } from 'netim2-shared';
+import type { CharacterRace, IdItemList, InventoryItem, MissionDefinition, MissionEquipmentRewardTiming, MissionReward, MissionRewardDetail } from 'netim2-shared';
+import { ITEM_LIST } from '../../item/const/items.const';
 import { ItemService } from '../../item/item.service';
 import type { CharacterEntity } from '../../character/entity/character-entity';
 import { ItemRewardService } from '../../shared/services/item-reward.service';
@@ -11,6 +12,21 @@ type ItemReward = Extract<MissionReward, { type: 'item' }>;
 @Injectable()
 export class MissionRewardService {
     constructor(private readonly items: ItemService, private readonly rewardItems: ItemRewardService) {}
+
+    /** Todas las variantes compatibles del tipo y nivel exactos; no selecciona un arma al azar. */
+    raceEquipmentRewards(definition: MissionDefinition, race: CharacterRace, timing: MissionEquipmentRewardTiming): MissionReward[] {
+        return (definition.raceEquipmentReward ?? []).flatMap(config => {
+            if (!['accept', 'claim'].includes(config.grantOn) || !['arma', 'armadura', 'casco'].includes(config.equipmentType) ||
+                !Number.isSafeInteger(config.lvReq) || config.lvReq < 0) {
+                throw new InternalServerErrorException('Configuración de equipo de misión inválida');
+            }
+            if (config.grantOn !== timing) return [];
+            const matches = ITEM_LIST.filter(item => item.type === 'equip' &&
+                item.sub_type_equip === config.equipmentType && item.lvReq === config.lvReq && item.restricted.includes(race));
+            if (!matches.length) throw new InternalServerErrorException('No hay equipo de misión compatible con la raza y nivel configurados');
+            return matches.map(item => ({ type: 'item' as const, itemId: item.idItem, rewardOptions: config.rewardOptions }));
+        });
+    }
 
     /** Resuelve los datos completos de cada ítem, incluida su mejora. */
     describe(rewards: readonly MissionReward[]): MissionRewardDetail[] {

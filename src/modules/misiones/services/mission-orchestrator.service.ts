@@ -15,6 +15,7 @@ import { getExperienceMissionEvents } from './utils/experience-mission-events';
 import { MissionCatalogService } from './mission-catalog.service';
 import { MissionProgressService } from './mission-progress.service';
 import { MissionRewardService } from './mission-reward.service';
+import { MissionRewardDeliveryService } from './mission-reward-delivery.service';
 
 /** Coordina las operaciones autenticadas de misiones y guarda sus cambios en Character. */
 @Injectable()
@@ -28,6 +29,7 @@ export class MissionOrchestratorService {
         private readonly rewards: MissionRewardService,
         private readonly buffs: CharacterBuffService,
         @InjectConnection() private readonly connection: Connection,
+        private readonly deliveries: MissionRewardDeliveryService,
     ) {}
 
     /** Lista misiones disponibles y activas, actualizando pasos que dependen del inventario. */
@@ -38,18 +40,24 @@ export class MissionOrchestratorService {
                 await this.repository.updateCharacterById(characterId, { mission_option: missionOption }, session);
                 character.mission_option = missionOption;
             }
-            return this.catalog.list(character, now);
+            const delivery = this.deliveries.settle(character, now);
+            if (Object.keys(delivery.persistence).length) {
+                await this.repository.updateCharacterById(characterId, delivery.persistence, session);
+            }
+            return this.deliveries.respond(await this.catalog.list(delivery.character, now), delivery.updates);
         });
     }
 
     /** Acepta una misión disponible y persiste su nuevo intento. */
     accept(characterId: string, accountId: string, request: AcceptMissionRequest): Promise<AcceptMissionResponse> {
         return this.execute(characterId, accountId, async (character, session, now) => {
-            const updated = this.missions.accept(character, request.missionId, now);
+            const delivery = this.deliveries.settle(this.missions.accept(character, request.missionId, now), now);
+            const updated = delivery.character;
             const mission = await this.catalog.describe(this.catalog.getById(request.missionId), updated, now);
             if (!mission) throw new Error('El intento aceptado no se encuentra en el catálogo');
-            await this.repository.updateCharacterById(characterId, { mission_option: updated.mission_option }, session);
-            return { mission };
+            await this.repository.updateCharacterById(characterId, { ...this.deliveries.changes(character, updated),
+                mission_option: updated.mission_option }, session);
+            return this.deliveries.respond({ mission }, delivery.updates);
         });
     }
 
@@ -67,21 +75,24 @@ export class MissionOrchestratorService {
     /** Valida los objetivos y guarda las recompensas junto con el registro de cobro. */
     claim(characterId: string, accountId: string, request: ClaimMissionRequest): Promise<ClaimMissionResponse> {
         return this.execute(characterId, accountId, async (character, session, now) => {
-            const missionOption = this.progress.register(character, [], now) ?? character.mission_option;
-            const prepared = this.missions.prepareClaim({ ...character, mission_option: missionOption }, request, now);
+            const settled = this.deliveries.settle(character, now).character;
+            const prepared = this.missions.prepareClaim(settled, request, now);
             const definition = this.catalog.getById(request.missionId);
             const entity = this.mapper.toDomain(structuredClone(prepared));
             this.rewards.consume(entity, prepared.inventario, this.progress.requiredDeliveries(definition));
-            this.rewards.grant(entity, definition.rewards, character.yang);
+            const finalRewards = [...definition.rewards, ...this.rewards.raceEquipmentRewards(definition, character.raza, 'claim')];
+            this.rewards.grant(entity, finalRewards, settled.yang);
             let updated = this.mapper.toPersistence(entity);
             if (updated.lv !== character.lv) updated = this.buffs.refreshBuffs(updated).character;
 
-            const events = getExperienceMissionEvents(character, updated);
-            for (const reward of definition.rewards) {
+            // La EXP de aceptación/pasos ya produjo sus eventos durante settle.
+            const events = getExperienceMissionEvents(settled, updated);
+            for (const reward of finalRewards) {
                 if (reward.type === 'item') events.push({ type: 'collect', itemId: reward.itemId,
                     quantity: reward.rewardOptions?.type === 'generic_utility' ? reward.rewardOptions.cantidad ?? 1 : 1 });
             }
             updated.mission_option = this.progress.register(updated, events, now) ?? updated.mission_option;
+            updated = this.deliveries.settle(updated, now).character;
             const fields = ['lv', 'exp', 'exp_next_lv', 'puntos_atributos', 'puntos_habilidad',
                 'atribute_per_lv', 'stats', 'atributos', 'buffos', 'inventario', 'yang'] as const;
             const changes: ClaimMissionResponse['changes'] = Object.fromEntries(fields

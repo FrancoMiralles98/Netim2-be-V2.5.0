@@ -209,7 +209,7 @@ describe('ItemWeightRarityService', () => {
             expect(updated).toBe(item);
             expect(updated.id).toBe('equipment-instance');
             expect(item).toEqual({ ...before, weight: 21, rarity: 'Ancestral', maxWeight: 21,
-                price: module.get(EquipmentSellPriceService).calculate(item.lvReq, item.upgradeLv, 'Ancestral') });
+                price: module.get(EquipmentSellPriceService).calculate(item.lvReq, item.upgradeLv, 100) });
         });
 
         it('recalcula ambos campos al cambiar o quitar los bonus', () => {

@@ -62,7 +62,7 @@ describe('Weight y rarity de equipos obtenidos como recompensa', () => {
         const result = module.get(ItemDropService).dropItem(mob, GENERAL_CHARACTER_STATS.bonus.miscs);
         expect(result).toMatchObject({ itemLv: 110 });
         expectRating(result, withBonus);
-        expect(result?.price).toBe(withBonus ? 138 : 120);
+        expect(result?.price).toBe(withBonus ? 218 : 102);
     });
 
     it.each([false, true])('cofre devuelve y guarda ambos campos en el inventario resultante (bonus: %s)', withBonus => {
@@ -77,8 +77,8 @@ describe('Weight y rarity de equipos obtenidos como recompensa', () => {
         const result = service.openChest(source, { itemId: 'chest' });
         expectRating(result.response.newItems[0], withBonus);
         expectRating(result.character.inventario[0], withBonus);
-        expect(result.response.newItems[0].price).toBe(withBonus ? 200 : 120);
-        expect(result.character.inventario[0].price).toBe(withBonus ? 200 : 120);
+        expect(result.response.newItems[0].price).toBe(withBonus ? 349 : 102);
+        expect(result.character.inventario[0].price).toBe(withBonus ? 349 : 102);
         expect(source.inventario).toEqual([chest]);
     });
 
@@ -88,12 +88,12 @@ describe('Weight y rarity de equipos obtenidos como recompensa', () => {
         const [detail] = service.describe(rewards);
         if (detail.type !== 'item') throw new Error('Recompensa inválida');
         expectRating(detail.item, withBonus);
-        expect(detail.item.price).toBe(withBonus ? 200 : 120);
+        expect(detail.item.price).toBe(withBonus ? 349 : 102);
         const entity = mapper.toDomain(structuredClone(GENERAL_CHARACTER));
         service.grant(entity, rewards, 0);
         const item = mapper.toPersistence(entity).inventario[0] as EquipType;
         expectRating(item, withBonus);
-        expect(item.price).toBe(withBonus ? 200 : 120);
+        expect(item.price).toBe(withBonus ? 349 : 102);
         if (withBonus) expect(item).toMatchObject({ itemLv: 110, upgradeLv: 3 });
     });
 });

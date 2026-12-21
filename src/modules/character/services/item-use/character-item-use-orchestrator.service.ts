@@ -1,3 +1,4 @@
+import { MissionRewardDeliveryService } from '../../../misiones/services/mission-reward-delivery.service';
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/mongoose';
 import { Connection } from 'mongoose';
@@ -14,6 +15,7 @@ import type { OpenChestRequest, OpenChestResponse } from 'netim2-shared';
 import type { OpenChestBulkRequest, OpenChestBulkResponse } from 'netim2-shared';
 import { MissionProgressService } from '../../../misiones/services/mission-progress.service';
 import { getExperienceMissionEvents } from '../../../misiones/services/utils/experience-mission-events';
+import type { MissionEvent } from '../../../misiones/types/mission-event.types';
 
 type ItemUseChanges = Partial<CharacterPersistence> & {
     'stats.general.hp.actual'?: number;
@@ -31,18 +33,19 @@ export class CharacterItemUseOrchestratorService {
         private readonly characterBuffService: CharacterBuffService,
         private readonly characterChestService: CharacterChestService,
         private readonly missions: MissionProgressService,
+        private readonly deliveries: MissionRewardDeliveryService,
     ) { }
 
     usePotion(characterId: string, accountId: string, request: UsePotionRequest): Promise<UsePotionResponse> {
-        return this.execute(characterId, accountId, character => this.characterPotionService.usePotion(character, request));
+        return this.execute(characterId, accountId, character => this.characterPotionService.usePotion(character, request), false, request.itemId);
     }
 
     useReservePotion(characterId: string, accountId: string, request: UseReservePotionRequest): Promise<UseReservePotionResponse> {
-        return this.execute(characterId, accountId, character => this.characterPotionService.useReservePotion(character, request));
+        return this.execute(characterId, accountId, character => this.characterPotionService.useReservePotion(character, request), false, request.itemId);
     }
 
     quickHeal(characterId: string, accountId: string, request: QuickHealRequest): Promise<QuickHealResponse> {
-        return this.execute(characterId, accountId, character => this.characterPotionService.quickHeal(character, request.resources));
+        return this.execute(characterId, accountId, character => this.characterPotionService.quickHeal(character, request.resources), false, true);
     }
 
     applyBuff(characterId: string, accountId: string, request: ApplyBuffRequest): Promise<ApplyBuffResponse> {
@@ -95,8 +98,16 @@ export class CharacterItemUseOrchestratorService {
                 }
                 const missionOption = this.missions.register(result.character, events);
                 if (missionOption) changes.mission_option = missionOption;
+                const delivery = this.deliveries.settle({ ...result.character,
+                    ...(missionOption ? { mission_option: missionOption } : {}),
+                });
+                Object.assign(changes, delivery.persistence);
+                if (changes.stats) {
+                    delete changes['stats.general.hp.actual'];
+                    delete changes['stats.general.mana.actual'];
+                }
                 await this.characterRepository.updateCharacterById(characterId, changes, session);
-                return result.response;
+                return this.deliveries.respond(result.response, delivery.updates);
             });
         } finally {
             await session.endSession();
@@ -106,7 +117,7 @@ export class CharacterItemUseOrchestratorService {
     /** Una sola lectura por intento; valida, calcula y persiste bajo la misma transacción. */
     private async execute<T>(characterId: string, accountId: string,
         action: (character: CharacterPersistence) => { character: CharacterPersistence; response: T },
-        persistFullStats = false): Promise<T> {
+        persistFullStats = false, healing: boolean | string = false): Promise<T> {
         const session = await this.connection.startSession();
         try {
             return await session.withTransaction(async () => {
@@ -138,13 +149,44 @@ export class CharacterItemUseOrchestratorService {
                         }
                     }
                 }
+                const events = healing ? this.healingEvents(prepared, result.character, healing) : [];
+                const missionOption = this.missions.register(result.character, events);
+                if (missionOption) changes.mission_option = missionOption;
+                const delivery = this.deliveries.settle({ ...result.character,
+                    ...(missionOption ? { mission_option: missionOption } : {}),
+                });
+                Object.assign(changes, delivery.persistence);
+                if (changes.stats) {
+                    delete changes['stats.general.hp.actual'];
+                    delete changes['stats.general.mana.actual'];
+                }
                 if (Object.keys(changes).length > 0) {
                     await this.characterRepository.updateCharacterById(characterId, changes, session);
                 }
-                return result.response;
+                return this.deliveries.respond(result.response, delivery.updates);
             });
         } finally {
             await session.endSession();
         }
+    }
+
+    /** Registra curaciones reales de vida por tipo de poción usado, incluidas reservas y curación rápida. */
+    private healingEvents(source: CharacterPersistence, updated: CharacterPersistence, healing: boolean | string): MissionEvent[] {
+        if (updated.stats.general.hp.actual <= source.stats.general.hp.actual) return [];
+        const after = new Map(updated.inventario.map(item => [item.id, item]));
+        const used = source.inventario.filter(item => {
+            if (typeof healing === 'string' && item.id !== healing) return false;
+            if (item.type !== 'utility' || item.type_utility !== 'poción') return false;
+            const next = after.get(item.id);
+            if (item.potionType === 'normal') {
+                return item.effect.some(effect => effect.resource === 'hp' && effect.amount > 0) &&
+                    (!next || next.type === 'utility' && next.cantidad < item.cantidad);
+            }
+            return item.resource.includes('hp') && (!next || next.type === 'utility' &&
+                next.type_utility === 'poción' && next.potionType === 'reserve' && next.reserve.actual < item.reserve.actual);
+        });
+        return [...new Set(used.map(item => item.idItem))].map(idItem => ({
+            type: 'action', action: { event: 'character_healed', idItem },
+        }));
     }
 }

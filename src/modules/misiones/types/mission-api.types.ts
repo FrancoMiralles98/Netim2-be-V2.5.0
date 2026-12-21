@@ -1,38 +1,23 @@
 import type {
-    CharacterPersistence, IdMissionsList, MissionDefinition, MissionDetailResponse,
-    MissionProgress, MissionStatus,
+    MissionActionResponse, ResolvedRaceEquipmentReward,
+    MissionListEntry as SharedMissionListEntry,
+    MissionListResponse as SharedMissionListResponse,
+    AcceptMissionResponse as SharedAcceptMissionResponse,
 } from 'netim2-shared';
 
-type MissionText = { shortDescription?: string; note?: string };
-export type CatalogMission = MissionDefinition & MissionText;
+export type {
+    CatalogMission, MissionProgressResponse, AcceptMissionRequest, MissionAttemptRequest,
+    ClaimMissionRequest, ClaimMissionResponse, RemoveFailedMissionRequest, RemoveFailedMissionResponse,
+} from 'netim2-shared';
 
-export type MissionProgressResponse = Omit<MissionProgress, 'startedAt' | 'expiresAt' | 'completedAt'> & {
-    startedAt: string;
-    expiresAt?: string;
-    completedAt?: string;
+/** El API base compartido aún no incorpora la vista previa resuelta ni el sobre de entregas. */
+export type MissionListEntry = SharedMissionListEntry & {
+    resolvedRaceEquipmentRewards?: readonly ResolvedRaceEquipmentReward[];
 };
 
-export type MissionListEntry = MissionDetailResponse & MissionText & {
-    status: MissionStatus;
-    progress?: MissionProgressResponse;
-};
-
-export type MissionListResponse = {
+export type MissionListResponse = MissionActionResponse<Omit<SharedMissionListResponse, 'available' | 'active'> & {
     available: MissionListEntry[];
     active: MissionListEntry[];
-    idMissionsDone: IdMissionsList[];
-};
+}>;
 
-export type AcceptMissionRequest = { missionId: IdMissionsList };
-export type MissionAttemptRequest = AcceptMissionRequest & { attemptId: string };
-export type ClaimMissionRequest = MissionAttemptRequest;
-export type RemoveFailedMissionRequest = MissionAttemptRequest;
-export type AcceptMissionResponse = { mission: MissionListEntry };
-export type RemoveFailedMissionResponse = { missionId: IdMissionsList; status: 'available' | null };
-export type ClaimMissionResponse = {
-    missionId: IdMissionsList;
-    idMissionsDone: IdMissionsList[];
-    missionsInProgress: MissionProgressResponse[];
-    changes: Partial<Pick<CharacterPersistence, 'lv' | 'exp' | 'exp_next_lv' | 'puntos_atributos' |
-        'puntos_habilidad' | 'atribute_per_lv' | 'stats' | 'atributos' | 'buffos' | 'inventario' | 'yang'>>;
-};
+export type AcceptMissionResponse = MissionActionResponse<Omit<SharedAcceptMissionResponse, 'mission'> & { mission: MissionListEntry }>;

@@ -1,3 +1,4 @@
+import { MissionRewardDeliveryService } from '../../../misiones/services/mission-reward-delivery.service';
 import type { PreviewForgeUpgradeRequest, PreviewForgeUpgradeWithFailureResponse, UpgradeForgeItemRequest, UpgradeForgeItemResponse, IdItemList, ForgeTargetUpgradeLv, ForgeUpgradeConfig } from 'netim2-shared';
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/mongoose';
@@ -5,6 +6,7 @@ import { Connection } from 'mongoose';
 import { CharacterRepository } from '../../../character/repository/character-repository';
 import { CharacterMapper } from '../../../character/mapper/character-mapper';
 import { ForgeActionsService } from './forge-actions.service';
+import { MissionProgressService } from '../../../misiones/services/mission-progress.service';
 
 /** Autoriza las acciones del herrero y guarda costes y equipo en una sola transacción. */
 @Injectable()
@@ -14,6 +16,8 @@ export class ForgeOrchestratorService {
         private readonly repository: CharacterRepository,
         private readonly mapper: CharacterMapper,
         @InjectConnection() private readonly connection: Connection,
+        private readonly missions: MissionProgressService,
+        private readonly deliveries: MissionRewardDeliveryService,
     ) {}
 
     /** Relee el personaje dentro de la transacción para impedir gastos concurrentes del mismo inventario. */
@@ -23,9 +27,20 @@ export class ForgeOrchestratorService {
             return await session.withTransaction(async () => {
                 const document = await this.repository.getCharacterById(characterId, session);
                 if (String(document.user_owner) !== accountId) throw new ForbiddenException('El personaje no pertenece a esta cuenta');
-                const result = this.actions.upgradeItem(this.mapper.fromDb(document), request);
-                await this.repository.updateCharacterById(characterId, result.changes, session);
-                return result.response;
+                const source = this.mapper.fromDb(document);
+                const result = this.actions.upgradeItem(source, request);
+                const item = result.response.item;
+                const events = result.response.outcome === 'success' && item?.type === 'equip'
+                    ? [{ type: 'action' as const, action: { event: 'equipment_upgraded' as const, itemId: item.idItem } }] : [];
+                const missionOption = this.missions.register({ ...source, ...result.changes }, events);
+                const delivery = this.deliveries.settle({ ...source, ...result.changes,
+                    ...(missionOption ? { mission_option: missionOption } : {}),
+                });
+                await this.repository.updateCharacterById(characterId, { ...result.changes,
+                    ...(missionOption ? { mission_option: missionOption } : {}),
+                    ...delivery.persistence,
+                }, session);
+                return this.deliveries.respond(result.response, delivery.updates);
             });
         } finally {
             await session.endSession();

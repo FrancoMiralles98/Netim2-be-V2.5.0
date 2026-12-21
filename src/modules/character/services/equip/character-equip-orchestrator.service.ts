@@ -1,3 +1,4 @@
+import { MissionRewardDeliveryService } from '../../../misiones/services/mission-reward-delivery.service';
 import { ForbiddenException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { BuyEquipmentSlotResponse, CharacterPersistence, EquipmentStatsResponse, EquipItemResponse, SelectEquipmentResponse, UnequipItemResponse, subTypeEquip } from 'netim2-shared';
 import { CharacterMapper } from '../../mapper/character-mapper';
@@ -16,6 +17,7 @@ export class CharacterEquipOrchestratorService {
         private readonly characterMapper: CharacterMapper,
         @InjectConnection() private readonly connection: Connection,
         private readonly missions: MissionProgressService,
+        private readonly deliveries: MissionRewardDeliveryService,
     ) { }
 
     async equipItem(characterId: string, accountId: string, itemId: string): Promise<EquipItemResponse> {
@@ -29,13 +31,13 @@ export class CharacterEquipOrchestratorService {
             character.mission_option = this.missions.register(character, [{ type: 'action',
                 action: { event: 'item_equipped', itemId: equippedItem.idItem },
             }]) ?? character.mission_option;
-            await this.persistEquipmentChanges(characterId, source, character, session);
-            return {
+            const missionUpdates = await this.persistEquipmentChanges(characterId, source, character, session);
+            return this.deliveries.respond({
                 ...this.statsResponse(character),
                 equipmentSlot: character.equipo_selected,
                 equippedItem: { ...equippedItem, id: equippedItem.id },
                 newItems,
-            };
+            }, missionUpdates);
         });
     }
 
@@ -43,21 +45,21 @@ export class CharacterEquipOrchestratorService {
         return this.withCharacterTransaction(characterId, accountId, async (source, session) => {
             const { character, newItems } = this.characterEquipService.unequipItem(source, subType);
             character.mission_option = this.missions.register(character, []) ?? character.mission_option;
-            await this.persistEquipmentChanges(characterId, source, character, session);
-            return {
+            const missionUpdates = await this.persistEquipmentChanges(characterId, source, character, session);
+            return this.deliveries.respond({
                 ...this.statsResponse(character),
                 equipmentSlot: character.equipo_selected,
                 unequippedSlot: subType,
                 newItems,
-            };
+            }, missionUpdates);
         });
     }
 
     async selectEquipment(characterId: string, accountId: string, slot: 1 | 2 | 3): Promise<SelectEquipmentResponse> {
         return this.withCharacterTransaction(characterId, accountId, async (source, session) => {
             const { character } = this.characterEquipService.selectEquipment(source, slot);
-            await this.persistEquipmentChanges(characterId, source, character, session);
-            return { ...this.statsResponse(character), equipo_selected: character.equipo_selected };
+            const missionUpdates = await this.persistEquipmentChanges(characterId, source, character, session);
+            return this.deliveries.respond({ ...this.statsResponse(character), equipo_selected: character.equipo_selected }, missionUpdates);
         });
     }
 
@@ -78,10 +80,13 @@ export class CharacterEquipOrchestratorService {
         source: CharacterPersistence,
         character: CharacterPersistence,
         session: ClientSession,
-    ): Promise<void> {
+    ) {
+        const delivery = this.deliveries.settle(character);
+        Object.assign(character, delivery.character);
         const fields = [
             'inventario', 'equipo_1', 'equipo_2', 'equipo_3',
             'equipo_selected', 'stats', 'atributos', 'type_weapon', 'mission_option',
+            'yang', 'lv', 'exp', 'exp_next_lv', 'puntos_atributos', 'puntos_habilidad', 'atribute_per_lv', 'buffos',
         ] as const;
         const changes: Partial<CharacterPersistence> = Object.fromEntries(
             fields
@@ -94,6 +99,7 @@ export class CharacterEquipOrchestratorService {
         if (Object.keys(changes).length > 0) {
             await this.characterRepository.updateCharacterById(characterId, changes, session);
         }
+        return delivery.updates;
     }
 
     private statsResponse(character: CharacterPersistence): EquipmentStatsResponse {

@@ -1,7 +1,7 @@
 import { validateMissionDefinition, type IdMissionsList } from 'netim2-shared';
 import type { CatalogMission } from '../types/mission-api.types';
 import { MAIN_MISSIONS } from './main-mission.const';
-import { SIDE_MISSIONS } from './side-mission.const';
+import { SIDE_MISSIONS } from './sideMissiones';
 import { TUTORIAL_MISSIONS } from './tutorial-mission.const';
 
 export const MISSION_LIST = [...MAIN_MISSIONS, ...SIDE_MISSIONS, ...TUTORIAL_MISSIONS];

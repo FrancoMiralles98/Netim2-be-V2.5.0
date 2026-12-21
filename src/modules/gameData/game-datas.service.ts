@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { RACE_INFO } from './const/race-info.const';
 import { GENERAL_ATTRIBUTE_CAP } from '../character/const/statsProgress/general-attribute-cap.const';
 import { CharacterService } from '../character/character.service';
@@ -29,6 +29,9 @@ import { BonusService } from '../bonus/bonus.service';
 import { ITEM_WEIGHT_RARITY_CONFIG } from '../bonus/config/item-weight-rarity.config';
 import { EQUIPMENT_TIER_BONUS_PROBABILITIES } from '../bonus/config/tier-bonus-probabilites.config';
 import { MIN_MULTIPLIER, SCALING_PER_ITEM_LV } from '../bonus/config/item-lv-bonus-scaling.config';
+import { MissionAvailabilityService } from '../misiones/services/mission-availability.service';
+import { CharacterRepository } from '../character/repository/character-repository';
+import { CHARACTER_ATTRIBUTE_RESET_CONFIG, CHARACTER_SPECIALITY_RESET_CONFIG } from '../character/config/character-reset.config';
 
 @Injectable()
 export class GameDatasService {
@@ -37,9 +40,20 @@ export class GameDatasService {
         private characterMapper: CharacterMapper,
         private readonly itemService: ItemService,
         private readonly bonusService: BonusService,
+        private readonly missionAvailability: MissionAvailabilityService,
+        private readonly characterRepository: CharacterRepository,
     ) { }
 
-    getGameConfig(race: CharacterRace, speciality?: CharacterSpeciality): GameConfigApiResponse {
+    /** Obtiene configuración y misiones del personaje autorizado con los datos actuales de MongoDB. */
+    async getGameConfigForCharacter(characterId: string, accountId: string): Promise<GameConfigApiResponse> {
+        const document = await this.characterRepository.getCharacterById(characterId);
+        if (String(document.user_owner) !== accountId) throw new ForbiddenException('El personaje no pertenece a esta cuenta');
+        const character = this.characterMapper.fromDb(document);
+        return this.getGameConfig(character.raza, character.especialidad, this.missionAvailability.getAvailableMissions(character));
+    }
+
+    getGameConfig(race: CharacterRace, speciality?: CharacterSpeciality,
+        missions: GameConfigApiResponse['missions'] = []): GameConfigApiResponse {
         if (!Object.hasOwn(CHARACTER_SPECIALITYS, race)) throw new BadRequestException('La raza no es válida');
         const specialities = CHARACTER_SPECIALITYS[race];
         if (speciality !== undefined && !specialities.includes(speciality)) {
@@ -51,6 +65,7 @@ export class GameDatasService {
             return { specialidad, caps };
         });
         return structuredClone({
+            missions,
             character: {
                 race: ATTRIBUTE_RACE_CAPS[race],
                 speciality: specialityCaps,
@@ -80,6 +95,15 @@ export class GameDatasService {
                 max_active_buff: MAX_ACTIVE_BUFF
             },
             zonas: ZONES_CONFIG,
+            capitan: {
+                reset_atributos: {
+                    STR: CHARACTER_ATTRIBUTE_RESET_CONFIG.STR.idItem,
+                    DEX: CHARACTER_ATTRIBUTE_RESET_CONFIG.DEX.idItem,
+                    INT: CHARACTER_ATTRIBUTE_RESET_CONFIG.INT.idItem,
+                    VIT: CHARACTER_ATTRIBUTE_RESET_CONFIG.VIT.idItem,
+                },
+                reset_especialidad: CHARACTER_SPECIALITY_RESET_CONFIG.idItem,
+            },
             herrero: {
                 modifiers: Object.entries(FORGE_ATTEMPT_MODIFIERS_CONFIG).flatMap(([idItem, config]) => config ? [{
                     item: this.itemService.getItems({ items: [{ idItem: Number(idItem) as IdItemList }] })[0],
