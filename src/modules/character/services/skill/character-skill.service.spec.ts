@@ -1,3 +1,4 @@
+import { stubMissionRewardDelivery } from '../../../misiones/testing/mission-reward-delivery.stub';
 import { MissionProgressService } from '../../../misiones/services/mission-progress.service';
 import { Test, TestingModule } from '@nestjs/testing';
 import { BadRequestException, ForbiddenException } from '@nestjs/common';
@@ -132,7 +133,7 @@ describe('Character speciality skills preview', () => {
         const response = { skills: [], stats: GENERAL_CHARACTER.stats, attributes: GENERAL_CHARACTER.atributos };
         const actions = { getSpecialitySkills: jest.fn().mockReturnValue(response) };
         const orchestrator = new CharacterSkillOrchestratorService(repository as unknown as CharacterRepository,
-            mapper as unknown as CharacterMapper, actions as unknown as CharacterSkillService, {} as Connection, new MissionProgressService());
+            mapper as unknown as CharacterMapper, actions as unknown as CharacterSkillService, {} as Connection, new MissionProgressService(), stubMissionRewardDelivery());
         const request = { speciality: 'Corporal' as const };
         await expect(orchestrator.getSpecialitySkills('character', 'owner', request)).resolves.toEqual(response);
         expect(repository.getCharacterById).toHaveBeenCalledTimes(1);

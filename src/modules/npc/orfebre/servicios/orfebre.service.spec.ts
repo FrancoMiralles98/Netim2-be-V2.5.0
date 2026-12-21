@@ -18,6 +18,9 @@ import { OrfebreOrchestratorService } from './orfebre-orchestrator.service';
 import { STONE_EXTRACTION_REQUIRED_ITEM_ID } from '../config/stone-extraction.config';
 import { STONE_CLEANING_REQUIRED_ITEM_ID } from '../config/stone-cleaning.config';
 import { STONE_SLOTS_REROLL_REQUIRED_ITEM_ID } from '../config/stone-slots-reroll.config';
+import { MissionProgressService } from '../../../misiones/services/mission-progress.service';
+import { MissionRewardDeliveryService } from '../../../misiones/services/mission-reward-delivery.service';
+import { stubMissionRewardDelivery } from '../../../misiones/testing/mission-reward-delivery.stub';
 
 describe('Orfebre: piedras identificadas por UUID', () => {
     let module: TestingModule;
@@ -35,6 +38,8 @@ describe('Orfebre: piedras identificadas por UUID', () => {
     beforeAll(async () => {
         module = await Test.createTestingModule({ imports: [ItemModule], controllers: [OrfebreController],
             providers: [OrfebreActionsService, OrfebreOrchestratorService, RngService,
+                MissionProgressService,
+                { provide: MissionRewardDeliveryService, useValue: stubMissionRewardDelivery() },
                 { provide: CharacterRepository, useValue: repository },
                 { provide: CharacterMapper, useValue: { fromDb: document => document } },
                 { provide: getConnectionToken(), useValue: connection }],

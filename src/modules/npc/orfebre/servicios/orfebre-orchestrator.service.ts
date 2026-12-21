@@ -6,6 +6,12 @@ import { CharacterMapper } from '../../../character/mapper/character-mapper';
 import { CharacterRepository } from '../../../character/repository/character-repository';
 import type { OrfebreActionResult } from '../types/orfebre-action-result.type';
 import { OrfebreActionsService } from './orfebre-actions.service';
+import { MissionProgressService } from '../../../misiones/services/mission-progress.service';
+import { MissionRewardDeliveryService } from '../../../misiones/services/mission-reward-delivery.service';
+import type { MissionEvent } from '../../../misiones/types/mission-event.types';
+import type { MissionAction } from 'netim2-shared';
+
+type StoneAddedAction = Extract<MissionAction, { event: 'equipment_stone_added' }>;
 
 /** Autoriza y guarda las acciones del orfebre junto con su consumo de inventario. */
 @Injectable()
@@ -15,6 +21,8 @@ export class OrfebreOrchestratorService {
         private readonly repository: CharacterRepository,
         private readonly mapper: CharacterMapper,
         @InjectConnection() private readonly connection: Connection,
+        private readonly missions: MissionProgressService,
+        private readonly deliveries: MissionRewardDeliveryService,
     ) {}
 
     /** Autoriza y guarda los nuevos slots junto con el consumo del material. */
@@ -24,7 +32,11 @@ export class OrfebreOrchestratorService {
 
     /** Inserta para el personaje de la cuenta autenticada y persiste todo en una transacción. */
     insertStone(characterId: string, accountId: string, request: InsertStoneRequest): Promise<InsertStoneResponse> {
-        return this.execute(characterId, accountId, character => this.actions.insertStone(character, request));
+        return this.execute(characterId, accountId, character => this.actions.insertStone(character, request), result =>
+            result.response.event.type === 'stone_inserted' ? [{ type: 'action', action: {
+                event: 'equipment_stone_added', itemId: result.response.item.idItem,
+                stoneId: result.response.event.consumedStone.idItem as StoneAddedAction['stoneId'],
+            } }] : []);
     }
 
     /** Recupera la piedra y guarda equipo, consumible e inventario como una sola operación. */
@@ -39,15 +51,23 @@ export class OrfebreOrchestratorService {
 
     /** Relee y autoriza dentro de la transacción para evitar cambios concurrentes perdidos. */
     private async execute<T>(characterId: string, accountId: string,
-        action: (character: CharacterPersistence) => OrfebreActionResult<T>): Promise<T> {
+        action: (character: CharacterPersistence) => OrfebreActionResult<T>,
+        getEvents: (result: OrfebreActionResult<T>) => readonly MissionEvent[] = () => []): Promise<T> {
         const session = await this.connection.startSession();
         try {
             return await session.withTransaction(async () => {
                 const document = await this.repository.getCharacterById(characterId, session);
                 if (String(document.user_owner) !== accountId) throw new ForbiddenException('El personaje no pertenece a esta cuenta');
-                const result = action(this.mapper.fromDb(document));
-                await this.repository.updateCharacterById(characterId, result.changes, session);
-                return result.response;
+                const source = this.mapper.fromDb(document);
+                const result = action(source);
+                const missionOption = this.missions.register({ ...source, ...result.changes }, getEvents(result));
+                const delivery = this.deliveries.settle({ ...source, ...result.changes,
+                    ...(missionOption ? { mission_option: missionOption } : {}),
+                });
+                await this.repository.updateCharacterById(characterId, { ...result.changes,
+                    ...(missionOption ? { mission_option: missionOption } : {}), ...delivery.persistence,
+                }, session);
+                return this.deliveries.respond(result.response, delivery.updates);
             });
         } finally {
             await session.endSession();

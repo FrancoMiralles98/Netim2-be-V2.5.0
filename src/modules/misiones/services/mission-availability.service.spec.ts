@@ -50,6 +50,7 @@ describe('MissionAvailabilityService', () => {
         const source = character();
         const progress: MissionProgress = { missionId: first.id, attemptId: 'attempt',
             startedAt: new Date(now.getTime() - 10000), objectivesProgress: [],
+            ...(first.sequentialSteps ? { activeStepId: first.steps[0].id } : {}),
             ...(status === 'failed' ? { expiresAt: new Date(now.getTime() - 1) } : {}),
             ...(status === 'ready_to_claim' ? { completedAt: new Date(now.getTime() - 1) } : {}),
         };

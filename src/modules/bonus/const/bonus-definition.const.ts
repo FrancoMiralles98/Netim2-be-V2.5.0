@@ -10,4 +10,5 @@ export const BONUS_DEFINITION_CONST: BonusType[] = [
         displayFormat: 'flat',
         valid: [],
     },
+    
 ] 

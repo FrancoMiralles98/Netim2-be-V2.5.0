@@ -22,7 +22,11 @@ export const GENERAL_SHOP_ITEMS: ShopItemConfig[] = [
     { idItem: IdItem.ESENCIA_ARCANA, price: 2000},
     { idItem: IdItem.PINZAS_DEL_TIEMPO, price: 2000},
     { idItem: IdItem.PRISMA_DE_TRANSFIGURACION, price: 2000},
-
+    { idItem: IdItem.PERGAMINO_DE_REDISTRIBUCION_VIT, price: 2000},
+    { idItem: IdItem.PERGAMINO_DE_REDISTRIBUCION_DEX, price: 2000},
+    { idItem: IdItem.PERGAMINO_DE_REDISTRIBUCION_INT, price: 2000},
+    { idItem: IdItem.PERGAMINO_DE_REDISTRIBUCION_STR, price: 2000},
+    { idItem: IdItem.PERGAMINO_DE_REENCARNACION, price: 2000},
 ];
 export const WEAPONS_SHOP_ITEMS: ShopItemConfig[] = [
     { idItem: IdItem.ESPADA, price: 100, },

@@ -192,7 +192,13 @@ export const SIDE_MISSIONS: readonly CatalogMission[] = [
         category: "side",
         owner: "capitan",
         prerequisites: { minLevel: 2 },
-        rewards: [],
+        rewards: [
+            {
+                type: 'item', itemId: IdItem.POCION_ROJA_P, rewardOptions: { type: 'generic_utility', cantidad: 20 }
+            },
+            { type: 'yang', amount: 2000 },
+            { type: 'exp', amount: 500 },
+        ],
         steps: [{
             id: 1, objectives: [
                 { id: 1, type: "hunt", target: { mobIds: [IdMob.PERRO_SALVAJE] }, quantity: 3 },

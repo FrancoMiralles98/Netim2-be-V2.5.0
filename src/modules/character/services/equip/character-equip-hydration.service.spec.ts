@@ -1,3 +1,6 @@
+import { MissionRewardDeliveryService } from '../../../misiones/services/mission-reward-delivery.service';
+import { MissionProgressService } from '../../../misiones/services/mission-progress.service';
+import { stubMissionRewardDelivery } from '../../../misiones/testing/mission-reward-delivery.stub';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getConnectionToken } from '@nestjs/mongoose';
 import { BonusInItem, EquipType, IdItem, InventoryItem } from 'netim2-shared';
@@ -29,6 +32,7 @@ describe('Equipment with real item hydration and stat calculators', () => {
         module = await Test.createTestingModule({
             imports: [ItemModule],
             providers: [
+                { provide: MissionRewardDeliveryService, useValue: stubMissionRewardDelivery() }, MissionProgressService,
                 CharacterMapper, CharacterEquipService, CharacterEquipOrchestratorService,
                 UpdateStatsService, CharacterLevelScalingService, CharacterAttributesService,
                 EquipStatsCalculatorService, BuffStatsCalculatorService, LimitBonusService,

@@ -121,7 +121,7 @@ export class MissionProgressService {
         if (objective.type === 'action' && event.type === 'action') {
             const fields = new Map(Object.entries(event.action));
             const matches = Object.entries(objective.action).every(([key, value]) =>
-                value === undefined || (key === 'minLevel'
+                key === 'shortDescription' || value === undefined || (key === 'minLevel'
                     ? typeof value === 'number' && (event.action.level ?? 0) >= value
                     : fields.get(key) === value));
             return matches ? quantity : 0;

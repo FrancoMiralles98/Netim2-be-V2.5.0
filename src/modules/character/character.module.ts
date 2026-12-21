@@ -50,6 +50,8 @@ import { CharacterHistorialOrchestratorService } from './services/historial/char
 import { ItemRewardModule } from '../shared/item-reward.module';
 import { CharacterOnboardingController } from './controller/character-onboarding.controller';
 import { CharacterOnboardingService } from './services/onboarding/character-onboarding.service';
+import { CharacterAttributeResetService } from './services/atributos/character-attribute-reset.service';
+import { MissionRewardDeliveryService } from '../misiones/services/mission-reward-delivery.service';
 
 @Module({
   imports: [
@@ -70,8 +72,9 @@ import { CharacterOnboardingService } from './services/onboarding/character-onbo
     ])
   ],
   controllers: [CharacterController, CharacterEquipmentController, CharacterInventoryController, CharacterItemUseController, CharacterAttributeController, CharacterSkillController, MisionesController, CharacterFightController, CharacterHistorialController, CharacterOnboardingController],
-  providers: [CharacterService, CharacterRepository,CharacterMapper, EquipStatsCalculatorService, CharacterAttributesService, CharacterLevelScalingService, BuffStatsCalculatorService, UpdateStatsService, CharacterEquipService, CharacterEquipOrchestratorService, CharacterBuffService, CharacterInventoryService, CharacterInventoryOrchestratorService, CharacterPotionService, CharacterItemUseOrchestratorService, CharacterChestService, CharacterAttributeService, CharacterAttributeOrchestratorService, CharacterSkillService, CharacterSkillOrchestratorService, MissionOrchestratorService, CharacterFightService, CharacterFightOrchestratorService, CharacterFightTimerService, CharacterHistorialService, CharacterHistorialOrchestratorService, CharacterOnboardingService],
+  providers: [MissionRewardDeliveryService, CharacterService, CharacterRepository,CharacterMapper, EquipStatsCalculatorService, CharacterAttributesService, CharacterLevelScalingService, BuffStatsCalculatorService, UpdateStatsService, CharacterEquipService, CharacterEquipOrchestratorService, CharacterBuffService, CharacterInventoryService, CharacterInventoryOrchestratorService, CharacterPotionService, CharacterItemUseOrchestratorService, CharacterChestService, CharacterAttributeService, CharacterAttributeResetService, CharacterAttributeOrchestratorService, CharacterSkillService, CharacterSkillOrchestratorService, MissionOrchestratorService, CharacterFightService, CharacterFightOrchestratorService, CharacterFightTimerService, CharacterHistorialService, CharacterHistorialOrchestratorService, CharacterOnboardingService],
   exports: [
+    MissionRewardDeliveryService,
     CharacterRepository,
     CharacterService,
     CharacterMapper,
@@ -88,6 +91,7 @@ import { CharacterOnboardingService } from './services/onboarding/character-onbo
     CharacterPotionService,
     CharacterItemUseOrchestratorService,
     CharacterAttributeService,
+    CharacterAttributeResetService,
     CharacterAttributeOrchestratorService,
     CharacterSkillService,
     CharacterSkillOrchestratorService

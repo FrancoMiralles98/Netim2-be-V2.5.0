@@ -1,3 +1,4 @@
+import { stubMissionRewardDelivery } from '../../../misiones/testing/mission-reward-delivery.stub';
 import type { ForgeAttemptModifierConfig, IdItemList } from 'netim2-shared';
 import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -14,6 +15,7 @@ import { FORGE_ATTEMPT_MODIFIERS_CONFIG } from '../config/forge-attempt-modifier
 import { ForgeActionsService } from './forge-actions.service';
 import { ForgeCalculationService } from './forge-calculation.service';
 import { ForgeOrchestratorService } from './forge-orchestrator.service';
+import { MissionProgressService } from '../../../misiones/services/mission-progress.service';
 import type { Connection } from 'mongoose';
 import { RngService } from '../../../shared/services/rng.service';
 
@@ -99,7 +101,7 @@ describe('Herrería: durabilidad y consulta de mejora', () => {
             InventoryItemFactory.create(consumable, { row: 0, col: 2 })] };
         const before = structuredClone(character);
         const result = actions.previewUpgrade(character, { itemId: 'sword', modifierItemId: character.inventario[1].id });
-        expect(result.chances).toEqual({ success: 30, destruction: 0, durabilityLoss: 0, protectedFailure: 70 });
+        expect(result.chances).toEqual({ success: 35, destruction: 0, durabilityLoss: 0, protectedFailure: 65 });
         expect(result.item.upgradeLv).toBe(8);
         expect(result.upgradeLvAfterProtectedFailure).toBe(6);
         expect(result.durability.afterProtectedFailure).toBe(durability);
@@ -119,14 +121,14 @@ describe('Herrería: durabilidad y consulta de mejora', () => {
     });
 
     it.each([
-        [1, 32720], [30, 53600], [60, 75200],
+        [1, 37800], [30, 119000], [60, 203000],
     ])('cobra el coste fijo de +9 y el escalado de lvReq %i', (lvReq, expected) => {
         expect(calculation.getYangCost(lvReq, 9)).toBe(expected);
     });
 
     it('mantiene el coste fijo con nivel cero y aplica el consumible al precio completo', () => {
-        expect(calculation.getYangCost(0, 9)).toBe(32000);
-        expect(calculation.scaleResourceCost(calculation.getYangCost(1, 9), 2)).toBe(65440);
+        expect(calculation.getYangCost(0, 9)).toBe(35000);
+        expect(calculation.scaleResourceCost(calculation.getYangCost(1, 9), 2)).toBe(75600);
     });
 
     it('rechaza instancias ausentes y el tope de mejora', () => {
@@ -152,7 +154,7 @@ describe('Herrería: durabilidad y consulta de mejora', () => {
     it('valida la propiedad antes de consultar los ítems', async () => {
         const repository = { getCharacterById: jest.fn().mockResolvedValue({ user_owner: 'other' }) };
         const mapper = { fromDb: jest.fn() };
-        const forge = new ForgeOrchestratorService(actions, repository as unknown as CharacterRepository, mapper as unknown as CharacterMapper, {} as Connection);
+        const forge = new ForgeOrchestratorService(actions, repository as unknown as CharacterRepository, mapper as unknown as CharacterMapper, {} as Connection, new MissionProgressService(), stubMissionRewardDelivery());
         await expect(forge.previewUpgrade('character', 'owner', { itemId: 'sword' })).rejects.toThrow(ForbiddenException);
         expect(mapper.fromDb).not.toHaveBeenCalled();
     });

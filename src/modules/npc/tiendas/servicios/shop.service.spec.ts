@@ -1,3 +1,5 @@
+import { MissionRewardDeliveryService } from '../../../misiones/services/mission-reward-delivery.service';
+import { stubMissionRewardDelivery } from '../../../misiones/testing/mission-reward-delivery.stub';
 import { BadRequestException, ConflictException, ForbiddenException, INestApplication, InternalServerErrorException, NotFoundException, ValidationPipe } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getConnectionToken } from '@nestjs/mongoose';
@@ -16,6 +18,7 @@ import { ShopController } from '../controller/shop.controller';
 import { ShopActionsService } from './shop-actions.service';
 import { ShopCatalogService } from './shop-catalog.service';
 import { ShopOrchestratorService } from './shop-orchestrator.service';
+import { MissionProgressService } from '../../../misiones/services/mission-progress.service';
 import { NPC_SHOP_IDS } from 'netim2-shared/dist/npc/shop.types';
 
 describe('Tiendas NPC', () => {
@@ -38,7 +41,7 @@ describe('Tiendas NPC', () => {
     beforeAll(async () => {
         module = await Test.createTestingModule({
             imports: [ItemModule], controllers: [ShopController],
-            providers: [ShopCatalogService, ShopActionsService, ShopOrchestratorService,
+            providers: [{ provide: MissionRewardDeliveryService, useValue: stubMissionRewardDelivery() }, ShopCatalogService, ShopActionsService, ShopOrchestratorService, MissionProgressService,
                 { provide: CharacterRepository, useValue: repository },
                 { provide: CharacterMapper, useValue: { fromDb: document => document } },
                 { provide: getConnectionToken(), useValue: { startSession: async () => session } }],
@@ -208,7 +211,7 @@ describe('Tiendas NPC', () => {
         source.inventario = [inventoryItem({ ...base, price: 999999, rarity: 'Ancestral' })];
         const before = structuredClone(source);
         const result = actions.sellItem(source, 'weapons', [{ itemId: 'stored' }]);
-        expect(result.response).toMatchObject([{ totalPrice: 174, yang: 10174 }]);
+        expect(result.response).toMatchObject([{ totalPrice: 163, yang: 10163 }]);
         expect(result.changes.inventario).toEqual([]);
         expect(source).toEqual(before);
     });
@@ -223,9 +226,9 @@ describe('Tiendas NPC', () => {
         const selection = [{ itemId: 'sword' }, { itemId: 'partial', quantity: 3 }, { itemId: 'whole', quantity: 2 }];
         const { body } = await request(app.getHttpServer()).post(`/npc/shops/general/characters/${characterId}/sell`)
             .send(selection).expect(200);
-        const yang = 10000 + 174 + POCION_LIST[0].price * 5;
+        const yang = 10000 + 163 + POCION_LIST[0].price * 5;
         expect(body.data).toEqual([
-            { shopId: 'general', itemId: 'sword', quantity: 1, totalPrice: 174, yang, updatedItems: [{ id: 'sword' }] },
+            { shopId: 'general', itemId: 'sword', quantity: 1, totalPrice: 163, yang, updatedItems: [{ id: 'sword' }] },
             { shopId: 'general', itemId: 'partial', quantity: 3, totalPrice: POCION_LIST[0].price * 3, yang,
                 updatedItems: [{ id: 'partial', cantidad: 2 }] },
             { shopId: 'general', itemId: 'whole', quantity: 2, totalPrice: POCION_LIST[0].price * 2, yang,

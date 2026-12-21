@@ -31,6 +31,7 @@ import { EQUIPMENT_TIER_BONUS_PROBABILITIES } from '../bonus/config/tier-bonus-p
 import { MIN_MULTIPLIER, SCALING_PER_ITEM_LV } from '../bonus/config/item-lv-bonus-scaling.config';
 import { MissionAvailabilityService } from '../misiones/services/mission-availability.service';
 import { CharacterRepository } from '../character/repository/character-repository';
+import { CHARACTER_ATTRIBUTE_RESET_CONFIG, CHARACTER_SPECIALITY_RESET_CONFIG } from '../character/config/character-reset.config';
 
 @Injectable()
 export class GameDatasService {
@@ -94,6 +95,15 @@ export class GameDatasService {
                 max_active_buff: MAX_ACTIVE_BUFF
             },
             zonas: ZONES_CONFIG,
+            capitan: {
+                reset_atributos: {
+                    STR: CHARACTER_ATTRIBUTE_RESET_CONFIG.STR.idItem,
+                    DEX: CHARACTER_ATTRIBUTE_RESET_CONFIG.DEX.idItem,
+                    INT: CHARACTER_ATTRIBUTE_RESET_CONFIG.INT.idItem,
+                    VIT: CHARACTER_ATTRIBUTE_RESET_CONFIG.VIT.idItem,
+                },
+                reset_especialidad: CHARACTER_SPECIALITY_RESET_CONFIG.idItem,
+            },
             herrero: {
                 modifiers: Object.entries(FORGE_ATTEMPT_MODIFIERS_CONFIG).flatMap(([idItem, config]) => config ? [{
                     item: this.itemService.getItems({ items: [{ idItem: Number(idItem) as IdItemList }] })[0],

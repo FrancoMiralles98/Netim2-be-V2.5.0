@@ -189,4 +189,39 @@ export const SPECIAL_MISCS: UtilityType[] = [
         price: 2000,
         idItem: IdItem.PERGAMINO_DE_SEPARACION_V1
     }),
+    createGenericUtilityItem({
+        name: 'Pergamino de Redistribución STR',
+        description: 'Vuelve a poner tu fuerza a sus valores iniciales y te permite redistribuir tus puntos.',
+        maxCantidad: 1,
+        price: 2000,
+        idItem: IdItem.PERGAMINO_DE_REDISTRIBUCION_STR
+    }),
+    createGenericUtilityItem({
+        name: 'Pergamino de Redistribución DEX',
+        description: 'Vuelve a poner tu destreza a sus valores iniciales y te permite redistribuir tus puntos.',
+        maxCantidad: 1,
+        price: 2000,
+        idItem: IdItem.PERGAMINO_DE_REDISTRIBUCION_DEX
+    }),
+    createGenericUtilityItem({
+        name: 'Pergamino de Redistribución INT',
+        description: 'Vuelve a poner tu inteligencia a sus valores iniciales y te permite redistribuir tus puntos.',
+        maxCantidad: 1,
+        price: 2000,
+        idItem: IdItem.PERGAMINO_DE_REDISTRIBUCION_INT
+    }),
+    createGenericUtilityItem({
+        name: 'Pergamino de Redistribución VIT',
+        description: 'Vuelve a poner tu vitalidad a sus valores iniciales y te permite redistribuir tus puntos.',
+        maxCantidad: 1,
+        price: 2000,
+        idItem: IdItem.PERGAMINO_DE_REDISTRIBUCION_VIT
+    }),
+        createGenericUtilityItem({
+        name: 'Pergamino de Reencarnación',
+        description: 'Devuelve los puntos de habilidad invertidos y te permite volver a elegir una especialidad.',
+        maxCantidad: 1,
+        price: 2000,
+        idItem: IdItem.PERGAMINO_DE_REENCARNACION
+    }),
 ]

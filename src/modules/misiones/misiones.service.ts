@@ -50,6 +50,8 @@ export class MisionesService {
             throw new ConflictException('La recompensa ya fue reclamada');
         }
         this.requireAttempt(character, request);
+        const attempt = character.mission_option.missionsInProgress.find(progress => progress.attemptId === request.attemptId);
+        if (attempt?.rewardDelivery?.finalRewardsClaimed) throw new ConflictException('La recompensa ya fue reclamada');
         if (this.progress.status(definition, character, now) !== 'ready_to_claim') {
             throw new ConflictException('Faltan objetivos o materiales para reclamar la misión');
         }

@@ -1,11 +1,12 @@
+import { stubMissionRewardDelivery } from './testing/mission-reward-delivery.stub';
 import { ConflictException } from '@nestjs/common';
 import type { ClientSession, Connection } from 'mongoose';
-import { IdItem, IdMissionsList, IdMob, type MissionDefinition } from 'netim2-shared';
+import { IdItem, IdMissionsList, IdMob, type GetItemsRequest, type MissionDefinition } from 'netim2-shared';
 import { GENERAL_CHARACTER } from '../character/const/general-character.const';
 import { CharacterMapper } from '../character/mapper/character-mapper';
 import type { CharacterRepository } from '../character/repository/character-repository';
 import type { CharacterBuffService } from '../character/services/item-use/character-buff.service';
-import { ESPADA_LIST } from '../item/const/equip/weapons/espada-list.const';
+import { ITEM_LIST } from '../item/const/items.const';
 import { POCION_LIST } from '../item/const/miscs/pocion/pocion-list.const';
 import type { ItemService } from '../item/item.service';
 import type { MobService } from '../mob/mob.service';
@@ -22,7 +23,8 @@ import { readMissionOption } from './services/utils/read-mission-option';
 describe('Misiones', () => {
     const progress = new MissionProgressService();
     const mapper = new CharacterMapper();
-    const items = { getItems: jest.fn(() => [{ ...ESPADA_LIST[0], upgradeLv: 3 }]),
+    const items = { getItems: jest.fn((request: GetItemsRequest) => request.items.map(query =>
+        structuredClone(ITEM_LIST.find(item => item.idItem === query.idItem)!))),
         getUpdatedImplicitBonus: jest.fn(item => item) };
     const rewardItems = new ItemRewardService(items as unknown as ItemService,
         { updateItemWeightAndRarity: item => item } as BonusService);
@@ -32,7 +34,7 @@ describe('Misiones', () => {
     ]) };
     const catalog = new MissionCatalogService(progress, rewards, mobs as unknown as MobService);
     const missions = new MisionesService(catalog, progress);
-    const id = IdMissionsList.UN_NUEVO_COMIENZO;
+    const id = IdMissionsList.NOMBRE_TUTORIAL_1;
     const now = new Date('2026-11-11T13:00:00Z');
     const action = { type: 'action', action: { event: 'skill_upgraded' } } as const;
     const definition: MissionDefinition = {
@@ -58,22 +60,22 @@ describe('Misiones', () => {
     });
 
     it('conserva los IDs del catálogo y bloquea tutoriales con prerrequisitos pendientes', async () => {
-        expect(MISSIONS_BY_ID.size).toBe(67);
+        expect(MISSIONS_BY_ID.size).toBe(MISSION_LIST.length);
         const character = source();
-        expect((await catalog.list(character, now)).available.some(entry => entry.id === IdMissionsList.CONOCETE_A_TI_MISMO)).toBe(false);
+        expect((await catalog.list(character, now)).available.some(entry => entry.id === IdMissionsList.NOMBRE_TUTORIAL_2)).toBe(false);
         character.mission_option.idMissionsDone.push(id);
-        expect((await catalog.list(character, now)).available.some(entry => entry.id === IdMissionsList.CONOCETE_A_TI_MISMO)).toBe(true);
+        expect((await catalog.list(character, now)).available.some(entry => entry.id === IdMissionsList.NOMBRE_TUTORIAL_2)).toBe(true);
     });
 
     it('incluye nombres de objetivos y consulta cada ID de mob una sola vez por listado', async () => {
         const character = source();
         character.lv = 2;
-        character.mission_option.idMissionsDone.push(IdMissionsList.CONOCETE_A_TI_MISMO);
+        character.mission_option.idMissionsDone.push(IdMissionsList.NOMBRE_TUTORIAL_2);
         const { available } = await catalog.list(character, now);
         expect(mobs.getMobsByIdMobs).toHaveBeenCalledTimes(1);
         const [ids] = mobs.getMobsByIdMobs.mock.calls[0];
         expect(ids.filter(id => id === IdMob.PERRO_SALVAJE)).toHaveLength(1);
-        expect(available.find(entry => entry.id === id)?.steps[0].objectives[0]).toMatchObject({
+        expect(available.find(entry => entry.id === id)?.steps[1].objectives[0]).toMatchObject({
             mobs: [{ idMob: IdMob.PERRO_SALVAJE, name: 'Perro Salvaje' }],
         });
         const herrero = available.find(entry => entry.id === IdMissionsList.UN_FAVOR_DEL_HERRERO);
@@ -82,7 +84,52 @@ describe('Misiones', () => {
         });
     });
 
+    it('usa el nombre del catálogo cuando el mob no está persistido en MongoDB', async () => {
+        mobs.getMobsByIdMobs.mockResolvedValueOnce([]);
+        const { available } = await catalog.list(source(), now);
+        expect(available.find(entry => entry.id === id)?.steps[1].objectives[0]).toMatchObject({
+            type: 'hunt', mobs: [{ idMob: IdMob.PERRO_SALVAJE, name: 'Perro Salvaje' }],
+        });
+    });
+
+    it('conserva el detalle enriquecido en la oferta del NPC, la aceptación y el diario', async () => {
+        let stored = { ...source(), user_owner: 'owner' };
+        const repository = {
+            getCharacterById: jest.fn(async () => stored),
+            updateCharacterById: jest.fn(async (_id: string, changes: Partial<typeof stored>) => {
+                stored = { ...stored, ...changes };
+            }),
+        };
+        const session = { withTransaction: <T>(fn: () => Promise<T>) => fn(), endSession: jest.fn() };
+        const connection = { startSession: async () => session } as unknown as Connection;
+        const orchestrator = new MissionOrchestratorService(repository as unknown as CharacterRepository, mapper,
+            missions, catalog, progress, rewards, {} as CharacterBuffService, connection, stubMissionRewardDelivery());
+
+        const offered = (await orchestrator.list('character', 'owner')).available
+            .find(mission => mission.id === id && mission.owner === 'capitan');
+        const accepted = (await orchestrator.accept('character', 'owner', { missionId: id })).mission;
+        const journal = (await orchestrator.list('character', 'owner')).active.find(mission => mission.id === id);
+
+        for (const detail of [offered, accepted, journal]) {
+            expect(detail?.steps[1].objectives[0]).toMatchObject({
+                type: 'hunt', mobs: [{ idMob: IdMob.PERRO_SALVAJE, name: 'Perro Salvaje' }],
+            });
+            expect(detail?.rewards).toContainEqual(expect.objectContaining({ type: 'item',
+                itemId: IdItem.POCION_ROJA_P, item: expect.objectContaining({
+                    idItem: IdItem.POCION_ROJA_P, name: expect.any(String), cantidad: 10,
+                }),
+            }));
+        }
+        expect(offered?.status).toBe('available');
+        expect(accepted.progress?.attemptId).toEqual(expect.any(String));
+        expect(journal?.progress).toEqual(accepted.progress);
+        expect((await orchestrator.list('character', 'owner')).available.some(mission => mission.id === id)).toBe(false);
+    });
+
     it('convierte el pendiente de caza legado en un contador del objetivo', () => {
+        jest.spyOn(MISSIONS_BY_ID, 'get').mockReturnValue({ ...definition, steps: [{ id: 1, objectives: [
+            { id: 1, type: 'hunt', target: { mobIds: [IdMob.PERRO_SALVAJE] }, quantity: 3 },
+        ] }] });
         const stored = { idMissionsDone: [], missionsInProgress: [{ idMission: id, missionType: 'hunt',
             missionProgress: { isDone: false, huntsProgress: [{ idMob: IdMob.PERRO_SALVAJE, quantity: 1 }] } }] };
         expect(readMissionOption(stored as unknown as typeof GENERAL_CHARACTER.mission_option).missionsInProgress[0])
@@ -144,7 +191,7 @@ describe('Misiones', () => {
         const connection = { startSession: async () => session as unknown as ClientSession };
         const buffs = { refreshBuffs: (character: ReturnType<typeof source>) => ({ character }) };
         const orchestrator = new MissionOrchestratorService(repository as unknown as CharacterRepository, mapper, missions,
-            catalog, progress, rewards, buffs as unknown as CharacterBuffService, connection as unknown as Connection);
+            catalog, progress, rewards, buffs as unknown as CharacterBuffService, connection as unknown as Connection, stubMissionRewardDelivery());
         const request = { missionId: id, attemptId: character.mission_option.missionsInProgress[0].attemptId };
         expect((await catalog.describe(definition, character, now))?.rewards[1]).toMatchObject({
             rewardOptions: { type: 'equip', superficial: { upgradeLv: 3 } }, item: { idItem: IdItem.ESPADA, upgradeLv: 3 },

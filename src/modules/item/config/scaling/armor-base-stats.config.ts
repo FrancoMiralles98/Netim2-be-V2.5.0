@@ -8,7 +8,7 @@ export const ARMOR_BASE_STAT_CONFIG: Record<
     Extract<subTypeEquip, 'armadura' | 'casco' | 'escudo' | 'botas'>, ArmorDamageScalingConfig>
     = {
     armadura: {
-        def: { base: 16, perLv: 0.95, power: 1.03 },
+        def: { base: 12, perLv: 0.95, power: 1.03 },
     },
 
     botas: {
@@ -16,10 +16,10 @@ export const ARMOR_BASE_STAT_CONFIG: Record<
     },
 
     casco: {
-        def: { base: 7, perLv: 0.5, power: 1 },
+        def: { base: 5, perLv: 0.5, power: 1 },
     },
 
     escudo: {
-        def: { base: 10, perLv: 0.8, power: 1 },
+        def: { base: 8, perLv: 0.8, power: 1 },
     },
 }

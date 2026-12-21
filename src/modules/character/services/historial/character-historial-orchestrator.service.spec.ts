@@ -11,6 +11,9 @@ import { GENERAL_CHARACTER } from '../../const/general-character.const';
 import { POCION_LIST } from '../../../item/const/miscs/pocion/pocion-list.const';
 import { CharacterHistorialService } from './character-historial.service';
 import { CharacterHistorialOrchestratorService } from './character-historial-orchestrator.service';
+import { MissionProgressService } from '../../../misiones/services/mission-progress.service';
+import { MissionRewardDeliveryService } from '../../../misiones/services/mission-reward-delivery.service';
+import { stubMissionRewardDelivery } from '../../../misiones/testing/mission-reward-delivery.stub';
 
 describe('CharacterHistorialOrchestratorService', () => {
     let app: INestApplication;
@@ -25,7 +28,8 @@ describe('CharacterHistorialOrchestratorService', () => {
     beforeAll(async () => {
         const module = await Test.createTestingModule({
             controllers: [CharacterHistorialController],
-            providers: [CharacterHistorialService, CharacterHistorialOrchestratorService,
+            providers: [CharacterHistorialService, CharacterHistorialOrchestratorService, MissionProgressService,
+                { provide: MissionRewardDeliveryService, useValue: stubMissionRewardDelivery() },
                 { provide: CharacterRepository, useValue: repository },
                 { provide: CharacterMapper, useValue: { fromDb: document => document } },
                 { provide: HistorialService, useValue: histories },

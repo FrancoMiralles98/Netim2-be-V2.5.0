@@ -22,11 +22,17 @@ export class CharacterChestService {
         private readonly rng: RngService,
         private readonly buffs: CharacterBuffService,
         private readonly rewardItems: ItemRewardService,
-    ) {}
+    ) { }
 
     /** Prevalida el peor caso de espacio antes de sortear y consumir una unidad. No persiste. */
     openChest(character: CharacterPersistence, request: OpenChestRequest): CharacterOpenChestResult {
-        return this.calculateOpening(character, request, 1, false);
+        try {
+            return this.calculateOpening(character, request, 1, false);
+
+        } catch (error) {
+            console.log('error de chest', error)
+            throw new Error('error')
+        }
     }
 
     /** Simula el lote completo sobre una copia; ninguna recompensa parcial se persiste. */
@@ -85,8 +91,10 @@ export class CharacterChestService {
                     this.addRewardItem(entity, base.type === 'utility' ? { ...structuredClone(base), cantidad: 1 } : structuredClone(base));
                 }
             }
-            granted.push({ type: 'item', idItem: base.idItem, quantity: amount,
-                ...('upgradeLv' in base ? { upgradeLv: base.upgradeLv } : {}) });
+            granted.push({
+                type: 'item', idItem: base.idItem, quantity: amount,
+                ...('upgradeLv' in base ? { upgradeLv: base.upgradeLv } : {})
+            });
         }
         if (bulk) {
             const originalIds = new Set(character.inventario.map(stored => stored.id));
@@ -111,15 +119,19 @@ export class CharacterChestService {
             return stored.type === 'utility' && next.type === 'utility' && stored.cantidad !== next.cantidad
                 ? [{ id: stored.id, cantidad: next.cantidad }] : [];
         });
-        return { character: final, response: {
-            newItems: final.inventario.filter(stored => !original.has(stored.id)), updatedItems,
-            rewards: granted, yang: final.yang,
-            ...(recalculated ? {
-                progress: { lv: final.lv, exp: final.exp, exp_next_lv: final.exp_next_lv,
-                    puntos_atributos: final.puntos_atributos, puntos_habilidad: final.puntos_habilidad, atribute_per_lv: final.atribute_per_lv },
-                ...recalculated.response,
-            } : {}),
-        } };
+        return {
+            character: final, response: {
+                newItems: final.inventario.filter(stored => !original.has(stored.id)), updatedItems,
+                rewards: granted, yang: final.yang,
+                ...(recalculated ? {
+                    progress: {
+                        lv: final.lv, exp: final.exp, exp_next_lv: final.exp_next_lv,
+                        puntos_atributos: final.puntos_atributos, puntos_habilidad: final.puntos_habilidad, atribute_per_lv: final.atribute_per_lv
+                    },
+                    ...recalculated.response,
+                } : {}),
+            }
+        };
     }
 
     private addRewardItem(entity: CharacterEntity, item: ItemDTO): void {

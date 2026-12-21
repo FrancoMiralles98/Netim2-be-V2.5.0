@@ -1,3 +1,4 @@
+import { stubMissionRewardDelivery } from '../../../misiones/testing/mission-reward-delivery.stub';
 import { MissionProgressService } from '../../../misiones/services/mission-progress.service';
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { CharacterDocument } from '../../schema/character.schema';
@@ -8,8 +9,11 @@ import { CharacterEquipService } from './character-equip.service';
 import { CharacterEquipOrchestratorService } from './character-equip-orchestrator.service';
 import { EquipType } from 'netim2-shared';
 import { Connection } from 'mongoose';
+import { IdItem, IdMissionsList } from 'netim2-shared';
+import { MISSIONS_BY_ID } from '../../../misiones/const';
 
 describe('CharacterEquipOrchestratorService ownership', () => {
+    afterEach(() => jest.restoreAllMocks());
     const actions = [
         ['equipItem', 'instance'], ['unequipItem', 'arma'], ['selectEquipment', 2],
     ] as const;
@@ -37,8 +41,23 @@ describe('CharacterEquipOrchestratorService ownership', () => {
             equipment as unknown as CharacterEquipService,
             repository as unknown as CharacterRepository, mapper,
             { startSession: jest.fn().mockResolvedValue(session) } as unknown as Connection,
-            new MissionProgressService(),
+            new MissionProgressService(), stubMissionRewardDelivery(),
         );
+    });
+
+    it('equipar registra el ítem concreto y persiste el progreso junto con el equipo', async () => {
+        const missionId = IdMissionsList.NOMBRE_TUTORIAL_1;
+        resultCharacter.mission_option = { idMissionsDone: [], missionsInProgress: [{ missionId,
+            attemptId: 'equip', startedAt: new Date(), objectivesProgress: [] }] };
+        resultCharacter.equipo_1[0].idItem = IdItem.ESPADA;
+        jest.spyOn(MISSIONS_BY_ID, 'get').mockReturnValue({ id: missionId, name: 'Equipar', description: '',
+            category: 'tutorial', owner: 'capitan', rewards: [], steps: [{ id: 1, objectives: [{ id: 1,
+                type: 'action', action: { event: 'item_equipped', itemId: IdItem.ESPADA,
+                    shortDescription: 'Equípate un arma' }, quantity: 1,
+            }] }] });
+        await service.equipItem('character', 'owner', 'instance');
+        expect(repository.updateCharacterById.mock.calls[0][1].mission_option.missionsInProgress[0])
+            .toMatchObject({ objectivesProgress: [{ objectiveId: 1, count: 1 }], completedAt: expect.any(Date) });
     });
 
     it.each(actions)('loads once and reuses the owned character for %s', async (method, argument) => {

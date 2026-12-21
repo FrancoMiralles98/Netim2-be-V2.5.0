@@ -109,8 +109,20 @@ export const CHEST_LIST: ChestType[] = [
         maxCantidad: 20,
         price: 500,
         rewardConfig: 'random',
-        allowBulkOpen: false,
-        rewards: [],
+        allowBulkOpen: true,
+        rewards: [
+            {
+                type_reward: 'item',
+                idItem: IdItem.PIEDRA_DE_VIDA,
+                weight: 1,
+            },
+            {
+                type_reward: 'item',
+                idItem: IdItem.PIEDRA_CONTRA_GUERREROS,
+                weight: 1,
+            },
+            
+        ],
     }),
     createChestItem({
         idItem: IdItem.FRAGMENTO_NUCLEAR_NETIM,

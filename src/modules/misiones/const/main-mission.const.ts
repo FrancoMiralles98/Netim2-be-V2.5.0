@@ -9,7 +9,7 @@ export const MAIN_MISSIONS: readonly CatalogMission[] = [
         category: "main",
         owner: "herrero",
         note: "En el herrero puedes mejorar tus equipos y piedras, aumentando su poder.",
-        prerequisites: { minLevel: 2, claimedMissionIds: [IdMissionsList.CONOCETE_A_TI_MISMO] },
+        prerequisites: { minLevel: 2, claimedMissionIds: [IdMissionsList.NOMBRE_TUTORIAL_2] },
         rewards: [],
         sequentialSteps: true,
         steps: [

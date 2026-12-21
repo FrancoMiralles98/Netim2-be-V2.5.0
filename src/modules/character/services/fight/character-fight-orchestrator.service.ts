@@ -1,3 +1,4 @@
+import { MissionRewardDeliveryService } from '../../../misiones/services/mission-reward-delivery.service';
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/mongoose';
 import { Connection } from 'mongoose';
@@ -17,6 +18,7 @@ export class CharacterFightOrchestratorService {
         private readonly fights: CharacterFightService,
         private readonly histories: HistorialService,
         @InjectConnection() private readonly connection: Connection,
+        private readonly deliveries: MissionRewardDeliveryService,
     ) {}
 
     /** Confirma timer, recursos finales, EXP, yang e historial en la misma transacción. */
@@ -27,9 +29,15 @@ export class CharacterFightOrchestratorService {
                 const document = await this.repository.getCharacterById(characterId, session);
                 if (document.user_owner !== accountId) throw new ForbiddenException('El personaje no pertenece a la cuenta');
                 const result = this.fights.fightMob({ ...this.mapper.fromDb(document), id: characterId }, request);
-                await this.repository.updateCharacterById(characterId, result.response.character, session);
+                const delivery = this.deliveries.settle(result.character);
+                await this.repository.updateCharacterById(characterId, { ...result.response.character,
+                    mission_option: result.character.mission_option,
+                    ...delivery.persistence,
+                }, session);
                 const history = await this.histories.saveHistorial(result.historial, characterId, session);
-                return { ...result.response, historialId: history.id };
+                return this.deliveries.respond({ ...result.response, historialId: history.id,
+                    character: { ...result.response.character, ...delivery.changes },
+                }, delivery.updates);
             });
         } finally {
             await session.endSession();

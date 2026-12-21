@@ -4,7 +4,14 @@ import { CoreImplicitItem } from "src/modules/item/types/const/scaling/core-equi
 export const PENDIENTE_SCALING: CoreImplicitItem[] = [
     {
         idItems: [IdItem.PENDIENTES_DE_MADERA],
-        implicitBonus: []
+        implicitBonus: [
+            {
+                type: 'plane',
+                bonusRefKey: 'DEX',
+                origin: 'configured',
+                patternScale: 'scale_to_10'
+            }
+        ]
     },
     {
         idItems: [IdItem.PENDIENTES_DE_COBRE],

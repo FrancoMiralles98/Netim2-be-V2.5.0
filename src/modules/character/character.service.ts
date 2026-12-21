@@ -155,24 +155,25 @@ export class CharacterService {
                 reino: reinoFinal,
             });
 
-            const poM = ITEM_LIST.find(i => i.idItem === IdItem.CAJA_DE_HABILIDADES_DE_GUERRERO)
+            const initialPotion = ITEM_LIST.find(i => i.idItem === IdItem.POCION_ROJA_P)
 
-            if (!poM) {
-                throw new BadRequestException('arma no existe')
+            if (!initialPotion) {
+                throw new BadRequestException('La poción inicial no existe')
             }
 
-            if (poM.type === 'utility' && poM.type_utility === 'chest') {
-                poM.cantidad = poM.maxCantidad
+            if (initialPotion.type === 'utility') {
+                initialPotion.cantidad = 10
             }
 
 
             const entity = this.characterMapper.toDomain(baseCharacter)
             this.addStarterWeapons(entity, baseCharacter.raza)
-            entity.addItemToInventory(poM)
+            entity.addItemToInventory(initialPotion)
             const newCharacter = this.characterMapper.toPersistence(entity)
 
             this.InicializateBaseValues(newCharacter)
             newCharacter.yang += 6000000
+            newCharacter.puntos_atributos += 100
 
             const characterCreated = await this.characterRepository.createCharacter(
                 newCharacter,

@@ -11,6 +11,10 @@ import { getNextSkillLevel } from './skill-upgrade-progression';
 import { hasSkillUpgradeResources, resolveSkillUpgradeCost } from './skill-upgrade-cost';
 import { Inventory } from '../../../inventory/entities/inventory.entity';
 import type { UpgradeCharacterSkillRequest, UpgradeCharacterSkillResponse } from '../../types/upgrade-character-skill.types';
+import type { ResetCharacterSpecialityResponse } from 'netim2-shared';
+import { CHARACTER_SPECIALITY_RESET_CONFIG } from '../../config/character-reset.config';
+import { SKILL_PROGRESSION_LIMITS } from '../../../skill/config/skill-progression-limits.config';
+import { consumeResetMaterial } from '../../utils/consume-reset-material';
 
 @Injectable()
 export class CharacterSkillService {
@@ -18,6 +22,43 @@ export class CharacterSkillService {
         private readonly skillService: SkillService,
         private readonly updateStatsService: UpdateStatsService,
     ) {}
+
+    /**
+     * Quita la especialidad y sus habilidades sobre una copia, consumiendo un pergamino.
+     * N devuelve su nivel; M/G/P devuelven los puntos para llegar a M1 (N máximo + 1).
+     * Los libros y materiales gastados en rangos superiores no se devuelven.
+     */
+    resetSpeciality(character: CharacterPersistence): { character: CharacterPersistence; response: ResetCharacterSpecialityResponse } {
+        const speciality = this.validateSpeciality(character, character.especialidad);
+        const pool = new Set(this.skillService.getSpecialitySkillPool(speciality).map(skill => skill.id));
+        const seen = new Set<SkillType['id']>();
+        let refundedPoints = 0;
+        for (const skill of character.hab) {
+            if (!pool.has(skill.id) || seen.has(skill.id)) throw new BadRequestException('Las habilidades de la especialidad no son válidas');
+            seen.add(skill.id);
+            const { mastery, lv } = skill;
+            const limit = mastery === 'P' ? 1 : SKILL_PROGRESSION_LIMITS.maxLevelByRank[mastery];
+            if (!Number.isSafeInteger(lv) || !Number.isSafeInteger(limit) || lv < (mastery === 'N' ? 0 : 1) || lv > limit) {
+                throw new BadRequestException('El nivel de habilidad no es válido para restablecer la especialidad');
+            }
+            refundedPoints += mastery === 'N' ? lv : SKILL_PROGRESSION_LIMITS.maxLevelByRank.N + 1;
+        }
+        const available = character.puntos_habilidad;
+        if (!Number.isSafeInteger(available) || available < 0 || !Number.isSafeInteger(available + refundedPoints)) {
+            throw new BadRequestException('Los puntos de habilidad disponibles no son válidos');
+        }
+        const updated = structuredClone(character);
+        const { inventario, updatedItems } = consumeResetMaterial(updated.inventario, CHARACTER_SPECIALITY_RESET_CONFIG);
+        updated.inventario = inventario;
+        delete updated.especialidad;
+        updated.hab = [];
+        updated.puntos_habilidad += refundedPoints;
+        const { stats, attributes } = this.calculateStats(updated);
+        updated.stats = stats;
+        updated.atributos = attributes;
+        return { character: updated, response: { speciality: null, skills: [], refundedPoints,
+            puntos_habilidad: updated.puntos_habilidad, stats, attributes, updatedItems } };
+    }
 
     /** Read-only calculation from one snapshot; neither character nor catalogs are mutated. */
     getUpgradePreview(character: CharacterPersistence, request: GetSkillUpgradePreviewRequest): GetSkillUpgradePreviewResponse {
