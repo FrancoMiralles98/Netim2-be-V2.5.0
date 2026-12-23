@@ -28,13 +28,16 @@ import { CharacterFightTimerService } from './character-fight-timer.service';
 import { POCION_LIST } from '../../../item/const/miscs/pocion/pocion-list.const';
 import type { FighterCombatEntity } from '../../../fight/entities/fighter-combat.entity';
 import { MissionProgressService } from '../../../misiones/services/mission-progress.service';
+import { CharacterDiscoveryService } from '../discovery/character-discovery.service';
 
 describe('CharacterFightController', () => {
     let app: INestApplication;
     const characterId = '507f1f77bcf86cd799439011';
     const source = { ...structuredClone(GENERAL_CHARACTER), user_owner: 'owner' };
     const repository = { getCharacterById: jest.fn(async () => source), updateCharacterById: jest.fn() };
-    const result = { character: source, response: { result: 'fight-result', character: { exp: 10 } },
+    const discoveryWorld = { ...source.discovery_world, city1: 4 };
+    const result = { character: { ...source, discovery_world: discoveryWorld },
+        response: { result: 'fight-result', character: { exp: 10, discovery_world: discoveryWorld } },
         historial: { fightId: 'fight' } };
     const fights = { fightMob: jest.fn(() => result) };
     const histories = { saveHistorial: jest.fn(async () => ({ id: 'history' })) };
@@ -142,10 +145,13 @@ describe('CharacterFightService', () => {
         }) };
         const drops = { generateMobDrop: jest.fn(() => ({ exp: 1, yang: 10, items: [POCION_LIST[0]] as ItemDTO[] })) };
         const service = new CharacterFightService(buffs as unknown as CharacterBuffService, mobs as unknown as MobInfoService,
-            fighters, fights as unknown as FightService, {} as SkillService, drops as unknown as DropService, mapper, timers, new MissionProgressService());
+            fighters, fights as unknown as FightService, {} as SkillService, drops as unknown as DropService, mapper, timers,
+            new MissionProgressService(), new CharacterDiscoveryService());
         const result = service.fightMob(character, { idMob: mob.idMob, quantity: 3 });
         expect(result.character.mission_option.missionsInProgress[0].objectivesProgress)
             .toEqual(killed ? [{ objectiveId: 1, count: killed }] : []);
+        expect(result.character.discovery_world.city1).toBe(won ? mob.discovery : character.discovery_world.city1);
+        expect(result.response.character.discovery_world).toEqual(result.character.discovery_world);
         expect(result.response.yang).toBe(won ? 30 : 0);
         expect(result.response.exp).toBe(won ? 3 : 0);
         expect(result.response.items).toHaveLength(won ? 3 : 0);
@@ -159,6 +165,27 @@ describe('CharacterFightService', () => {
         expect(result.historial.fight).toEqual(result.response.fighterFightSummary);
         expect(result.historial.enemies).toHaveLength(3);
         expect(new Set(createSides.mock.results[0].value.enemies.map(enemy => enemy.id)).size).toBe(3);
+        expect(character).toEqual(original);
+    });
+
+    it.each([
+        ['mob', true, 0, 4, 4], ['boss', true, 2, 7, 7], ['netim', true, 2, 7, 2],
+        ['raid', true, 2, 7, 2], ['mob', true, 7, 4, 7], ['boss', true, 7, 7, 7], ['boss', false, 2, 7, 2],
+    ] as const)('discovery de %s al ganar=%s: actual %i, enemigo %i, final %i', (type, won, current, target, expected) => {
+        const character = makeCharacter();
+        character.discovery_world.city2 = current;
+        const original = structuredClone(character);
+        const mob = { ...new MobFactory().create(CITY1_MOB_LIST[0]), enemie_type: type, discovery: target, ubication: 'city2' as const };
+        const buffs = { refreshBuffs: (value: typeof character) => ({ character: structuredClone(value) }) };
+        const mobs = { getMobInfo: () => mob };
+        const fights = { fight: (allies, enemies) => response(allies, enemies, won) };
+        const drops = { generateMobDrop: () => ({ exp: 0, yang: 0, items: [] }) };
+        const service = new CharacterFightService(buffs as unknown as CharacterBuffService, mobs as unknown as MobInfoService,
+            new FighterCombatFactory(), fights as unknown as FightService, {} as SkillService, drops as unknown as DropService,
+            mapper, timers, new MissionProgressService(), new CharacterDiscoveryService());
+        const result = service.fightMob(character, { idMob: mob.idMob, quantity: 3 });
+        expect(result.response.character.discovery_world).toEqual({ ...character.discovery_world, city2: expected });
+        expect(result.character.discovery_world).toEqual(result.response.character.discovery_world);
         expect(character).toEqual(original);
     });
 
@@ -184,7 +211,7 @@ describe('CharacterFightService', () => {
         const fights = { fight: jest.fn() };
         const service = new CharacterFightService(buffs as unknown as CharacterBuffService, mobs as unknown as MobInfoService,
             new FighterCombatFactory(), fights as unknown as FightService, {} as SkillService,
-            {} as DropService, mapper, timers, new MissionProgressService());
+            {} as DropService, mapper, timers, new MissionProgressService(), new CharacterDiscoveryService());
         expect(() => service.fightMob(character, { idMob: IdMob.PERRO_SALVAJE, quantity: 1 })).toThrow(ConflictException);
         expect(fights.fight).not.toHaveBeenCalled();
     });
@@ -209,7 +236,7 @@ describe('CharacterFightService', () => {
             const fights = { fight: (allies, enemies) => response(allies, enemies, false) };
             const service = new CharacterFightService(buffs as unknown as CharacterBuffService,
                 mobs as unknown as MobInfoService, fighters, fights as unknown as FightService, module.get(SkillService),
-                {} as DropService, mapper, timers, new MissionProgressService());
+                {} as DropService, mapper, timers, new MissionProgressService(), new CharacterDiscoveryService());
             service.fightMob(character, { idMob: mob.idMob, quantity: 1 });
             const calculated = createSides.mock.calls[0][0][0].hab[0];
             if (calculated.type !== 'aura') throw new Error('Debe conservar el tipo aura');

@@ -6,12 +6,12 @@ import { MobFactory } from '../factory/mob.factory';
 /** Genera fichas actualizadas desde el catálogo, sin persistir ni reutilizar stats calculadas. */
 @Injectable()
 export class MobInfoService {
-    constructor(private readonly mobFactory: MobFactory) {}
+    constructor(private readonly mobFactory: MobFactory) { }
 
     getMobsByUbication(ubication: UbicationNames): GetMobsByUbicationResponse {
         return MOB_LIST.filter(mob => mob.ubication === ubication)
-            .map(({ idMob, dificultad, ubication, nombre, lv, enemie_type }) => ({
-                idMob, dificultad, ubication, nombre, lv, enemie_type,
+            .map(({ idMob, dificultad, ubication, nombre, lv, enemie_type, discovery }) => ({
+                idMob, dificultad, ubication, nombre, lv, enemie_type, discovery
             }));
     }
 

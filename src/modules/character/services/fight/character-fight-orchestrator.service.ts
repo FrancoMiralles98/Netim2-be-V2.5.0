@@ -21,7 +21,7 @@ export class CharacterFightOrchestratorService {
         private readonly deliveries: MissionRewardDeliveryService,
     ) {}
 
-    /** Confirma timer, recursos finales, EXP, yang e historial en la misma transacción. */
+    /** Confirma timer, recursos, descubrimiento, EXP, yang e historial en la misma transacción. */
     async fightMob(characterId: string, accountId: string, request: FightCharacterMobRequest): Promise<CharacterFightResultResponse> {
         const session = await this.connection.startSession();
         try {

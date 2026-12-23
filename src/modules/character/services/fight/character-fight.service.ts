@@ -13,6 +13,7 @@ import { CharacterFightTimerService } from './character-fight-timer.service';
 import type { CharacterFightResult } from '../../types/character-fight-result.types';
 import { MissionProgressService } from '../../../misiones/services/mission-progress.service';
 import { getExperienceMissionEvents } from '../../../misiones/services/utils/experience-mission-events';
+import { CharacterDiscoveryService } from '../discovery/character-discovery.service';
 
 /** Prepara el personaje y el mob de catálogo para ejecutar una pelea. */
 @Injectable()
@@ -27,6 +28,7 @@ export class CharacterFightService {
         private readonly mapper: CharacterMapper,
         private readonly timers: CharacterFightTimerService,
         private readonly missions: MissionProgressService,
+        private readonly discovery: CharacterDiscoveryService,
     ) {}
 
     /** Verifica el cooldown, ejecuta la pelea y prepara recompensas, estado final e historial. */
@@ -75,6 +77,10 @@ export class CharacterFightService {
         if (rewards.exp > 0) entity.gainExp(rewards.exp);
         entity.addYang(rewards.yang);
         const updated = this.buffs.refreshBuffs(this.mapper.toPersistence(entity)).character;
+        if (won) {
+            updated.discovery_world = this.discovery.updateDiscovery(updated.discovery_world,
+                mob.idMob, mob.discovery, mob.ubication, mob.enemie_type);
+        }
         const events = getExperienceMissionEvents(character, updated);
         const defeated = new Set(fight.result.defeatedFighterIds);
         const killed = enemies.filter(enemy => defeated.has(enemy.id)).length;
@@ -92,6 +98,7 @@ export class CharacterFightService {
                     atribute_per_lv: updated.atribute_per_lv, stats: updated.stats, atributos: updated.atributos,
                     buffos: updated.buffos, timer_mob: updated.timer_mob, timer_metin: updated.timer_metin,
                     timer_boss: updated.timer_boss,
+                    discovery_world: updated.discovery_world,
                 },
             },
             historial: {

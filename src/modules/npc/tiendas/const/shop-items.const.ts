@@ -15,6 +15,8 @@ export const GENERAL_SHOP_ITEMS: ShopItemConfig[] = [
     { idItem: IdItem.MAGIA_VERDE, price: 200, },
     { idItem: IdItem.MANUAL_DE_LA_PIEDRA, price: 30000,  },
     { idItem: IdItem.PERGAMINO_DE_CORRECCION, price: 20000},
+    { idItem: IdItem.PIEDRA_DIABLO, price: 1000},
+    { idItem: IdItem.PIEDRA_DE_IRA, price: 1000},
 ];
 export const WEAPONS_SHOP_ITEMS: ShopItemConfig[] = [
     { idItem: IdItem.ESPADA, price: 500, },

@@ -37,12 +37,13 @@ describe('GET /mob/:idMob', () => {
 
   afterAll(async () => { await app.close(); });
 
-  it('lists only the six summary fields for the requested location', async () => {
+  it('lists summary fields including discovery for the requested location', async () => {
     const { body } = await request(app.getHttpServer()).get('/mob?ubication=city1').expect(200);
-    expect(body).toEqual({ success: true, message: 'Ok', data: [{
-      idMob: IdMob.PERRO_SALVAJE, dificultad: 1, ubication: 'city1',
-      nombre: 'Perro Salvaje', lv: 1, enemie_type: 'mob',
-    }] });
+    expect(body).toEqual({ success: true, message: 'Ok', data: MOB_LIST
+      .filter(mob => mob.ubication === 'city1')
+      .map(({ idMob, dificultad, ubication, nombre, lv, enemie_type, discovery }) => ({
+        idMob, dificultad, ubication, nombre, lv, enemie_type, discovery,
+      })) });
   });
 
   it('returns an empty list for a valid location without catalog mobs', async () => {
